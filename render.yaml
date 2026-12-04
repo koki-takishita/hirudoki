@@ -26,3 +26,5 @@ databases:
     region: singapore
     plan: 0.1c-256mb
     postgresMajorVersion: "17"
+    # 空にすると、Render の中からの接続だけを受け付ける（書かないと、インターネットのどこからでもつなげる）
+    ipAllowList: []
