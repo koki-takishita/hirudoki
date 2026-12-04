@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: hirudoki
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    healthCheckPath: /up
+    # 弁当の画像（Active Storage の Disk）を、デプロイし直しても残る場所に置く
+    disk:
+      name: hirudoki-storage
+      mountPath: /rails/storage
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hirudoki-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      # Render は、外からの通信をポート 10000 に渡す。Thruster の既定は 80 なので、10000 で待ち受けさせる
+      - key: HTTP_PORT
+        value: 10000
+
+databases:
+  - name: hirudoki-db
+    region: singapore
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    # 空にすると、Render の中からの接続だけを受け付ける（書かないと、インターネットのどこからでもつなげる）
+    ipAllowList: []
