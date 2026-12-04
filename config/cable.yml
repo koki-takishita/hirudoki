@@ -8,12 +8,7 @@ development:
 test:
   adapter: test
 
+# async は同じプロセスの中にしか届かない。画面を一斉に書き換える使い方（Turbo Stream の broadcast）を
+# していないので、本番もこれで足りる。使うときに、届け方を決め直す
 production:
-  adapter: solid_cable
-  connects_to:
-    database:
-      writing: cable
-  polling_interval: 0.1.seconds
-  message_retention: 1.day
-  writer_batch_size: 4
-  writer_batch_delay: 0.001.seconds
+  adapter: async
