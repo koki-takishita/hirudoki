@@ -1,7 +1,7 @@
 # ひるどき
 
 日替わり弁当の宅配サイト。利用者は日別献立から弁当を注文し、曜日ごとの定期注文を設定できる。管理者は弁当・日別献立・配達エリアを管理し、定期注文の生成・注文の管理・請求の集計を行う。
-Rails 8.1（ERB＋Hotwire）、PostgreSQL、Solid Queue。本番は Render。弁当の画像は Active Storage で Render のディスクに保存する。
+Rails 8.1（ERB＋Hotwire）、PostgreSQL。本番は Render。弁当の画像は Active Storage で Render のディスクに保存する。
 
 既存の動きは **コードとテストが正**。ドキュメントと食い違ったらコードとテストを信じ、ドキュメントの直しを提案する。
 

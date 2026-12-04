@@ -290,7 +290,7 @@ end
 ### 8-2. 環境の違い（5.2）
 - コードの中で `Rails.env` を見て分岐しない
 - 環境ごとの値（API キーなど）は、設定（`config/` の設定ファイルや initializer）で `ENV.fetch` して読み、足りなければ起動時に気づけるようにする。アプリのコードの中で `ENV` を直接読まない
-- 開発環境の DB は本番と同じ PostgreSQL（手元は 17）。Job も本番と同じ Solid Queue で動かす（`bin/dev` で Puma と一緒に起動する）。テストだけは Rails のテスト用の仕組み
+- 開発環境の DB は本番と同じ PostgreSQL（手元は 17）。Job も本番と同じく、Rails の既定（`:async`。アプリと同じプロセスの中で動かす）で動かす。動く Job は Active Storage のものだけで、自分で書く Job は無い（Solid Queue は入れていない）。テストだけは Rails のテスト用の仕組み
 
 ### 8-3. その他の書き方
 | ルール | 代わりにどうするか | 番号 |
