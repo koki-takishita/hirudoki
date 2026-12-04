@@ -22,9 +22,9 @@ https://hirudoki-yj6u.onrender.com
 ### 必要なもの
 
 - Ruby 3.3.14
-- Docker（PostgreSQL を動かす）
+- Docker（PostgreSQL を動かす。ポート 5432 を使うので、空けておく）
 - Google Chrome（system spec を動かす）
-- Node.js（CSS の Lint だけに使う。アプリを動かすだけなら要らない）
+- Node.js 20.19 以上（CSS の Lint だけに使う。アプリを動かすだけなら要らない）
 
 ### 手順
 
@@ -54,4 +54,5 @@ http://localhost:3000 を開く。
 
 - Web サービス（Docker）。ディスクを `/rails/storage` に付け、弁当の画像を置く
 - PostgreSQL 17。Render の中からの接続だけを受け付ける
-- `main` ブランチに入ると、自動でデプロイされる
+
+`main` ブランチに入ると、自動でデプロイされる（Render の既定の動き）。
