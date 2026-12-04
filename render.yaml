@@ -26,5 +26,7 @@ databases:
     region: singapore
     plan: 0.1c-256mb
     postgresMajorVersion: "17"
+    # 書かないと 15GB になり、容量の分だけ費用がかかる。あとから増やせるが、減らせないので、小さく始める
+    diskSizeGB: 5
     # 空にすると、Render の中からの接続だけを受け付ける（書かないと、インターネットのどこからでもつなげる）
     ipAllowList: []
