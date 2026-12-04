@@ -1,0 +1,77 @@
+# 書き方のルール。方針は「全部有効から始め、合わないものだけ理由を書いて外す」
+# 外すときは、ここに理由を書く
+plugins:
+  - rubocop-capybara
+  - rubocop-factory_bot
+  - rubocop-performance
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-rspec_rails
+
+AllCops:
+  NewCops: enable
+  # 隠しフォルダは既定では見ないので、Claude Code の Hook（Ruby）も同じルールで見るよう足す
+  # Hook は手元だけに置き、このリポジトリには入れていない（無ければ何にも当たらない）
+  inherit_mode:
+    merge:
+      - Include
+  Include:
+    - ".claude/hooks/**/*.rb"
+  Exclude:
+    - "bin/*"
+    - "db/*schema.rb"
+    - "node_modules/**/*"
+    - "tmp/**/*"
+    - "vendor/**/*"
+
+# Rails が生成するコードに合わせ、文字列はダブルクォートで書く
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+# クラスの説明コメントは必須にしない。コメントには「なぜそうしたか」だけを書く（docs/style.md 8-3、参考書5.16）
+Style/Documentation:
+  Enabled: false
+
+# Ruby 3.4 から文字列は既定で凍結に向かっているため、全ファイルにマジックコメントを書かせない
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+# Claude Code の Hook は Rails を読み込まない素の Ruby で動くため、Rails の Cop（blank? など）は当てはめない
+Rails:
+  Exclude:
+    - ".claude/hooks/**/*.rb"
+
+# 環境の設定とルーティングは、Rails の作りとして1つのブロックに並べて書くため
+Metrics/BlockLength:
+  Exclude:
+    - "config/environments/*.rb"
+    - "config/routes.rb"
+
+# マイグレーションはカラムと制約を並べるだけの宣言で、分けるとかえって読みにくいため
+Metrics/MethodLength:
+  Exclude:
+    - "db/migrate/*.rb"
+
+Metrics/AbcSize:
+  Exclude:
+    - "db/migrate/*.rb"
+
+# 入力値・期待値をベタ書きにし、準備・実行・検証を1つの例に書くため（docs/style.md 4-2）、例の長さは少し緩める
+RSpec/ExampleLength:
+  Max: 15
+  CountAsOne: ["array", "hash", "heredoc", "method_call"]
+
+# system spec は操作のあとの結果をまとめて確かめる（docs/style.md 4-1）
+# model spec も「されないこと」と「されること」を1つの例で確かめるため、3まで認める（docs/style.md 4）
+RSpec/MultipleExpectations:
+  Max: 3
+  Exclude:
+    - "spec/system/**/*"
+
+# context は日本語の「〜とき」で書く
+RSpec/ContextWording:
+  AllowedPatterns:
+    - "とき$"

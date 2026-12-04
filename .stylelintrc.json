@@ -1,0 +1,38 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "plugins": ["stylelint-declaration-strict-value"],
+  "rules": {
+    "selector-class-pattern": [
+      "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
+      { "message": "クラス名は kebab-case、または BEM（block__element--modifier）で書いてください（docs/style.md 3）" }
+    ],
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "fill",
+        "stroke",
+        "background",
+        "/^margin/",
+        "/^padding/",
+        "gap",
+        "row-gap",
+        "column-gap",
+        "/radius$/",
+        "box-shadow"
+      ],
+      {
+        "ignoreFunctions": false,
+        "ignoreValues": ["0", "auto", "none", "transparent", "inherit", "initial", "unset", "currentColor", "currentcolor"],
+        "message": "色・余白・角丸・影は数値を直接書かず、tokens.css の CSS 変数（var(--…)）を使ってください（docs/style.md 3-3）"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["app/assets/stylesheets/tokens.css"],
+      "rules": {
+        "scale-unlimited/declaration-strict-value": null
+      }
+    }
+  ]
+}
