@@ -46,11 +46,8 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # キャッシュはプロセスのメモリに置く（Rails.cache を使う所は無い。Solid Cache は入れていない）
+  # Rails.cache を使う所が無いので、DB や Redis を足さず、プロセスのメモリに置く
   config.cache_store = :memory_store
-
-  # Job は Rails の既定（:async。アプリと同じプロセスの中で動かす）のままにする
-  # 動く Job は Active Storage のもの（画像の大きさを調べる、消した画像の後片付け）だけで、自分で書く Job は無い
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

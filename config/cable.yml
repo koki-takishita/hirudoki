@@ -8,7 +8,7 @@ development:
 test:
   adapter: test
 
-# 本番も async にする（Solid Cable は入れていない）。同じプロセスの中にしか届かないが、
-# 画面を一斉に書き換える使い方（Turbo Stream の broadcast）はしていない。使うときに、届け方を決め直す
+# async は同じプロセスの中にしか届かない。画面を一斉に書き換える使い方（Turbo Stream の broadcast）を
+# していないので、本番もこれで足りる。使うときに、届け方を決め直す
 production:
   adapter: async
