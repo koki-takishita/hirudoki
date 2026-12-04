@@ -1,6 +1,4 @@
-# 画面の大きさはデザインに合わせる。スマホは 390px、管理画面（spec/system/admin/）は PC の 1440px
 # ヘッドレスの Chrome は窓の幅を 500px より狭くできないので、窓ではなく Chrome の端末エミュレーションで大きさを決める
-# ブラウザは example の間で使い回されるので、毎回指定し直す
 module SystemScreenSize
   PHONE = { width: 390, height: 844, mobile: true }.freeze
   ADMIN = { width: 1440, height: 900, mobile: false }.freeze
@@ -43,6 +41,7 @@ RSpec.configure do |config|
       # 「パスワードが漏えいしています」のダイアログを出す。headless では見えないまま入力を全部止め、system spec がときどき落ちる
       options.add_preference("profile.password_manager_leak_detection", false)
     end
+    # ブラウザは example の間で使い回されるので、毎回指定し直す
     SystemScreenSize.apply(page, **SystemScreenSize.for(example))
   end
 end

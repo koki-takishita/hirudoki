@@ -6,11 +6,9 @@ CI.run do
   # CI（RAILS_ENV=test）ではテスト用の DB に開発用のデータが入ってしまうため
   step "Setup: test DB", "bin/rails db:test:prepare"
 
-  # 書き方のチェック（.rubocop.yml、.stylelintrc.json）
   step "Style: Ruby", "bin/rubocop"
   step "Style: CSS", "npm ci --silent --no-audit --no-fund && npx stylelint 'app/assets/stylesheets/**/*.css'"
 
-  # テスト
   step "Tests: RSpec", "bundle exec rspec"
 
   step "Security: Gem audit", "bin/bundler-audit"
