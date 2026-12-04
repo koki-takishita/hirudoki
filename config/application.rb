@@ -38,5 +38,14 @@ module Hirudoki
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # 使わないファイル（ヘルパー・アセット、view・routing・controller・request の spec）を生成しない
+    config.generators do |g|
+      g.test_framework :rspec, view_specs: false, helper_specs: false, routing_specs: false,
+                               controller_specs: false, request_specs: false
+      g.fixture_replacement :factory_bot, dir: "spec/factories"
+      g.helper false
+      g.assets false
+    end
   end
 end
