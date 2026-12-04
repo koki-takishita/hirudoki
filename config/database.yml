@@ -90,21 +90,7 @@ test:
 # Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
 # for a full overview on how database connection configuration can be specified.
 #
+# 本番の DB は1つ。つなぎ先は環境変数 DATABASE_URL で決まる（下の database は、DATABASE_URL が無いときの名前）
 production:
-  primary: &primary_production
-    <<: *default
-    database: hirudoki_production
-    username: hirudoki
-    password: <%= ENV["HIRUDOKI_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: hirudoki_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: hirudoki_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: hirudoki_production_cable
-    migrations_paths: db/cable_migrate
+  <<: *default
+  database: hirudoki_production

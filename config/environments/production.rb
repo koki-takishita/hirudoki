@@ -46,12 +46,11 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # キャッシュはプロセスのメモリに置く（Rails.cache を使う所は無い。Solid Cache は入れていない）
+  config.cache_store = :memory_store
 
-  # Replace the default in-process and non-durable queuing backend for Active Job.
-  config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
+  # Job は Rails の既定（:async。アプリと同じプロセスの中で動かす）のままにする
+  # 動く Job は Active Storage のもの（画像の大きさを調べる、消した画像の後片付け）だけで、自分で書く Job は無い
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
