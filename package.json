@@ -1,0 +1,13 @@
+{
+  "name": "hirudoki-lint",
+  "private": true,
+  "description": "CSS のチェック（stylelint）だけに使う。アプリのビルドと Docker イメージには Node を入れない（docs/style.md 3-3）",
+  "scripts": {
+    "lint:css": "stylelint \"app/assets/stylesheets/**/*.css\""
+  },
+  "devDependencies": {
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "stylelint-declaration-strict-value": "^1.12.1"
+  }
+}
