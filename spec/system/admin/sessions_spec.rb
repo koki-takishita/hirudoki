@@ -24,6 +24,18 @@ RSpec.describe "管理者のログイン" do
     expect(page).to have_field "パスワード", with: ""
   end
 
+  it "目のボタンを押すと入力したパスワードが見え、もう一度押すと隠れる" do
+    visit new_admin_session_path
+    fill_in "パスワード", with: "admin-password"
+    click_button "パスワードを表示する"
+
+    expect(page).to have_field "パスワード", type: "text", with: "admin-password"
+
+    click_button "パスワードを表示する"
+
+    expect(page).to have_field "パスワード", type: "password", with: "admin-password"
+  end
+
   it "ログインすると管理画面のトップに移り、ログアウトするとログインの画面に戻る" do
     visit new_admin_session_path
     fill_in "メールアドレス", with: "admin@example.com"
