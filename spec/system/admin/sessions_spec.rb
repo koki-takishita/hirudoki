@@ -33,6 +33,16 @@ RSpec.describe "管理者のログイン" do
     expect(page).to have_text "メールアドレスかパスワードが違います"
   end
 
+  it "パスワードを送らないリクエストでも、エラーの画面にせず、ログインの失敗として扱う" do
+    visit new_admin_session_path
+    fill_in "メールアドレス", with: "admin@example.com"
+    # 無効（disabled）にした欄の値は、フォームを送るときに送られない
+    page.execute_script("arguments[0].disabled = true", find_field("パスワード"))
+    click_button "ログインする"
+
+    expect(page).to have_text "メールアドレスかパスワードが違います"
+  end
+
   it "目のボタンを押すと入力したパスワードが見え、もう一度押すと隠れる" do
     visit new_admin_session_path
     fill_in "パスワード", with: "admin-password"
