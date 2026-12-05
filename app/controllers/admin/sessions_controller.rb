@@ -8,8 +8,7 @@ class Admin
 
     def create
       credentials = params.expect(admin: %i[email password])
-      # キーを1つずつ渡す。片方が無いリクエストでも、例外にせずログインの失敗として扱うため
-      admin = Admin.authenticate_by(email: credentials[:email], password: credentials[:password])
+      admin = authenticate(credentials)
 
       if admin
         log_in(admin)
@@ -27,6 +26,12 @@ class Admin
     end
 
     private
+
+    # キーを1つずつ渡し、パスワードは文字列にする。片方が無い・パスワードが文字列でない（数値など）リクエストでも、
+    # 例外にせずログインの失敗として扱うため
+    def authenticate(credentials)
+      Admin.authenticate_by(email: credentials[:email], password: credentials[:password].to_s)
+    end
 
     def log_in(admin)
       # ログインの前から使われていたセッションを引き継がない（セッションの乗っ取りを防ぐ）
