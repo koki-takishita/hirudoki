@@ -44,7 +44,7 @@ Rails:
   Exclude:
     - ".claude/hooks/**/*.rb"
 
-# I18n のキーは省略せずに書く（docs/style.md 3-4）。キーで全文検索して、使っている場所を探せるようにするため
+# Controller の I18n のキーは省略せずに書く（docs/style.md 3-4）。キーで全文検索して、使っている場所を探せるようにするため
 Rails/I18nLazyLookup:
   EnforcedStyle: explicit
 
