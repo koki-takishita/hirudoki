@@ -1,24 +1,60 @@
-# README
+# ひるどき
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+日替わり弁当の宅配サイト。利用者は日別献立から弁当を注文し、曜日ごとの定期注文を設定できる。管理者は弁当・日別献立・配達エリアを管理し、定期注文の生成・注文の管理・請求の集計を行う。
 
-Things you may want to cover:
+## 稼働環境
 
-* Ruby version
+https://hirudoki-yj6u.onrender.com
 
-* System dependencies
+開発中。今はヘルスチェック（`/up`）だけ開ける。
 
-* Configuration
+## テストアカウント
 
-* Database creation
+準備中。シードデータを入れるときに、利用者と管理者のメールアドレス・パスワード・ログインの画面の URL を書く。
 
-* Database initialization
+## 技術スタック
 
-* How to run the test suite
+- Ruby 3.3.14、Rails 8.1（ERB＋Hotwire）
+- PostgreSQL 17
+- テスト：RSpec（model spec と system spec）、FactoryBot、Capybara
+- 本番：Render（Docker）
 
-* Services (job queues, cache servers, search engines, etc.)
+## セットアップ手順
 
-* Deployment instructions
+### 必要なもの
 
-* ...
+- Ruby 3.3.14
+- Docker（PostgreSQL を動かす。ポート 5432 を使うので、空けておく）
+- Google Chrome（system spec を動かす）
+- Node.js 20.19 以上（CSS の Lint だけに使う。アプリを動かすだけなら要らない）
+
+### 手順
+
+```sh
+git clone https://github.com/koki-takishita/hirudoki.git
+cd hirudoki
+docker compose up -d   # PostgreSQL 17 を起動する
+bin/setup              # gem のインストールと DB の準備のあと、サーバーが起動する
+```
+
+http://localhost:3000 を開く。
+
+2回目からは `docker compose up -d` と `bin/dev` で起動する。
+
+### テストと Lint
+
+| 何を | コマンド |
+|---|---|
+| テスト | `bundle exec rspec` |
+| Lint（Ruby） | `bin/rubocop` |
+| Lint（CSS） | `npm ci`、`npm run lint:css` |
+| 全チェック（Lint・テスト・セキュリティの検査） | `bin/ci` |
+
+## 本番の構成
+
+`render.yaml`（Render の Blueprint）に書いている。
+
+- Web サービス（Docker）。ディスクを `/rails/storage` に付け、弁当の画像を置く
+- PostgreSQL 17。Render の中からの接続だけを受け付ける
+
+`main` ブランチに入ると、自動でデプロイされる（Render の既定の動き）。
