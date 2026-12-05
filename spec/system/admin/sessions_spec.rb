@@ -24,6 +24,15 @@ RSpec.describe "管理者のログイン" do
     expect(page).to have_field "パスワード", with: ""
   end
 
+  it "登録のないメールアドレスでも、パスワードが違うときと同じメッセージを出す" do
+    visit new_admin_session_path
+    fill_in "メールアドレス", with: "nobody@example.com"
+    fill_in "パスワード", with: "admin-password"
+    click_button "ログインする"
+
+    expect(page).to have_text "メールアドレスかパスワードが違います"
+  end
+
   it "目のボタンを押すと入力したパスワードが見え、もう一度押すと隠れる" do
     visit new_admin_session_path
     fill_in "パスワード", with: "admin-password"
@@ -48,9 +57,24 @@ RSpec.describe "管理者のログイン" do
     click_button "ログアウト"
 
     expect(page).to have_text "ログアウトしました"
+    expect(page).to have_current_path new_admin_session_path
+  end
+
+  it "ログアウトしたあとは、管理画面を開けない" do
+    visit new_admin_session_path
+    fill_in "メールアドレス", with: "admin@example.com"
+    fill_in "パスワード", with: "admin-password"
+    click_button "ログインする"
+
+    expect(page).to have_text "ログインしました"
+
+    click_button "ログアウト"
+
+    expect(page).to have_text "ログアウトしました"
 
     visit admin_root_path
 
     expect(page).to have_current_path new_admin_session_path
+    expect(page).to have_text "ログインしてください"
   end
 end

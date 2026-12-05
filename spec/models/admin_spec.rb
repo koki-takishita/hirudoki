@@ -87,22 +87,10 @@ RSpec.describe Admin do
   end
 
   describe ".authenticate_by" do
-    it "メールアドレスとパスワードが合っていれば、その管理者を返す" do
-      admin = create(:admin, email: "admin@example.com", password: "admin-password")
-
-      expect(described_class.authenticate_by(email: "admin@example.com", password: "admin-password")).to eq admin
-    end
-
     it "メールアドレスの大文字と小文字が違っても、その管理者を返す" do
       admin = create(:admin, email: "admin@example.com", password: "admin-password")
 
       expect(described_class.authenticate_by(email: "Admin@Example.com", password: "admin-password")).to eq admin
-    end
-
-    it "パスワードが違えば nil を返す" do
-      create(:admin, email: "admin@example.com", password: "admin-password")
-
-      expect(described_class.authenticate_by(email: "admin@example.com", password: "wrong-password")).to be_nil
     end
   end
 end
