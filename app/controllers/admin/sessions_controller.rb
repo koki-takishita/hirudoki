@@ -8,7 +8,8 @@ class Admin
 
     def create
       credentials = params.expect(admin: %i[email password])
-      admin = Admin.authenticate_by(credentials)
+      # キーを1つずつ渡す。片方が無いリクエストでも、例外にせずログインの失敗として扱うため
+      admin = Admin.authenticate_by(email: credentials[:email], password: credentials[:password])
 
       if admin
         log_in(admin)
