@@ -6,11 +6,15 @@
 
 https://hirudoki-yj6u.onrender.com
 
-開発中。今はヘルスチェック（`/up`）だけ開ける。
+開発中。今は管理者のログイン（`/admin`）だけ開ける。
 
 ## テストアカウント
 
-準備中。シードデータを入れるときに、利用者と管理者のメールアドレス・パスワード・ログインの画面の URL を書く。
+| 役割 | メールアドレス | パスワード | ログインの画面 |
+|---|---|---|---|
+| 管理者 | `admin@example.com` | `meV>4Eg~v490pddb=CQZ` | https://hirudoki-yj6u.onrender.com/admin/session/new |
+
+利用者のテストアカウントは準備中。利用者のログインを作るときに足す。
 
 ## 技術スタック
 
@@ -40,6 +44,8 @@ bin/setup              # gem のインストールと DB の準備のあと、�
 http://localhost:3000 を開く。
 
 2回目からは `docker compose up -d` と `bin/dev` で起動する。
+
+シードデータ（テストアカウント）は、`bin/setup` が DB を初めて作るときに入る。入れ直すときは `bin/rails db:seed` を実行する（何回実行しても増えない）。
 
 ### テストと Lint
 
