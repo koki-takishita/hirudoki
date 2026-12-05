@@ -71,6 +71,13 @@ RSpec.describe Admin do
       expect(shortest).to be_valid
     end
 
+    it "半角スペースだけの7文字も、8文字に足りないので保存できない" do
+      admin = build(:admin, password: " " * 7)
+
+      expect(admin).not_to be_valid
+      expect(admin.errors.full_messages).to eq ["パスワードは8文字以上で入力してください"]
+    end
+
     it "入力した文字のままでは保存せず、ハッシュ化した値を保存する" do
       admin = create(:admin, password: "admin-password")
 
