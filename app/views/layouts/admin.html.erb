@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <%= render "layouts/head" %>
+
+  <body class="admin-frame">
+    <header class="admin-side">
+      <p class="admin-logo">ひるどき <small>管理</small></p>
+      <%= button_to "ログアウト", admin_session_path, method: :delete, class: "admin-logout" %>
+    </header>
+
+    <main class="admin-main">
+      <%= render "flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

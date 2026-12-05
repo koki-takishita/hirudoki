@@ -11,4 +11,9 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  namespace :admin do
+    root "homes#show"
+    resource :session, only: %i[new create destroy]
+  end
 end

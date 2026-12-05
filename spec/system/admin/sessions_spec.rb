@@ -1,0 +1,44 @@
+require "rails_helper"
+
+RSpec.describe "管理者のログイン" do
+  before do
+    create(:admin, name: "山本 管理", email: "admin@example.com", password: "admin-password")
+  end
+
+  it "ログインしていないと管理画面を開けず、ログインの画面に移る" do
+    visit admin_root_path
+
+    expect(page).to have_current_path new_admin_session_path
+    expect(page).to have_text "ログインしてください"
+    expect(page).to have_button "ログインする"
+  end
+
+  it "パスワードが違うとログインできず、どちらが違うかは出さない" do
+    visit new_admin_session_path
+    fill_in "メールアドレス", with: "admin@example.com"
+    fill_in "パスワード", with: "wrong-password"
+    click_button "ログインする"
+
+    expect(page).to have_text "メールアドレスかパスワードが違います"
+    expect(page).to have_field "メールアドレス", with: "admin@example.com"
+    expect(page).to have_field "パスワード", with: ""
+  end
+
+  it "ログインすると管理画面のトップに移り、ログアウトするとログインの画面に戻る" do
+    visit new_admin_session_path
+    fill_in "メールアドレス", with: "admin@example.com"
+    fill_in "パスワード", with: "admin-password"
+    click_button "ログインする"
+
+    expect(page).to have_text "ログインしました"
+    expect(page).to have_text "山本 管理"
+
+    click_button "ログアウト"
+
+    expect(page).to have_text "ログアウトしました"
+
+    visit admin_root_path
+
+    expect(page).to have_current_path new_admin_session_path
+  end
+end

@@ -1,0 +1,21 @@
+<% content_for :title, "管理者ログイン | ひるどき" %>
+
+<div class="admin-login">
+  <h1 class="admin-login-logo">ひるどき <small>管理</small></h1>
+
+  <%= render "flash" %>
+
+  <%= form_with scope: :admin, url: admin_session_path do |form| %>
+    <div class="field">
+      <%= form.label :email, "メールアドレス" %>
+      <%= form.text_field :email, value: @email, inputmode: "email", autocomplete: "username", autocapitalize: "none" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :password, "パスワード" %>
+      <%= form.password_field :password, autocomplete: "current-password" %>
+    </div>
+
+    <%= form.submit "ログインする", class: "admin-button admin-button--primary admin-button--block" %>
+  <% end %>
+</div>
