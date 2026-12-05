@@ -5,7 +5,7 @@
   <body class="admin-frame">
     <header class="admin-side">
       <p class="admin-logo">ひるどき <small>管理</small></p>
-      <%= button_to "ログアウト", admin_session_path, method: :delete, class: "admin-logout" %>
+      <%= button_to "ログアウト", admin_session_path, method: :delete, class: "admin-logout", form_class: "admin-logout-form" %>
     </header>
 
     <main class="admin-main">

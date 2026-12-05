@@ -1,0 +1,86 @@
+/* 管理画面の枠。PC では左にサイドバー、スマホ幅では上に置く */
+.admin-frame {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.admin-side {
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  padding: var(--space-4) 0;
+  background: var(--color-admin-side);
+  color: var(--color-admin-side-text);
+}
+
+.admin-logo {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.admin-logo small {
+  margin-left: var(--space-1);
+  font-size: 12px;
+  font-weight: normal;
+  opacity: 0.7;
+}
+
+.admin-logout-form {
+  margin-top: auto;
+}
+
+.admin-logout {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-admin-side-muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6) var(--space-8) var(--space-8);
+}
+
+.admin-main .flash {
+  margin-bottom: var(--space-4);
+}
+
+.admin-title {
+  margin: 0 0 var(--space-4);
+  font-size: 20px;
+}
+
+@media (width < 768px) {
+  .admin-frame {
+    flex-direction: column;
+  }
+
+  .admin-side {
+    flex: 0 0 auto;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+  }
+
+  .admin-logo {
+    padding: var(--space-3) var(--space-4);
+    font-size: 16px;
+  }
+
+  .admin-logout-form {
+    margin-top: 0;
+  }
+
+  .admin-main {
+    padding: var(--space-4) var(--space-4) var(--space-8);
+  }
+}
