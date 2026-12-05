@@ -1,0 +1,9 @@
+ja:
+  activerecord:
+    models:
+      admin: 管理者
+    attributes:
+      admin:
+        name: 氏名
+        email: メールアドレス
+        password: パスワード
