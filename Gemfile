@@ -19,6 +19,7 @@ gem "stimulus-rails"
 gem "rails-i18n"
 
 # 一覧のページ送り（何ページ目の何件を読むかの計算）
+# 版を 43 系に絞るのは、メジャー版で呼び方が変わるため（pagy(:offset, …)・Pagy::Method・Pagy::OPTIONS は 43 系の書き方）
 gem "pagy", "~> 43.8"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
