@@ -31,7 +31,9 @@ bentos = [
   bento = Bento.find_or_create_by!(name: attributes[:name]) { |new_bento| new_bento.assign_attributes(attributes) }
 
   unless bento.image.attached?
-    bento.image.attach(io: Rails.root.join("db/seeds/images", image).open, filename: image, content_type: "image/jpeg")
+    # image.attach は、保存に失敗しても例外にしない。失敗に気づけるように update! で付ける
+    bento.update!(image: { io: Rails.root.join("db/seeds/images", image).open, filename: image,
+                           content_type: "image/jpeg" })
   end
 
   bento
