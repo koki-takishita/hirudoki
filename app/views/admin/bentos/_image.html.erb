@@ -1,0 +1,6 @@
+<%# 保存済みの画像（image_attachment）を出す。bento.image は、入力エラーで画面を出し直すとき、まだ保存していない新しいファイルを指す %>
+<% if bento.image_attachment %>
+  <%= image_tag bento.image_attachment.variant(:thumb), alt: "#{bento.name}の画像", class: "admin-thumb" %>
+<% else %>
+  <span class="admin-thumb admin-thumb--empty">画像なし</span>
+<% end %>

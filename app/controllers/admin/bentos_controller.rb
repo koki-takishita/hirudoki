@@ -3,7 +3,8 @@ class Admin
     before_action :set_bento, only: %i[edit update destroy]
 
     def index
-      @bentos = Bento.order(:position, :id)
+      # with_attached_image は、縮小した画像の記録（variant_records）まで読み込む。一覧は画像の URL を作るだけで、それを使わない
+      @bentos = Bento.includes(image_attachment: :blob).order(:position, :id)
     end
 
     def new
@@ -42,7 +43,7 @@ class Admin
     end
 
     def bento_params
-      params.expect(bento: %i[name description bento_type price position for_sale])
+      params.expect(bento: %i[name description bento_type price position for_sale image])
     end
   end
 end

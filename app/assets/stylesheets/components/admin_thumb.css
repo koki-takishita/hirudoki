@@ -1,0 +1,44 @@
+/* 管理画面に出す弁当の画像。一覧では 40×40、フォーム（.admin-image の中）では 96×72 */
+.admin-thumb {
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-input);
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+/* 画像がまだ無いときの「画像なし」 */
+.admin-thumb--empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* フォームの画像の欄。今の画像と、ファイルを選ぶ欄を横に並べる。スマホ幅で入りきらなければ折り返す */
+.admin-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.admin-image .admin-thumb {
+  width: 96px;
+  height: 72px;
+}
+
+.admin-image .admin-thumb--empty {
+  font-size: 12px;
+}
+
+.admin-image input[type="file"] {
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+}

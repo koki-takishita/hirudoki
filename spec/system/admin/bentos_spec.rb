@@ -191,6 +191,73 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_text(/鮭弁当.*唐揚げ弁当/m)
     end
 
+    it "画像を選んで登録すると、一覧と編集の画面にその画像が出る" do
+      log_in_as_admin
+      click_link "＋ 弁当を登録する", exact: true
+      expect(page).to have_css "h1", text: "弁当の登録"
+      fill_in "弁当名", with: "鮭の塩焼き弁当"
+      select "和食", from: "弁当タイプ"
+      fill_in "価格（税抜・円）", with: "600"
+      fill_in "表示順", with: "10"
+      attach_file "画像（1枚）", file_fixture("bento.jpg")
+      click_button "保存する"
+
+      expect(page).to have_text "「鮭の塩焼き弁当」を登録しました"
+      expect(page).to have_css "img[alt='鮭の塩焼き弁当の画像'][src$='bento.jpg']"
+      click_link "鮭の塩焼き弁当を編集", exact: true
+      expect(page).to have_css "h1", text: "弁当の編集"
+      expect(page).to have_css "img[alt='鮭の塩焼き弁当の画像'][src$='bento.jpg']"
+    end
+
+    it "編集で画像を差し替えると、新しい画像が出る" do
+      bento = create(:bento, name: "鮭の塩焼き弁当")
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+      log_in_as_admin
+      click_link "鮭の塩焼き弁当を編集", exact: true
+      expect(page).to have_css "h1", text: "弁当の編集"
+      attach_file "画像（1枚）", file_fixture("bento.png")
+      click_button "保存する"
+
+      expect(page).to have_text "「鮭の塩焼き弁当」を更新しました"
+      expect(page).to have_css "img[src$='bento.png']"
+      expect(page).to have_no_css "img[src$='bento.jpg']"
+    end
+
+    it "編集で画像でないファイルを選んで保存すると、理由が出て、画像は元のまま" do
+      bento = create(:bento, name: "鮭の塩焼き弁当")
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+      log_in_as_admin
+      click_link "鮭の塩焼き弁当を編集", exact: true
+      expect(page).to have_css "h1", text: "弁当の編集"
+      attach_file "画像（1枚）", file_fixture("menu.pdf")
+      click_button "保存する"
+
+      expect(page).to have_text "画像は JPEG・PNG・WebP のファイルを選んでください"
+      expect(page).to have_css "img[src$='bento.jpg']"
+
+      visit admin_bentos_path
+
+      expect(page).to have_css "img[src$='bento.jpg']"
+    end
+
+    it "画像のある弁当が2件あると、一覧にそれぞれの画像が出る" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", position: 10)
+      salmon.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+      karaage = create(:bento, name: "唐揚げ弁当", position: 20)
+      karaage.image.attach(io: file_fixture("bento.png").open, filename: "bento.png")
+      log_in_as_admin
+
+      expect(page).to have_css "img[alt='鮭の塩焼き弁当の画像'][src$='bento.jpg']"
+      expect(page).to have_css "img[alt='唐揚げ弁当の画像'][src$='bento.png']"
+    end
+
+    it "画像のない弁当は、一覧に「画像なし」と出る" do
+      create(:bento, name: "鮭の塩焼き弁当")
+      log_in_as_admin
+
+      expect(page).to have_css "td", exact_text: "画像なし"
+    end
+
     it "価格は、3桁ごとにカンマで区切って出る" do
       create(:bento, name: "うな重弁当", price: 1200)
       log_in_as_admin
