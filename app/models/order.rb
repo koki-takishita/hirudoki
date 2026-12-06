@@ -107,8 +107,8 @@ class Order < ApplicationRecord
 
   def quantity_must_be_within_limits
     # 個数の検証（1〜3 の整数）が理由を出していたら、残数と合計3個までは判定しない
-    # 「2.5」は quantity を読むと 2 になるので、値の範囲では見分けられない。上の validates :quantity が
-    # 先に走ることに頼って、errors を見る（検証は、書いた順に走る）
+    # 「2.5」は quantity を読むと 2 になるので、値の範囲では見分けられない。DeliveryDetails の個数の検証が
+    # 先に走ることに頼って、errors を見る（検証は登録した順に走る。include をクラスの先頭に置いているので、個数の検証が先）
     return if errors.include?(:quantity)
 
     quantity_must_be_within_remaining
