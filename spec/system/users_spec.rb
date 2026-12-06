@@ -72,7 +72,7 @@ RSpec.describe "利用者登録" do
 
     expect(page).to have_text "入力内容を確認してください（2件）"
     expect(page).to have_text "メールアドレスはすでに登録されています"
-    expect(page).to have_text "電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"
+    expect(page).to have_text "電話番号は10桁か11桁の半角数字で入力してください。半角のハイフンは、あってもなくても入力できます"
     expect(page).to have_field "氏名", with: "山田 太郎"
     expect(page).to have_field "メールアドレス", with: "taro@example.com"
     expect(page).to have_field "電話番号", with: "03-1234-567"
