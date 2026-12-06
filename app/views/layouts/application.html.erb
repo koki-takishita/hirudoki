@@ -7,9 +7,20 @@
       <div class="site-header-inner">
         <%= link_to "ひるどき", root_path, class: "site-logo" %>
         <% if current_user %>
+          <%# アイコンは Material Icons（restaurant・autorenew）の SVG。色は文字の色に合わせる（currentColor） %>
           <nav class="tab-bar" aria-label="メニュー">
-            <%= link_to "献立", root_path, class: "tab-bar__link", aria: { current: ("page" if controller_name == "daily_menus") } %>
-            <%= link_to "定期注文", subscriptions_path, class: "tab-bar__link", aria: { current: ("page" if controller_name == "subscriptions") } %>
+            <%= link_to root_path, class: "tab-bar__link", aria: { current: ("page" if controller_name == "daily_menus") } do %>
+              <svg class="tab-bar__icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
+              </svg>
+              献立
+            <% end %>
+            <%= link_to subscriptions_path, class: "tab-bar__link", aria: { current: ("page" if controller_name == "subscriptions") } do %>
+              <svg class="tab-bar__icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>
+              </svg>
+              定期注文
+            <% end %>
           </nav>
           <%= button_to "ログアウト", session_path, method: :delete, class: "site-header-link" %>
         <% else %>

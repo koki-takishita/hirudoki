@@ -11,14 +11,16 @@
   background: var(--color-bg);
 }
 
+/* スマホの幅では、アイコンの下に名前を置く */
 .tab-bar__link {
   display: flex;
   flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: var(--tab-bar-height);
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -44,6 +46,7 @@ body:has(.tab-bar) .site-main {
   /* いまいる画面のタブには、下に線を引く。線の太さの分だけ、ほかのタブと文字の位置がずれないよう、どのタブにも透明の線を持たせる */
   .tab-bar__link {
     flex: 0 0 auto;
+    flex-direction: row;
     min-height: 44px;
     padding: 0 var(--space-4);
     border-bottom: 3px solid transparent;
@@ -52,6 +55,11 @@ body:has(.tab-bar) .site-main {
 
   .tab-bar__link[aria-current="page"] {
     border-bottom-color: var(--color-accent);
+  }
+
+  /* 広い画面では名前だけを出す */
+  .tab-bar__icon {
+    display: none;
   }
 
   body:has(.tab-bar) .site-main {
