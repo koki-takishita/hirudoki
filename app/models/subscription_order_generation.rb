@@ -22,11 +22,11 @@ class SubscriptionOrderGeneration
   end
 
   # 対象日を指定できないときは、何も生成せずに false を返す（理由は errors に入る）
-  def run(at:)
-    @run_at = at
+  def generate(at:)
+    @generated_at = at
     target_date_accepted = valid?
     # 土曜・日曜も指定できるが、何も生成されない（課題の 3-3）。土曜・日曜の設定は、検証と DB の制約で保存できないため
-    generate if target_date_accepted
+    generate_orders if target_date_accepted
     target_date_accepted
   end
 
@@ -40,17 +40,17 @@ class SubscriptionOrderGeneration
   def target_date_must_be_orderable
     return if target_date.nil?
 
-    orderable_dates = DailyMenu.orderable_dates(@run_at)
+    orderable_dates = DailyMenu.orderable_dates(@generated_at)
     return if orderable_dates.cover?(target_date)
 
-    if target_date == @run_at.in_time_zone.to_date
+    if target_date == @generated_at.in_time_zone.to_date
       errors.add(:target_date, :deadline_passed)
     else
       errors.add(:target_date, :out_of_range, days: DailyMenu::ORDERABLE_DAYS_AHEAD)
     end
   end
 
-  def generate
+  def generate_orders
     # 設定は1件ずつ読む。利用者・配達エリアをまとめて読み込んでも、どれを使うかはスキップの理由で変わり、
     # 利用者の行はロックのために1件ずつ読み直すことになる
     Subscription.to_generate_on(target_date).order(:id).ids.each do |subscription_id|

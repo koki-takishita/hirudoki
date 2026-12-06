@@ -9,7 +9,7 @@ class Admin
     def create
       @subscription_order_generation = SubscriptionOrderGeneration.new(subscription_order_generation_params)
 
-      if @subscription_order_generation.run(at: Time.current)
+      if @subscription_order_generation.generate(at: Time.current)
         @generated = true
         render :new
       else
