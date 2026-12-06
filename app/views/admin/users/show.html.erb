@@ -19,3 +19,53 @@
     <dd class="detail-list__value"><%= l(@user.created_at.to_date, format: :year_month_day) %></dd>
   </div>
 </dl>
+
+<h2 class="admin-subtitle">請求金額</h2>
+<%= form_with url: admin_user_path(@user), method: :get, class: "admin-filter" do |form| %>
+  <div class="field">
+    <%= form.label :month, "対象月" %>
+    <%= form.month_field :month, value: @month.strftime("%Y-%m"), aria: { describedby: "month_help" } %>
+  </div>
+  <%= form.submit "表示する", name: nil, class: "admin-button" %>
+  <%# 月を選ぶ部品が出ないブラウザ（PC の Safari・Firefox）では、文字の欄になる %>
+  <p class="field-help admin-filter__help" id="month_help">月を選べないときは、「2026-12」の形で入力してください</p>
+<% end %>
+
+<div class="admin-bill">
+  <p class="admin-bill__total"><%= l(@month, format: :year_month) %>の請求金額：<b class="admin-bill__amount"><%= yen(@billed_amount) %></b></p>
+  <p class="field-help">提供日が対象月の注文のうち、キャンセル済みを除いた合計金額の合算です</p>
+</div>
+
+<% if @orders.present? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">提供日</th>
+          <th scope="col">弁当</th>
+          <th scope="col" class="admin-table__number">個数</th>
+          <th scope="col">ステータス</th>
+          <th scope="col" class="admin-table__number">請求額（税込）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @orders.each do |order| %>
+          <tr>
+            <td><%= l(order.daily_menu.served_on, format: :with_weekday) %></td>
+            <td>
+              <%= order.daily_menu.bento.name %>
+              <% if order.subscription_id? %>
+                <span class="subscription-badge">定期</span>
+              <% end %>
+            </td>
+            <td class="admin-table__number"><%= order.quantity %></td>
+            <td><%= render "order_status_badge", order: order %></td>
+            <td class="admin-table__number"><%= yen(order.billed_amount) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="admin-empty">この月の注文はありません</p>
+<% end %>

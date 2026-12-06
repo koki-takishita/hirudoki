@@ -75,6 +75,33 @@ RSpec.describe Order do
     end
   end
 
+  describe "提供日がその月の注文（served_in_month）" do
+    it "月の最初の日と最後の日の注文は入り、前の月の末日と次の月の1日の注文は入らない" do
+      first_day = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))
+      last_day = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 31)))
+      create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 11, 30)))
+      create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2027, 1, 1)))
+
+      expect(described_class.served_in_month(Date.new(2026, 12, 15))).to contain_exactly(first_day, last_day)
+    end
+
+    it "注文した日が11月でも、提供日が12月なら、12月の注文に入る" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)),
+                             created_at: Time.zone.local(2026, 11, 20, 12, 0, 0))
+
+      expect(described_class.served_in_month(Date.new(2026, 12, 1))).to contain_exactly(order)
+      expect(described_class.served_in_month(Date.new(2026, 11, 1))).to be_empty
+    end
+  end
+
+  describe "請求額（billed_amount）" do
+    it "注文済・受取済は合計金額、キャンセル済は 0" do
+      expect(build(:order, status: "ordered", total_price: 1296).billed_amount).to eq 1296
+      expect(build(:order, status: "received", total_price: 648).billed_amount).to eq 648
+      expect(build(:order, status: "canceled", total_price: 1296).billed_amount).to eq 0
+    end
+  end
+
   # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "ステータスは、指定しなければ注文済（ordered）になる" do
