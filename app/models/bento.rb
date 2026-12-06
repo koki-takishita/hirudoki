@@ -4,8 +4,8 @@ class Bento < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 50 }
   validates :description, length: { maximum: 500 }
-  # 価格と表示順は integer のカラムなので、上限が無いと、約21億を超える数字を保存するときに例外になる
   validates :price, presence: true
+  # 価格と表示順は integer のカラムなので、上限が無いと、約21億を超える数字を保存するときに例外になる
   validates :price, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 99_999 },
                     allow_blank: true
   validates :position, presence: true

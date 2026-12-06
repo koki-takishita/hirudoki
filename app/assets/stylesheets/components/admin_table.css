@@ -33,7 +33,7 @@
   white-space: nowrap;
 }
 
-/* 「編集」「削除」は隣り合うので、押せる高さ（44px）をセルいっぱいに取る */
+/* 「編集」「削除」は押せる高さ（44px）を取るので、セルの上下の余白を消して、行が高くなりすぎないようにする */
 .admin-table .admin-table__actions {
   padding-top: 0;
   padding-bottom: 0;
