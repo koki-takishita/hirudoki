@@ -1,4 +1,7 @@
 class Order < ApplicationRecord
+  # 個数（QUANTITIES）と配達先住所の決まりは、定期注文設定と共通
+  include DeliveryDetails
+
   belongs_to :user
   belongs_to :daily_menu
   belongs_to :delivery_area
@@ -9,18 +12,8 @@ class Order < ApplicationRecord
   # validate: true が無いと、3つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
   enum :status, { ordered: "ordered", received: "received", canceled: "canceled" }, validate: true
 
-  # 1回の注文で選べる個数（課題の 3-5）
-  QUANTITIES = (1..3)
   # 1人あたりの、同じ提供日の注文の個数の合計の上限（課題の 3-5）
   DAILY_QUANTITY_LIMIT = 3
-
-  # 前後の空白を取り除く。strip は全角の空白を取り除かないので、[[:space:]] で探す。住所の途中の空白は変えない
-  normalizes :delivery_address, with: lambda { |delivery_address|
-    delivery_address.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "")
-  }
-
-  validates :quantity, numericality: { only_integer: true, in: QUANTITIES, message: :inclusion }
-  validates :delivery_address, presence: true, length: { maximum: 255 }
 
   # 利用者の注文を受け付けるとき（place）だけ確かめる条件。どの保存でも確かめる形にすると、
   # 締切のあとのステータスの変更や、残数を見ない定期注文の生成（課題の 3-3）まで止めてしまう
