@@ -14,6 +14,9 @@ class Bento < ApplicationRecord
 
   # 日別献立から参照されている弁当は削除できない（課題の 3-7）
   has_many :daily_menus, dependent: :restrict_with_error
+  # 評価は、その日の献立ではなく弁当ごとに集める（全提供日の注文に付いた評価）
+  has_many :orders, through: :daily_menus
+  has_many :reviews, through: :orders
 
   validates :name, presence: true, length: { maximum: 50 }
   validates :description, length: { maximum: 500 }
@@ -27,6 +30,11 @@ class Bento < ApplicationRecord
   validates :for_sale, inclusion: { in: [true, false] }
   validate :image_must_be_acceptable
   validate :bento_type_must_stay_unique_in_daily_menus, if: :bento_type_changed?
+
+  # 評価が1件も無いときは nil
+  def average_rating
+    reviews.average(:rating)
+  end
 
   private
 

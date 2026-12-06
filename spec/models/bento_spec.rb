@@ -290,6 +290,36 @@ RSpec.describe Bento do
     end
   end
 
+  describe "平均評価" do
+    it "同じ弁当の別の提供日の注文に付いた 5 と 4 は、4.5（弁当ごとに集める）" do
+      bento = create(:bento)
+      monday_menu = create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 7))
+      tuesday_menu = create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 8))
+      create(:review, rating: 5, order: create(:order, daily_menu: monday_menu, status: "received"))
+      create(:review, rating: 4, order: create(:order, daily_menu: tuesday_menu, status: "received"))
+
+      expect(bento.average_rating).to eq 4.5
+    end
+
+    it "ほかの弁当の評価は数えない" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      hamburg = create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western")
+      salmon_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 7))
+      hamburg_menu = create(:daily_menu, bento: hamburg, served_on: Date.new(2026, 12, 7))
+      create(:review, rating: 3, order: create(:order, daily_menu: salmon_menu, status: "received"))
+      create(:review, rating: 1, order: create(:order, daily_menu: hamburg_menu, status: "received"))
+
+      expect(salmon.average_rating).to eq 3
+    end
+
+    it "評価が無ければ nil" do
+      bento = create(:bento)
+      create(:order, daily_menu: create(:daily_menu, bento: bento), status: "received")
+
+      expect(bento.average_rating).to be_nil
+    end
+  end
+
   describe "削除" do
     it "日別献立から参照されている弁当は削除できない" do
       bento = create(:bento)
