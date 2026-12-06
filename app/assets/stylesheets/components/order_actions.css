@@ -23,3 +23,9 @@
   background: var(--color-neutral-bg);
   color: var(--color-muted);
 }
+
+.order-actions__help {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}

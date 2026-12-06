@@ -21,6 +21,13 @@
   color: var(--color-on-accent);
 }
 
+/* 元に戻せない操作（注文のキャンセル）。主のボタンより目立たないように、枠と文字だけを赤にする */
+.button--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  font-weight: normal;
+}
+
 .button--block {
   display: block;
   width: 100%;
