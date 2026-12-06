@@ -1,0 +1,44 @@
+/* 管理画面の利用者の詳細の、請求金額のまとまり */
+.admin-subtitle {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 16px;
+}
+
+/* 対象月の欄と「表示する」を横に並べ、補足はその下の行に出す。スマホの幅では、欄とボタンが縦に並ぶ */
+.admin-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.admin-filter .field {
+  flex: 0 0 200px;
+  margin: 0;
+}
+
+.admin-filter__help {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.admin-bill {
+  margin: 0;
+  font-size: 15px;
+}
+
+.admin-bill__amount {
+  font-size: 20px;
+}
+
+.admin-bill-table {
+  margin-top: var(--space-3);
+}
+
+@media (width < 768px) {
+  .admin-filter .field,
+  .admin-filter .admin-button {
+    flex: 1 1 100%;
+  }
+}

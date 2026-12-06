@@ -1,0 +1,9 @@
+<%# locals: (order:) %>
+<%# クラス名を組み立てない決まり（"status-badge--#{status}" は不可）なので、ステータスごとに書く %>
+<% if order.ordered? %>
+  <span class="status-badge status-badge--ordered"><%= order_status_name(order.status) %></span>
+<% elsif order.received? %>
+  <span class="status-badge status-badge--received"><%= order_status_name(order.status) %></span>
+<% else %>
+  <span class="status-badge status-badge--canceled"><%= order_status_name(order.status) %></span>
+<% end %>
