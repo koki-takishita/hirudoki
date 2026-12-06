@@ -309,5 +309,35 @@ RSpec.describe "日別献立の管理" do
         /2026年12月9日（水）\s*鮭弁当.*2026年12月8日（火）\s*鮭弁当.*2026年12月8日（火）\s*ハンバーグ弁当.*2026年12月8日（火）\s*中華弁当/m
       )
     end
+
+    it "21件あると、1ページ目に20件が出て、「次へ」で残りの1件が出る" do
+      salmon = create(:bento, name: "鮭弁当")
+      # 提供日の新しい順に並ぶので、12月21日が先頭、12月1日が最後
+      (1..21).each do |day|
+        create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, day))
+      end
+      log_in_as_admin
+      click_link "日別献立", exact: true
+      expect(page).to have_text "1 / 2 ページ"
+      expect(page).to have_text "2026年12月2日（水）"
+      expect(page).to have_no_text "2026年12月1日（火）"
+      click_link "次へ ›", exact: true
+
+      expect(page).to have_text "2 / 2 ページ"
+      expect(page).to have_text "2026年12月1日（火）"
+      expect(page).to have_no_text "2026年12月2日（水）"
+    end
+
+    it "20件ちょうどのときは、ページ送りが出ない" do
+      salmon = create(:bento, name: "鮭弁当")
+      (1..20).each do |day|
+        create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, day))
+      end
+      log_in_as_admin
+      click_link "日別献立", exact: true
+
+      expect(page).to have_text "2026年12月1日（火）"
+      expect(page).to have_no_text "ページ"
+    end
   end
 end

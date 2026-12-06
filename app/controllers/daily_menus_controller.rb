@@ -1,6 +1,9 @@
 class DailyMenusController < ApplicationController
   allow_unauthenticated_access only: %i[index show]
 
+  # スマホで画面が長くなりすぎないように、マイページの注文履歴と同じ件数にする
+  REVIEWS_PER_PAGE = 10
+
   def index
     now = Time.current
     @served_dates = DailyMenu.orderable_dates(now)
@@ -16,7 +19,7 @@ class DailyMenusController < ApplicationController
     # 一覧に出さない献立（非販売・締切後・範囲外）は、URL で直接開いても 404 にする
     @daily_menu = DailyMenu.listed(Time.current).find(params.expect(:id))
     @bento = @daily_menu.bento
-    @reviews = @bento.reviews.order(created_at: :desc, id: :desc)
+    @pagy, @reviews = pagy(:offset, @bento.reviews.order(created_at: :desc, id: :desc), limit: REVIEWS_PER_PAGE)
   end
 
   private

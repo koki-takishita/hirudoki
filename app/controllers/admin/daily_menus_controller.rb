@@ -3,7 +3,9 @@ class Admin
     before_action :set_daily_menu, only: %i[edit update destroy]
 
     def index
-      @daily_menus = DailyMenu.eager_load(:bento).order(served_on: :desc).merge(Bento.order(:position)).order(:id)
+      # 献立1件に弁当は1件なので、JOIN しても行は増えず、件数もページの区切りも献立の数のまま
+      @pagy, @daily_menus = pagy(:offset, DailyMenu.eager_load(:bento).order(served_on: :desc)
+                                                   .merge(Bento.order(:position)).order(:id))
     end
 
     def new

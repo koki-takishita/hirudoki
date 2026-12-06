@@ -5,7 +5,7 @@
   <%= link_to "＋ 献立を登録する", new_admin_daily_menu_path, class: "admin-button admin-button--primary" %>
 </div>
 
-<% if @daily_menus.present? %>
+<% if @pagy.count.positive? %>
   <div class="table-scroll">
     <table class="admin-table">
       <thead>
@@ -37,6 +37,7 @@
       </tbody>
     </table>
   </div>
+  <%= render "pagination", pagy: @pagy %>
 <% else %>
   <p class="admin-empty">日別献立はまだ登録されていません</p>
 <% end %>

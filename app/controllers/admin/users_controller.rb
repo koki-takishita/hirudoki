@@ -1,7 +1,7 @@
 class Admin
   class UsersController < Admin::ApplicationController
     def index
-      @users = User.order(created_at: :desc, id: :desc)
+      @pagy, @users = pagy(:offset, User.order(created_at: :desc, id: :desc))
     end
 
     def show
