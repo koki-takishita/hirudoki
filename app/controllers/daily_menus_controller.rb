@@ -1,7 +1,7 @@
 class DailyMenusController < ApplicationController
   allow_unauthenticated_access only: %i[index show]
 
-  # 評価の一覧は、弁当の内容と注文のボタンの下に出す。スマホで長くなりすぎないように、マイページの注文履歴と同じ10件にする
+  # スマホで画面が長くなりすぎないように、マイページの注文履歴と同じ件数にする
   REVIEWS_PER_PAGE = 10
 
   def index

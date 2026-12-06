@@ -375,7 +375,6 @@ RSpec.describe "献立一覧" do
         expect(page).to have_no_text "★☆☆☆☆"
       end
 
-      # ページを移ったあとに、画面の上（弁当の画像）ではなく、評価の一覧が見えるようにする
       it "ページ送りのリンクは、評価の一覧の位置（#reviews）へ移る" do
         daily_menu = DailyMenu.find_by!(served_on: Date.new(2026, 12, 3))
 
