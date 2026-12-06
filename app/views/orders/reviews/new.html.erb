@@ -12,7 +12,6 @@
 
   <fieldset class="field">
     <legend>評価</legend>
-    <%# 星の多い順に並べる %>
     <div class="choice choice--stacked">
       <% Review::RATINGS.reverse_each do |rating| %>
         <label><%= form.radio_button :rating, rating %><span><%= rating_stars(rating) %> <%= rating %></span></label>
