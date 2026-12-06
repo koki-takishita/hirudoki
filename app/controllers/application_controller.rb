@@ -28,7 +28,8 @@ class ApplicationController < ActionController::Base
 
     # ログインのあとに戻す画面。入れるのはパスとクエリだけで、ホスト名は入れない（外のサイトへ移さない）
     # GET だけにするのは、フォームの送信（POST など）は、ログインのあとに同じ内容で送り直せないため
-    session[:return_to] = request.fullpath if request.get?
+    # HEAD は GET と同じルートに入るので、同じに扱う
+    session[:return_to] = request.fullpath if request.get? || request.head?
     redirect_to new_session_path, alert: t("sessions.login_required")
   end
 
