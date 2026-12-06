@@ -9,16 +9,16 @@ module Orders
 
     def create
       @order = current_user.orders.find(params.expect(:order_id))
+      # 画面を開いたあとに、評価済みになったか、受取済でなくなった。入れ直しても投稿できないので、new を開いたときと同じにする
+      return redirect_as_unreviewable unless @order.reviewable?
+
       @review = Review.new(review_params.merge(order: @order))
 
-      if @review.save_with_order_lock
+      if @review.save
         redirect_to order_path(@order), notice: t("orders.reviews.create.success")
-      elsif @order.reviewable?
+      else
         # 入力（評価が未選択・コメントが長い）で断られた。入れ直せるので、理由を付けて出し直す
         render :new, status: :unprocessable_content
-      else
-        # 画面を開いたあとに、評価済みになったか、受取済でなくなった。入れ直しても投稿できないので、new を開いたときと同じにする
-        redirect_as_unreviewable
       end
     end
 
