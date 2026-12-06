@@ -227,9 +227,27 @@ RSpec.describe Bento do
       expect(bento.errors.full_messages).to eq ["画像は 5MB 以下のファイルを選んでください"]
     end
 
-    it "一覧と編集の画面に出す大きさ（192×144）に縮小できる" do
+    it "JPEG の画像を、一覧と編集の画面に出す大きさ（192×144）に縮小できる" do
       bento = create(:bento)
       bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+
+      thumb = Vips::Image.new_from_buffer(bento.image.variant(:thumb).processed.download, "")
+
+      expect([thumb.width, thumb.height]).to eq [192, 144]
+    end
+
+    it "PNG の画像を、192×144 に縮小できる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.png").open, filename: "bento.png")
+
+      thumb = Vips::Image.new_from_buffer(bento.image.variant(:thumb).processed.download, "")
+
+      expect([thumb.width, thumb.height]).to eq [192, 144]
+    end
+
+    it "WebP の画像を、192×144 に縮小できる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.webp").open, filename: "bento.webp")
 
       thumb = Vips::Image.new_from_buffer(bento.image.variant(:thumb).processed.download, "")
 
