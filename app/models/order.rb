@@ -20,9 +20,9 @@ class Order < ApplicationRecord
 
   scope :served_on, ->(date) { joins(:daily_menu).where(daily_menus: { served_on: date }) }
   # 同じ配達エリアの注文、同じ配達先の注文が続けて並ぶようにする。最後の id は、同じ配達先の中の並びを毎回同じにするため
-  scope :in_delivery_order, lambda {
-    joins(:delivery_area).order("delivery_areas.postal_code", :delivery_address, :id)
-  }
+  scope :in_delivery_order, -> { joins(:delivery_area).order("delivery_areas.postal_code", :delivery_address, :id) }
+  # 提供日の新しい順。最後の id は、同じ提供日の中で、あとから注文したものを先にするため
+  scope :in_history_order, -> { joins(:daily_menu).merge(DailyMenu.order(served_on: :desc)).order(id: :desc) }
 
   # 利用者の注文を受け付けるとき（place）だけ確かめる条件。どの保存でも確かめる形にすると、
   # 締切のあとのステータスの変更や、残数を見ない定期注文の生成（課題の 3-3）まで止めてしまう
