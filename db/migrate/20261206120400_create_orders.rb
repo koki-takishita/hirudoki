@@ -10,7 +10,6 @@ class CreateOrders < ActiveRecord::Migration[8.1]
       t.integer :unit_discount, null: false
       t.integer :total_price, null: false
       t.string :status, null: false, default: "ordered"
-      # 値があれば定期注文由来、NULL なら手動注文
       t.references :subscription, null: true, foreign_key: true
 
       t.timestamps

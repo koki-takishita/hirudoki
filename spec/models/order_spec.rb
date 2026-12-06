@@ -27,7 +27,7 @@ RSpec.describe Order do
     end
   end
 
-  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
+  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "ステータスは、指定しなければ注文済（ordered）になる" do
       order = create(:order)
@@ -39,6 +39,14 @@ RSpec.describe Order do
       order = build(:order, status: "shipped")
 
       expect { order.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
+    end
+
+    it "個数が 3、ステータスがキャンセル済（canceled）なら保存できる" do
+      order = build(:order, quantity: 3, status: "canceled")
+
+      order.save!(validate: false)
+
+      expect(order.reload).to have_attributes(quantity: 3, status: "canceled")
     end
 
     it "個数が 0 だと保存できない" do

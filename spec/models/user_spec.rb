@@ -12,7 +12,7 @@ RSpec.describe User do
     end
   end
 
-  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
+  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "同じメールアドレスの利用者は保存できない" do
       create(:user, email: "taro@example.com")

@@ -14,7 +14,7 @@ RSpec.describe Subscription do
     end
   end
 
-  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
+  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "有効フラグは、指定しなければ true になる" do
       subscription = create(:subscription)
@@ -28,6 +28,14 @@ RSpec.describe Subscription do
       duplicate = build(:subscription, user: user, day_of_week: 1)
 
       expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "曜日が金曜（5）、個数が 3 なら保存できる" do
+      subscription = build(:subscription, day_of_week: 5, quantity: 3)
+
+      subscription.save!(validate: false)
+
+      expect(subscription.reload).to have_attributes(day_of_week: 5, quantity: 3)
     end
 
     it "曜日が日曜（0）だと保存できない" do

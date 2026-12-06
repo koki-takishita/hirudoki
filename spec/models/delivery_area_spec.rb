@@ -12,7 +12,7 @@ RSpec.describe DeliveryArea do
     end
   end
 
-  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
+  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "有効フラグは、指定しなければ true になる" do
       delivery_area = create(:delivery_area)
@@ -28,8 +28,20 @@ RSpec.describe DeliveryArea do
       expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
 
-    it "郵便番号が数字7桁でないと保存できない" do
+    it "郵便番号がハイフン入りだと保存できない" do
       delivery_area = build(:delivery_area, postal_code: "150-0041")
+
+      expect { delivery_area.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
+    end
+
+    it "郵便番号が6桁だと保存できない" do
+      delivery_area = build(:delivery_area, postal_code: "150004")
+
+      expect { delivery_area.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
+    end
+
+    it "郵便番号が8桁だと保存できない" do
+      delivery_area = build(:delivery_area, postal_code: "15000411")
 
       expect { delivery_area.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
