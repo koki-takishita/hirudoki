@@ -12,7 +12,7 @@
   <div class="field">
     <%= form.label :postal_code, "郵便番号" %>
     <%= form.text_field :postal_code, inputmode: "numeric", placeholder: "1500041" %>
-    <p class="field-help">7桁の数字を、ハイフンなしで入力してください</p>
+    <p class="field-help">7桁の半角数字を、ハイフンなしで入力してください</p>
     <%= render "field_errors", record: delivery_area, attribute: :postal_code %>
   </div>
 

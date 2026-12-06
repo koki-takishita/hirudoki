@@ -84,11 +84,11 @@ RSpec.describe "配達エリアの管理" do
       fill_in "郵便番号", with: "150-0041"
       click_button "保存する"
 
-      expect(page).to have_text "郵便番号は7桁の数字を、ハイフンなしで入力してください"
+      expect(page).to have_text "郵便番号は7桁の半角数字を、ハイフンなしで入力してください"
       expect(DeliveryArea.count).to eq 0
     end
 
-    it "全角で打った郵便番号が、半角の数字として登録される" do
+    it "全角で打った郵便番号は、理由が出て登録されない" do
       log_in_as_admin
       click_link "配達エリア", exact: true
       expect(page).to have_css "h1", text: "配達エリア"
@@ -98,8 +98,9 @@ RSpec.describe "配達エリアの管理" do
       fill_in "郵便番号", with: "１５０００４１"
       click_button "保存する"
 
-      expect(page).to have_text "「渋谷区神南一丁目」を登録しました"
-      expect(page).to have_css "td", exact_text: "150-0041"
+      expect(page).to have_text "郵便番号は7桁の半角数字を、ハイフンなしで入力してください"
+      expect(page).to have_field "郵便番号", with: "１５０００４１"
+      expect(DeliveryArea.count).to eq 0
     end
 
     it "登録した内容が、編集の画面に入っている" do
@@ -139,7 +140,7 @@ RSpec.describe "配達エリアの管理" do
       fill_in "郵便番号", with: "150004"
       click_button "保存する"
 
-      expect(page).to have_text "郵便番号は7桁の数字を、ハイフンなしで入力してください"
+      expect(page).to have_text "郵便番号は7桁の半角数字を、ハイフンなしで入力してください"
       expect(delivery_area.reload.postal_code).to eq "1500041"
     end
 

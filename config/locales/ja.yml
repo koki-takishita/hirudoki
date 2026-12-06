@@ -25,7 +25,7 @@ ja:
         delivery_area:
           attributes:
             postal_code:
-              invalid: は7桁の数字を、ハイフンなしで入力してください
+              invalid: は7桁の半角数字を、ハイフンなしで入力してください
               taken: はすでに登録されています
             active:
               inclusion: を選択してください

@@ -101,44 +101,52 @@ RSpec.describe DeliveryArea do
       expect(delivery_area.reload.postal_code).to eq "0600001"
     end
 
-    it "全角の数字は、半角に直して保存される" do
-      delivery_area = create(:delivery_area, postal_code: "１５０００４１")
+    it "前後の半角の空白は、取り除いて保存される" do
+      delivery_area = create(:delivery_area, postal_code: " 1500041 ")
 
       expect(delivery_area.reload.postal_code).to eq "1500041"
     end
 
-    it "前後の空白（全角の空白も）は、取り除いて保存される" do
-      delivery_area = create(:delivery_area, postal_code: "　1500041 ")
+    it "全角の数字は保存できない" do
+      delivery_area = build(:delivery_area, postal_code: "１５０００４１")
 
-      expect(delivery_area.reload.postal_code).to eq "1500041"
+      expect(delivery_area).not_to be_valid
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
+    it "丸数字は保存できない" do
+      delivery_area = build(:delivery_area, postal_code: "①②③④⑤⑥⑦")
+
+      expect(delivery_area).not_to be_valid
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
     end
 
     it "6桁は保存できない" do
       delivery_area = build(:delivery_area, postal_code: "150004")
 
       expect(delivery_area).not_to be_valid
-      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の数字を、ハイフンなしで入力してください"]
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
     end
 
     it "8桁は保存できない" do
       delivery_area = build(:delivery_area, postal_code: "15000411")
 
       expect(delivery_area).not_to be_valid
-      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の数字を、ハイフンなしで入力してください"]
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
     end
 
     it "ハイフン入りは保存できない" do
       delivery_area = build(:delivery_area, postal_code: "150-0041")
 
       expect(delivery_area).not_to be_valid
-      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の数字を、ハイフンなしで入力してください"]
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
     end
 
     it "数字でない文字は保存できない" do
       delivery_area = build(:delivery_area, postal_code: "abcdefg")
 
       expect(delivery_area).not_to be_valid
-      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の数字を、ハイフンなしで入力してください"]
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
     end
 
     it "ほかの配達エリアと同じ郵便番号は保存できない" do
