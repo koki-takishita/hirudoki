@@ -21,6 +21,11 @@ class User < ApplicationRecord
   # 10桁は固定電話、11桁は携帯電話
   validates :phone_number, format: { with: /\A\d{10,11}\z/ }, allow_blank: true
 
+  # キャンセル済みを除く。手動注文も、定期注文由来の注文も数える（課題の 3-5）
+  def ordered_quantity_on(served_on)
+    orders.not_canceled.joins(:daily_menu).where(daily_menus: { served_on: served_on }).sum(:quantity)
+  end
+
   # ある月の請求金額（課題の 3-6）。注文時に控えた合計金額を足し、今の税率では計算し直さない
   def billed_amount(date)
     orders.not_canceled.served_in_month(date).sum(:total_price)

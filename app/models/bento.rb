@@ -37,6 +37,10 @@ class Bento < ApplicationRecord
     reviews.average(:rating)&.round(1)
   end
 
+  def price_with_tax
+    price + ConsumptionTax.amount_for(price)
+  end
+
   private
 
   # 同じ提供日に、同じ弁当タイプの献立は1件まで（課題の 2-3）。弁当タイプを変えると、日別献立の検証を通らずに重なりができる

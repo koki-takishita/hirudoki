@@ -11,10 +11,10 @@ class DailyMenu < ApplicationRecord
   has_many :not_canceled_orders, -> { not_canceled }, class_name: "Order", inverse_of: :daily_menu,
                                                       dependent: :restrict_with_error
 
+  # 販売中の弁当の献立。非販売の弁当は、利用者の画面に出さない（課題の 4章）
+  scope :for_sale, -> { joins(:bento).where(bentos: { for_sale: true }) }
   # 利用者の画面に出す献立。非販売の弁当の献立と、注文を受け付けない提供日の献立は出さない
-  scope :listed, lambda { |at = Time.current|
-    joins(:bento).where(served_on: orderable_dates(at), bentos: { for_sale: true })
-  }
+  scope :listed, ->(at = Time.current) { for_sale.where(served_on: orderable_dates(at)) }
 
   validates :served_on, presence: true
   validates :capacity, presence: true
@@ -33,6 +33,11 @@ class DailyMenu < ApplicationRecord
     first_date = now > deadline ? today.next_day : today
 
     first_date..(today + ORDERABLE_DAYS_AHEAD)
+  end
+
+  # 提供日だけで決める。売り切れは見ない（キャンセルが出れば注文できるため。売り切れは sold_out?）
+  def orderable?(at)
+    self.class.orderable_dates(at).cover?(served_on)
   end
 
   # 提供日当日の 10:00:00（日本時間）。この時刻ちょうどまでは受け付ける

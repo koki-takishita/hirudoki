@@ -85,6 +85,11 @@
   color: var(--color-danger);
 }
 
+/* 表の下の「この弁当を注文する」 */
+.order-reception .button {
+  margin-top: var(--space-3);
+}
+
 @media (width >= 768px) {
   .menu-detail {
     display: grid;
