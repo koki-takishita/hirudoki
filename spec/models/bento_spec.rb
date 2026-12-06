@@ -318,6 +318,25 @@ RSpec.describe Bento do
 
       expect(bento.average_rating).to be_nil
     end
+
+    it "小数第2位を四捨五入する（4, 4, 4, 5 の平均 4.25 は 4.3）" do
+      menu = create(:daily_menu)
+      [4, 4, 4, 5].each do |rating|
+        create(:review, rating:, order: create(:order, daily_menu: menu, status: "received"))
+      end
+
+      expect(menu.bento.average_rating).to eq 4.3
+    end
+
+    it "評価を付けたあとにキャンセル済みになった注文の評価も、平均に入れる（投稿された評価は消さない）" do
+      menu = create(:daily_menu)
+      create(:review, rating: 5, order: create(:order, daily_menu: menu, status: "received"))
+      canceled_order = create(:order, daily_menu: menu, status: "received")
+      create(:review, rating: 1, order: canceled_order)
+      canceled_order.update!(status: "canceled")
+
+      expect(menu.bento.average_rating).to eq 3
+    end
   end
 
   describe "削除" do

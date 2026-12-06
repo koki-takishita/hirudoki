@@ -162,6 +162,37 @@ RSpec.describe "献立一覧" do
     end
   end
 
+  it "星の数は、表示する平均（小数第1位まで）から決める（平均 4.45 は「4.5」と出て、星は5つ）" do
+    menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+    # 5 が 9件、4 が 11件：(45 + 44) / 20 = 4.45
+    (([5] * 9) + ([4] * 11)).each do |rating|
+      create(:review, rating:, order: create(:order, daily_menu: menu, status: "received"))
+    end
+
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0) do
+      visit daily_menu_path(menu)
+
+      expect(page).to have_text "★★★★★ 4.5（20件）"
+    end
+  end
+
+  it "弁当の説明に HTML のタグが入っていても、文字のまま出す。説明が無い弁当では、説明の枠を出さない" do
+    with_tag = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                   bento: create(:bento, bento_type: "japanese", description: "<b>太字</b>の説明"))
+    without_description = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                              bento: create(:bento, bento_type: "western", description: ""))
+
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0) do
+      visit daily_menu_path(with_tag)
+      expect(page).to have_css ".menu-detail__description", text: "<b>太字</b>の説明"
+      expect(page).to have_no_css ".menu-detail__description b"
+
+      visit daily_menu_path(without_description)
+      expect(page).to have_css "h1"
+      expect(page).to have_no_css ".menu-detail__description"
+    end
+  end
+
   # テスト環境は、404 の画面の代わりに例外の詳しい画面を出す設定なので、例外の名前で確かめる
   it "非販売の弁当の献立の詳細を URL で開くと、404 になる（販売中の弁当の献立は開ける）" do
     for_sale_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),

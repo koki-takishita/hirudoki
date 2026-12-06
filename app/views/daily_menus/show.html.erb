@@ -18,13 +18,17 @@
     <p class="menu-detail__price"><%= yen(@bento.price) %> <small>税抜</small></p>
     <p class="rating-summary">
       <% if @reviews.present? %>
-        <span class="rating-stars"><%= rating_stars(@bento.average_rating) %></span>
-        <%= number_with_precision(@bento.average_rating, precision: 1) %>（<%= @reviews.size %>件）
+        <% average_rating = @bento.average_rating %>
+        <span class="rating-stars"><%= rating_stars(average_rating) %></span>
+        <%= number_with_precision(average_rating, precision: 1) %>（<%= @reviews.size %>件）
       <% else %>
         評価はまだありません
       <% end %>
     </p>
-    <div class="menu-detail__description"><%= simple_format(@bento.description) %></div>
+    <% if @bento.description.present? %>
+      <%# 説明に入っているタグは文字のまま出し（h）、改行だけを改行として出す（simple_format） %>
+      <div class="menu-detail__description"><%= simple_format(h(@bento.description)) %></div>
+    <% end %>
   </div>
 
   <div class="order-reception">

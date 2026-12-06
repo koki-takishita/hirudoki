@@ -31,9 +31,10 @@ class Bento < ApplicationRecord
   validate :image_must_be_acceptable
   validate :bento_type_must_stay_unique_in_daily_menus, if: :bento_type_changed?
 
-  # 評価が1件も無いときは nil
+  # 画面に出す平均（小数第1位まで）。評価が1件も無いときは nil
+  # 星の数も、この丸めた数から決める（丸める前の平均から決めると、同じ「4.5」で星の数が変わる）
   def average_rating
-    reviews.average(:rating)
+    reviews.average(:rating)&.round(1)
   end
 
   private
