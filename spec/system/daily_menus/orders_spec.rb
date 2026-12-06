@@ -52,6 +52,9 @@ RSpec.describe "注文の入力" do
     end
 
     it "初めて注文する人には、個数は1個、配達エリアと配達先住所は空で、1個の分の小計と合計（税込）が出る" do
+      # 別の利用者の注文の配達エリアと配達先住所は、初期値に入らない
+      create(:order, user: create(:user), daily_menu: salmon_menu, delivery_area: DeliveryArea.sole,
+                     delivery_address: "新宿区西新宿2-8-1")
       log_in_as_user
       visit new_daily_menu_order_path(salmon_menu)
 
@@ -126,6 +129,8 @@ RSpec.describe "注文の入力" do
     end
 
     it "個数・配達エリア・配達先住所を入れて注文し、確認ダイアログで OK すると、注文詳細に移り、金額の内訳が出る" do
+      # 注文が、先に登録した別の利用者ではなく、ログインした利用者のものになることを確かめる
+      create(:order, user: create(:user), daily_menu: salmon_menu, delivery_address: "新宿区西新宿2-8-1")
       user = log_in_as_user
       visit new_daily_menu_order_path(salmon_menu)
       choose "2個"
@@ -135,11 +140,11 @@ RSpec.describe "注文の入力" do
 
       expect(page).to have_css "h1", text: "注文詳細"
       expect(page).to have_text "注文を受け付けました"
+      # sole は、ちょうど1件でなければ例外になる。別の利用者の注文は、先にあった1件のまま
       expect(page).to have_current_path order_path(user.orders.sole)
+      expect(Order.where.not(user: user).sole.delivery_address).to eq "新宿区西新宿2-8-1"
       expect(page).to have_text "ステータス\n注文済"
-      expect(page).to have_text "個数\n2個"
-      expect(page).to have_text "配達エリア\n渋谷区神南一丁目（150-0041）"
-      expect(page).to have_text "配達先住所\n渋谷区神南1-2-3 ○○ビル 5F"
+      expect(page).to have_text "個数\n2個\n配達エリア\n渋谷区神南一丁目（150-0041）\n配達先住所\n渋谷区神南1-2-3 ○○ビル 5F"
       # 小計は 600円 × 2個。消費税は 1,200円の 8%
       expect(page).to have_text "単価（税抜）\n¥600\n割引額（1個あたり）\n¥0\n小計\n¥1,200\n消費税\n¥96\n合計（税込）\n¥1,296"
     end

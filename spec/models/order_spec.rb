@@ -377,12 +377,16 @@ RSpec.describe Order do
 
       it "注文を受け付けるときだけの条件は、あとの保存では確かめない（締切後・非販売・無効な配達エリア・売り切れでも、受取済にできる）" do
         bento = create(:bento)
-        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: bento, capacity: 1)
+        # 上限 3 の献立に 3個注文するので、注文のあとは売り切れ（残数 0）で、同じ提供日の合計も上限の 3個
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: bento, capacity: 3)
         delivery_area = create(:delivery_area)
-        order = manual_order(daily_menu: daily_menu, delivery_area: delivery_area)
-        order.place(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+        placed_order = manual_order(daily_menu: daily_menu, delivery_area: delivery_area, quantity: 3)
+        placed_order.place(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
         bento.update!(for_sale: false)
         delivery_area.update!(active: false)
+        travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
+        # place を呼んだ注文は、変える前の弁当・配達エリアと、place に渡した時刻を持ったままなので、取り直す
+        order = described_class.find(placed_order.id)
 
         order.update!(status: "received")
 
