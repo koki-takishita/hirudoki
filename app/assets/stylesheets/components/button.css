@@ -25,3 +25,11 @@
   display: block;
   width: 100%;
 }
+
+/* 押せないボタン（売り切れなど）。隠さずに、理由を書いて灰色で出す */
+.button:disabled {
+  border-color: var(--color-border);
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}

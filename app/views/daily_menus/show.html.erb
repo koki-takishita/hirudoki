@@ -15,7 +15,7 @@
   <div class="menu-detail__body">
     <span class="bento-type-badge"><%= bento_type_name(@bento.bento_type) %></span>
     <h1 class="menu-detail__name"><%= @bento.name %></h1>
-    <p class="menu-detail__price"><%= yen(@bento.price) %> <small>税抜</small></p>
+    <p class="menu-detail__price"><%= yen(@bento.price) %> <small>税抜（税込 <%= yen(@bento.price_with_tax) %>）</small></p>
     <p class="rating-summary">
       <% if @reviews.present? %>
         <% average_rating = @bento.average_rating %>
@@ -33,6 +33,16 @@
 
   <div class="order-reception">
     <%= render "order_reception_list", daily_menu: @daily_menu %>
+    <% if @daily_menu.sold_out? %>
+      <button type="button" class="button button--primary button--block" disabled>売り切れのため注文できません</button>
+    <% else %>
+      <%# Turbo は、リンクに触れただけで先読みの GET を送る。ログインしていない人が触れただけで、ログインのあとに戻る先を覚えてしまうので、先読みを止める %>
+      <%= link_to "この弁当を注文する", new_daily_menu_order_path(@daily_menu),
+                  class: "button button--primary button--block", data: { turbo_prefetch: false } %>
+      <% unless current_user %>
+        <p class="field-help">ログインしていない場合は、ログイン画面に移ります</p>
+      <% end %>
+    <% end %>
   </div>
 
   <section class="review-list">

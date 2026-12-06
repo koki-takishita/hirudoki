@@ -14,6 +14,31 @@ RSpec.describe "注文の入力" do
       DailyMenu.joins(:bento).find_by!(served_on: Date.new(2026, 12, 3), bentos: { name: "鮭の塩焼き弁当" })
     end
 
+    it "ログインせずに献立の詳細の「この弁当を注文する」を押すと、ログインの画面に移り、ログインすると注文の入力に戻る" do
+      create(:user, email: "taro@example.com", password: "user-password1")
+      visit daily_menu_path(salmon_menu)
+      click_link "この弁当を注文する", exact: true
+
+      expect(page).to have_css "h1", text: "ログイン"
+      expect(page).to have_text "ログインしてください"
+
+      fill_in "メールアドレス", with: "taro@example.com"
+      fill_in "パスワード", with: "user-password1"
+      click_button "ログインする"
+
+      expect(page).to have_css "h1", text: "注文の入力"
+      expect(page).to have_current_path new_daily_menu_order_path(salmon_menu)
+    end
+
+    it "ログインして献立の詳細の「この弁当を注文する」を押すと、注文の入力に移る" do
+      log_in_as_user
+      visit daily_menu_path(salmon_menu)
+      click_link "この弁当を注文する", exact: true
+
+      expect(page).to have_css "h1", text: "注文の入力"
+      expect(page).to have_current_path new_daily_menu_order_path(salmon_menu)
+    end
+
     it "注文の入力には、弁当の名前と価格（税抜・税込）、提供日・注文受付・受付期限が出る" do
       log_in_as_user
       visit new_daily_menu_order_path(salmon_menu)
