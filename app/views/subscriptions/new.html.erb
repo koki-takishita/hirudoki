@@ -1,8 +1,6 @@
-<%# 曜日の名前が無いとき（見えない項目の曜日を書き換えて送られ、保存に失敗したとき）は「定期注文」だけを出す %>
-<% heading = [day_of_week_name(@subscription.day_of_week), "定期注文"].compact.join("の") %>
-<% content_for :title, "#{heading} | ひるどき" %>
+<% content_for :title, "#{day_of_week_name(@subscription.day_of_week)}の定期注文 | ひるどき" %>
 
 <%= link_to "‹ 定期注文へ", subscriptions_path, class: "back-link" %>
-<h1 class="page-title"><%= heading %></h1>
+<h1 class="page-title"><%= day_of_week_name(@subscription.day_of_week) %>の定期注文</h1>
 
 <%= render "form", subscription: @subscription %>

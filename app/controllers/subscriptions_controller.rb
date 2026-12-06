@@ -3,17 +3,14 @@ class SubscriptionsController < ApplicationController
     @subscriptions = current_user.subscriptions.preload(:delivery_area).index_by(&:day_of_week)
   end
 
-  # 曜日は一覧で選んだ行のものを URL で受け取る。月〜金でない曜日を URL に書かれたら、一覧に戻して理由を出す
   def new
     @subscription = current_user.subscriptions.new(day_of_week: params[:day_of_week])
-    return if Subscription::DAYS_OF_WEEK.include?(@subscription.day_of_week)
-
-    redirect_to subscriptions_path,
-                alert: t("activerecord.errors.models.subscription.attributes.day_of_week.inclusion")
+    reject_day_of_week unless day_of_week_selectable?
   end
 
   def create
     @subscription = current_user.subscriptions.new(subscription_params)
+    return reject_day_of_week unless day_of_week_selectable?
 
     if @subscription.save
       redirect_to subscriptions_path, notice: saved_notice
@@ -26,6 +23,16 @@ class SubscriptionsController < ApplicationController
 
   def subscription_params
     params.expect(subscription: %i[day_of_week active bento_type quantity delivery_area_id delivery_address])
+  end
+
+  def day_of_week_selectable?
+    Subscription::DAYS_OF_WEEK.include?(@subscription.day_of_week)
+  end
+
+  # 月〜金でない曜日は、登録の画面（見出しが「〇曜日の定期注文」）を出せないので、一覧に戻して理由を出す
+  def reject_day_of_week
+    redirect_to subscriptions_path,
+                alert: t("activerecord.errors.models.subscription.attributes.day_of_week.inclusion")
   end
 
   def saved_notice
