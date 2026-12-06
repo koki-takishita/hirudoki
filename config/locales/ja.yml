@@ -170,8 +170,8 @@ ja:
       success: 利用者登録が完了しました
   subscriptions:
     saved:
-      active: "%{day_of_week_name}の定期注文を保存しました"
-      stopped_html: "%{day_of_week_name}の定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までに%{mypage_link}からキャンセルしてください"
+      active: 定期注文を保存しました
+      stopped_html: "定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までに%{mypage_link}からキャンセルしてください"
   admin:
     daily_menus:
       create:
