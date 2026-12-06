@@ -1,0 +1,90 @@
+/* 注文の入力。上から、弁当の要約・提供日と受付の枠・入力欄・金額・注意書き・「注文する」を縦に並べる */
+
+/* 弁当の要約（小さい画像の右に、弁当名と価格） */
+.order-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) var(--space-4) 0;
+}
+
+.order-summary__image {
+  flex: none;
+  width: 96px;
+}
+
+.order-summary__body {
+  min-width: 0;
+}
+
+.order-summary__name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.order-summary__price {
+  margin: var(--space-1) 0 0;
+  color: var(--color-accent);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.order-summary__price small {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.order-form .order-reception__list {
+  margin-bottom: var(--space-4);
+}
+
+/* 小計と合計（税込）の行 */
+.order-total {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-bg);
+}
+
+.order-total__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: 14px;
+}
+
+.order-total__row + .order-total__row {
+  border-top: 1px solid var(--color-border);
+}
+
+.order-total__row dt {
+  color: var(--color-muted);
+}
+
+.order-total__row dd {
+  margin: 0;
+  font-weight: bold;
+}
+
+.order-total__row--total dd {
+  color: var(--color-accent);
+  font-size: 22px;
+}
+
+/* 金額は 1個・2個・3個の分を書いてあり、選んでいる個数の分だけを出す。切り替えは :has で行い、JS は使わない */
+.order-total__amount {
+  display: none;
+}
+
+.order-form:has(.order-form__quantity[value="1"]:checked) .order-total__amount[data-quantity="1"],
+.order-form:has(.order-form__quantity[value="2"]:checked) .order-total__amount[data-quantity="2"],
+.order-form:has(.order-form__quantity[value="3"]:checked) .order-total__amount[data-quantity="3"] {
+  display: inline;
+}

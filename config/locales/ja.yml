@@ -139,6 +139,10 @@ ja:
     formats:
       # 「2026年12月3日（木）10:00」の形
       with_weekday: "%Y年%-m月%-d日（%a）%-H:%M"
+  daily_menus:
+    orders:
+      create:
+        success: 注文を受け付けました
   sessions:
     login_required: ログインしてください
     create:
