@@ -752,32 +752,6 @@ RSpec.describe Order do
     end
   end
 
-  describe "利用者が個数の変更・キャンセルをできない理由を入れる（add_unchangeable_error）" do
-    it "できるとき（注文済で、当日の 10:00:00 ちょうど）は、何も入らない" do
-      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
-
-      order.add_unchangeable_error(Time.zone.local(2026, 12, 3, 10, 0, 0))
-
-      expect(order.errors).to be_empty
-    end
-
-    it "締切を過ぎていると、「受付期限を過ぎたため、個数の変更・キャンセルはできません」と入る" do
-      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
-
-      order.add_unchangeable_error(Time.zone.local(2026, 12, 3, 10, 0, 1))
-
-      expect(order.errors.full_messages).to eq ["受付期限を過ぎたため、個数の変更・キャンセルはできません"]
-    end
-
-    it "受取済の注文は、受取済かキャンセル済のためと入る（締切も過ぎているときも、こちらだけ）" do
-      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "received")
-
-      order.add_unchangeable_error(Time.zone.local(2026, 12, 3, 10, 0, 1))
-
-      expect(order.errors.full_messages).to eq ["すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"]
-    end
-  end
-
   describe "個数を変える（change_quantity）" do
     describe "保存される個数と合計金額" do
       it "600円・2個（合計金額 1,296）の注文を 3個に変えると、個数 3・合計金額 1,944 で保存し、true を返す" do
@@ -856,13 +830,22 @@ RSpec.describe Order do
         expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 10, 0, 0.9))).to be true
       end
 
-      it "当日の 10:00:01 は、変えられず、理由が入り、DB の個数（1個）と合計金額（648）は変わらない" do
+      # 締切で断るときは、理由を errors に入れない（残数などの、個数の欄に出す理由と分ける）
+      it "当日の 10:00:01 は、変えられず、false を返し、errors は空で、DB の個数（1個）と合計金額（648）は変わらない" do
         order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
                                quantity: 1, unit_price: 600, total_price: 648)
 
         expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
-        expect(order.errors.full_messages).to eq ["受付期限を過ぎたため、個数の変更・キャンセルはできません"]
+        expect(order.errors).to be_empty
         expect(order.reload).to have_attributes(quantity: 1, total_price: 648)
+      end
+
+      it "当日の 10:00:01 に 4個を渡しても、個数の条件は判定せず、errors に個数の理由は入らない" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 2)
+
+        expect(order.change_quantity(4, at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+        expect(order.errors).to be_empty
+        expect(order.reload.quantity).to eq 2
       end
 
       it "提供日の前日は変えられ、提供日の翌日は変えられない" do
@@ -873,23 +856,15 @@ RSpec.describe Order do
         expect(day_before_order.change_quantity(2, at: Time.zone.local(2026, 12, 2, 15, 0, 0))).to be true
         expect(day_after_order.change_quantity(2, at: Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
       end
-
-      it "断ったあとも、選んだ個数（2個）は、手元の注文に残る" do
-        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
-
-        order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 10, 0, 1))
-
-        expect(order.quantity).to eq 2
-      end
     end
 
     describe "ステータス" do
-      it "受取済の注文は、締切の前でも変えられず、理由が入り、DB の個数は変わらない" do
+      it "受取済の注文は、締切の前でも変えられず、false を返し、errors は空で、DB の個数は変わらない" do
         order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
                                quantity: 1, status: "received")
 
         expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
-        expect(order.errors.full_messages).to eq ["すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"]
+        expect(order.errors).to be_empty
         expect(order.reload).to have_attributes(quantity: 1, status: "received")
       end
 
@@ -1104,11 +1079,11 @@ RSpec.describe Order do
       expect(order.reload.status).to eq "canceled"
     end
 
-    it "当日の 10:00:01 は、キャンセルできず、理由が入り、注文済のまま" do
+    it "当日の 10:00:01 は、キャンセルできず、false を返し、errors は空で、注文済のまま" do
       order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
 
       expect(order.cancel(at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
-      expect(order.errors.full_messages).to eq ["受付期限を過ぎたため、個数の変更・キャンセルはできません"]
+      expect(order.errors).to be_empty
       expect(order.reload.status).to eq "ordered"
     end
 
@@ -1121,11 +1096,11 @@ RSpec.describe Order do
       expect(day_after_order.cancel(at: Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
     end
 
-    it "受取済の注文は、締切の前でもキャンセルできず、理由が入り、受取済のまま" do
+    it "受取済の注文は、締切の前でもキャンセルできず、false を返し、errors は空で、受取済のまま" do
       order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "received")
 
       expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
-      expect(order.errors.full_messages).to eq ["すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"]
+      expect(order.errors).to be_empty
       expect(order.reload.status).to eq "received"
     end
 

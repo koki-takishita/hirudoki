@@ -34,7 +34,9 @@ class Order < ApplicationRecord
   end
 
   # 利用者が個数を変えるとき（change_quantity）だけ確かめる条件。残数と、同じ提供日の合計3個まで（課題の 1-4）
-  # 締切は、判定に時刻が要り、検証は引数を取れないので、ステータスと一緒に change_quantity の中で確かめる（changeable_by_user?）
+  # 保存するときだけの条件で、理由を個数の欄に出すので、検証にする
+  # 締切とステータスは、保存しない場面（注文詳細のボタンの出し分け・個数の変更の画面を開くとき）とキャンセルでも使う判定なので、
+  # 検証ではなく述語（changeable_by_user?）にする
   validate :changed_quantity_must_be_within_limits, on: :quantity_change
 
   # 入力を渡さないときは、1個を選んだ状態にする
@@ -80,43 +82,22 @@ class Order < ApplicationRecord
     ordered? && !deadline_passed?(at)
   end
 
-  # changeable_by_user? が false になる理由を、errors に入れる（true のときは、何も入れない）
-  # 検証（validate）にしないのは、検証は引数を取れず、判定に使う時刻を渡せないため
-  def add_unchangeable_error(at)
-    if !ordered?
-      errors.add(:base, :not_ordered)
-    elsif deadline_passed?(at)
-      errors.add(:base, :change_deadline_passed)
-    end
-  end
-
-  # 変えたら true、断ったら false を返す（理由は errors に入る）
+  # 変えたら true、断ったら false を返す
+  # 個数の条件（on: :quantity_change）で断ったときは、理由が errors に入る
+  # changeable_by_user? が false で断ったときは、個数の条件を判定せず、errors にも何も入れない
   def change_quantity(new_quantity, at:)
     transaction do
-      # lock! は、保存していない変更があると例外になるので、個数はロックのあとに代入する
       lock_for_quantity_change
-      # 締切やステータスで断るときも、残数で断るときと同じく、選んだ個数を持ったまま返す
-      self.quantity = new_quantity
-
-      if changeable_by_user?(at)
-        save_changed_quantity
-      else
-        add_unchangeable_error(at)
-        false
-      end
+      changeable_by_user?(at) && save_quantity(new_quantity)
     end
   end
 
-  # キャンセルしたら true、断ったら false を返す（理由は errors に入る）。合計金額は書き換えない（請求から外すのは billed_amount）
+  # キャンセルしたら true、断ったら（changeable_by_user? が false）false を返す
+  # 合計金額は書き換えない（請求から外すのは billed_amount）
   def cancel(at:)
     # 管理者が同時にステータスを変えることがあるので、この注文の行をロックして読み直してから、いまのステータスを確かめる
     with_lock do
-      if changeable_by_user?(at)
-        update!(status: :canceled)
-      else
-        add_unchangeable_error(at)
-        false
-      end
+      changeable_by_user?(at) && update!(status: :canceled)
     end
   end
 
@@ -215,7 +196,9 @@ class Order < ApplicationRecord
   end
 
   # 金額は、注文のときに控えた単価・割引単価で計算し直す。弁当の現在の価格は使わない（課題の 1-4）
-  def save_changed_quantity
+  def save_quantity(new_quantity)
+    # lock! は、保存していない変更があると例外になるので、個数はロック（lock_for_quantity_change）のあとに代入する
+    self.quantity = new_quantity
     self.total_price = total_for(quantity) if quantity_selectable?
     save(context: :quantity_change)
   end

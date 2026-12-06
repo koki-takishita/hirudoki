@@ -24,13 +24,6 @@
     <p class="error-summary" role="alert">入力内容を確認してください（<%= @order.errors.count %>件）</p>
   <% end %>
 
-  <%# 受付期限を過ぎた・受取済になっていた、のような注文そのものの理由には欄が無いので、フォームの先頭に出す %>
-  <% if @order.errors.include?(:base) %>
-    <div class="field">
-      <%= render "field_errors", record: @order, attribute: :base %>
-    </div>
-  <% end %>
-
   <fieldset class="field">
     <legend>変更後の個数</legend>
     <%= render "orders/quantity_choices", form: form %>

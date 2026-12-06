@@ -91,24 +91,24 @@ RSpec.describe "注文のキャンセル" do
       expect(page).to have_no_text "個数の変更・キャンセル"
     end
 
-    it "注文詳細を 9:59 に開き、10:00:01 に「注文をキャンセルする」を押すと、理由が出て、注文済のまま" do
+    it "注文詳細を 9:59 に開き、10:00:01 に「注文をキャンセルする」を押すと、キャンセルできないと出て、注文済のまま" do
       travel_to Time.zone.local(2026, 12, 3, 9, 59, 0)
       visit order_path(own_order)
       travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
       accept_confirm { click_button "注文をキャンセルする" }
 
-      expect(page).to have_css "[role='alert']", text: "受付期限を過ぎたため、個数の変更・キャンセルはできません"
+      expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
       expect(page).to have_text "ステータス\n注文済"
       expect(page).to have_no_button "注文をキャンセルする"
       expect(own_order.status).to eq "ordered"
     end
 
-    it "注文詳細を開いたあとに、管理者が受取済に変えた注文は、キャンセルできず、理由が出て、受取済のまま" do
+    it "注文詳細を開いたあとに、管理者が受取済に変えた注文は、キャンセルできないと出て、受取済のまま" do
       visit order_path(own_order)
       own_order.update!(status: "received")
       accept_confirm { click_button "注文をキャンセルする" }
 
-      expect(page).to have_css "[role='alert']", text: "すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"
+      expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
       expect(page).to have_text "ステータス\n受取済"
       expect(own_order.status).to eq "received"
     end

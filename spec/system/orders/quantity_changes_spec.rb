@@ -108,18 +108,29 @@ RSpec.describe "注文の個数の変更" do
       expect(order.reload.quantity).to eq 2
     end
 
-    it "個数の変更の画面を 9:59 に開き、10:00:01 に保存すると、理由が出て、選んだ個数（3個）は残り、個数は変わらない" do
+    it "個数の変更の画面を 9:59 に開き、10:00:01 に保存すると、注文詳細に移り、変更できないと出て、個数は変わらない" do
       travel_to Time.zone.local(2026, 12, 3, 9, 59, 0)
       visit edit_order_path(own_order)
       choose "3個"
       travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
       accept_confirm { click_button "個数を変更する" }
 
-      expect(page).to have_text "入力内容を確認してください（1件）"
-      expect(page).to have_text "受付期限を過ぎたため、個数の変更・キャンセルはできません"
-      expect(page).to have_css "h1", text: "個数の変更"
-      expect(page).to have_checked_field "3個", visible: :all
+      expect(page).to have_css "h1", text: "注文詳細"
+      expect(page).to have_current_path order_path(own_order)
+      expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
+      expect(page).to have_text "個数\n2個"
       expect(own_order).to have_attributes(quantity: 2, total_price: 1_296)
+    end
+
+    it "個数の変更の画面を開いたあとに、管理者が受取済に変えた注文は、保存すると、注文詳細に移り、変更できないと出る" do
+      visit edit_order_path(own_order)
+      choose "3個"
+      own_order.update!(status: "received")
+      accept_confirm { click_button "個数を変更する" }
+
+      expect(page).to have_css "h1", text: "注文詳細"
+      expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
+      expect(own_order).to have_attributes(quantity: 2, status: "received")
     end
 
     it "10:00:00 ちょうどに保存すると、変えられる" do
@@ -141,22 +152,22 @@ RSpec.describe "注文の個数の変更" do
       expect(page).to have_current_path order_path(own_order)
     end
 
-    it "締切を過ぎた注文の個数の変更の URL を開くと、注文詳細に移り、理由が出る" do
+    it "締切を過ぎた注文の個数の変更の URL を開くと、注文詳細に移り、変更できないと出る" do
       travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
       visit edit_order_path(own_order)
 
       expect(page).to have_css "h1", text: "注文詳細"
       expect(page).to have_current_path order_path(own_order)
-      expect(page).to have_css "[role='alert']", text: "受付期限を過ぎたため、個数の変更・キャンセルはできません"
+      expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
     end
 
-    it "受取済の注文の個数の変更の URL を開くと、注文詳細に移り、理由が出る" do
+    it "受取済の注文の個数の変更の URL を開くと、注文詳細に移り、変更できないと出る" do
       own_order.update!(status: "received")
       visit edit_order_path(own_order)
 
       expect(page).to have_css "h1", text: "注文詳細"
       expect(page).to have_current_path order_path(own_order)
-      expect(page).to have_css "[role='alert']", text: "すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"
+      expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
     end
 
     # テスト環境は、404 の画面の代わりに例外の詳しい画面を出す（404 の画面そのものは error_pages_spec で確かめる）

@@ -125,8 +125,6 @@ ja:
               deadline_passed: 受付期限を過ぎたため、注文できません
               served_on_too_far: この提供日の注文は、まだ受け付けていません。注文できるのは%{days}日先までです
               bento_not_for_sale: この弁当は現在販売していないため、注文できません
-              change_deadline_passed: 受付期限を過ぎたため、個数の変更・キャンセルはできません
-              not_ordered: すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません
   bento_types:
     japanese: 和食
     western: 洋食
@@ -153,6 +151,8 @@ ja:
       create:
         success: 注文を受け付けました
   orders:
+    # 締切を過ぎた・受取済かキャンセル済になった注文に、個数の変更・キャンセルをしようとしたとき
+    unchangeable: この注文は、個数の変更・キャンセルができません
     update:
       success: 個数を変更しました
     cancellations:

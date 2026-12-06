@@ -6,7 +6,7 @@ module Orders
       if order.cancel(at: Time.current)
         redirect_to order_path(order), notice: t("orders.cancellations.create.success")
       else
-        redirect_to order_path(order), alert: order.errors.full_messages.to_sentence
+        redirect_to order_path(order), alert: t("orders.unchangeable")
       end
     end
   end
