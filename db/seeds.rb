@@ -7,7 +7,7 @@ Admin.find_or_create_by!(email: "admin@example.com") do |admin|
 end
 
 # 利用者のテストアカウント。メールアドレスとパスワードは README の「テストアカウント」と同じ
-User.find_or_create_by!(email: "user@example.com") do |user|
+test_user = User.find_or_create_by!(email: "user@example.com") do |user|
   user.name = "山田 太郎"
   user.password = "aQkjBkjpXKn8"
   user.phone_number = "09012345678"
@@ -48,5 +48,24 @@ end
     next if DailyMenu.joins(:bento).exists?(served_on: served_on, bentos: { bento_type: bento.bento_type })
 
     DailyMenu.create!(served_on: served_on, bento: bento, capacity: 20)
+  end
+end
+
+# 定期注文設定。利用者のテストアカウントに入れる（曜日の数字は、月=1・水=3・金=5）
+# 停止中の1件は、定期注文の生成で注文が作られないことを確かめるために入れる
+# その曜日の設定がもうあれば作らない（画面で変えた設定を、流し直しで元に戻さない）
+# 画面で配達エリアを無効に切り替えたあとは、足さない（無効な配達エリアの設定は保存できない）
+delivery_area = DeliveryArea.find_by!(postal_code: "1500041")
+if delivery_area.active?
+  [
+    { day_of_week: 1, bento_type: "japanese", quantity: 1, active: true },
+    { day_of_week: 3, bento_type: "healthy", quantity: 2, active: true },
+    { day_of_week: 5, bento_type: "chinese", quantity: 1, active: false }
+  ].each do |attributes|
+    test_user.subscriptions.find_or_create_by!(day_of_week: attributes[:day_of_week]) do |subscription|
+      subscription.assign_attributes(attributes)
+      subscription.delivery_area = delivery_area
+      subscription.delivery_address = "渋谷区神南1-2-3 ○○ビル 5F"
+    end
   end
 end
