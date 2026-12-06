@@ -4,8 +4,9 @@
     <p class="error-summary" role="alert">入力内容を確認してください（<%= subscription.errors.count %>件）</p>
   <% end %>
 
-  <%# 曜日は一覧で選んだ行のもので固定する（フォームで選び直さない）。曜日には欄が無いので、理由はフォームの先頭に出す %>
-  <%= form.hidden_field :day_of_week %>
+  <%# 曜日は一覧で選んだ行のもので固定する（フォームで選び直さない）。編集では曜日を変えられないので、登録のときだけ送る %>
+  <%= form.hidden_field :day_of_week if subscription.new_record? %>
+  <%# 曜日には欄が無いので、理由はフォームの先頭に出す %>
   <% if subscription.errors.include?(:day_of_week) %>
     <div class="field">
       <%= render "field_errors", record: subscription, attribute: :day_of_week %>
