@@ -1,6 +1,6 @@
 class Bento < ApplicationRecord
   IMAGE_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
-  IMAGE_MAX_BYTES = 5.megabytes
+  IMAGE_MAX_BYTES = 15.megabytes
 
   # validate: true が無いと、4つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
   enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: true

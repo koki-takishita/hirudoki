@@ -209,19 +209,19 @@ RSpec.describe Bento do
       expect(bento.errors.full_messages).to eq ["画像は JPEG・PNG・WebP のファイルを選んでください"]
     end
 
-    it "5MB ちょうどの画像は保存できる" do
+    it "15MB ちょうど（15,728,640 バイト）の画像は保存できる" do
       bento = build(:bento)
-      bento.image.attach(io: StringIO.new("a" * 5_242_880), filename: "big.jpg", content_type: "image/jpeg")
+      bento.image.attach(io: StringIO.new("a" * 15_728_640), filename: "big.jpg", content_type: "image/jpeg")
 
       expect(bento).to be_valid
     end
 
-    it "5MB を1バイトでも超える画像は保存できない" do
+    it "15MB を1バイトでも超える画像は保存できない" do
       bento = build(:bento)
-      bento.image.attach(io: StringIO.new("a" * 5_242_881), filename: "big.jpg", content_type: "image/jpeg")
+      bento.image.attach(io: StringIO.new("a" * 15_728_641), filename: "big.jpg", content_type: "image/jpeg")
 
       expect(bento).not_to be_valid
-      expect(bento.errors.full_messages).to eq ["画像は 5MB 以下のファイルを選んでください"]
+      expect(bento.errors.full_messages).to eq ["画像は 15MB 以下のファイルを選んでください"]
     end
 
     it "JPEG の画像を、一覧と編集の画面に出す大きさ（192×144）に縮小できる" do

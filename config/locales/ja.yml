@@ -26,7 +26,7 @@ ja:
               inclusion: を選択してください
             image:
               content_type: は JPEG・PNG・WebP のファイルを選んでください
-              too_large: は 5MB 以下のファイルを選んでください
+              too_large: は 15MB 以下のファイルを選んでください
   bento_types:
     japanese: 和食
     western: 洋食

@@ -50,7 +50,7 @@
       <%= render "image", bento: bento %>
       <%= form.file_field :image, accept: Bento::IMAGE_CONTENT_TYPES.join(",") %>
     </div>
-    <p class="field-help">JPEG・PNG・WebP のファイルを、5MB まで登録できます</p>
+    <p class="field-help">JPEG・PNG・WebP のファイルを、15MB まで登録できます</p>
     <%= render "field_errors", record: bento, attribute: :image %>
   </div>
 
