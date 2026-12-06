@@ -2,6 +2,8 @@ class Admin
   class ApplicationController < ::ApplicationController
     layout "admin"
 
+    # 管理画面は、利用者のログインではなく、管理者のログイン（require_admin_login）で守る
+    allow_unauthenticated_access
     before_action :require_admin_login
 
     private

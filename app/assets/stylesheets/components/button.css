@@ -1,0 +1,27 @@
+/* 利用者の画面のボタン。指で押すので、管理画面のボタン（admin-button）より大きくする */
+.button {
+  display: inline-block;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button--primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--block {
+  display: block;
+  width: 100%;
+}

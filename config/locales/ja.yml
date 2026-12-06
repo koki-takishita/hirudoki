@@ -32,6 +32,13 @@ ja:
     western: 洋食
     chinese: 中華
     healthy: ヘルシー
+  sessions:
+    login_required: ログインしてください
+    create:
+      success: ログインしました
+      failure: メールアドレスかパスワードが違います
+    destroy:
+      success: ログアウトしました
   admin:
     bentos:
       create:
