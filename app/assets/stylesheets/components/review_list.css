@@ -31,6 +31,10 @@
   font-size: 14px;
 }
 
+.review-list__items + .pagination {
+  margin-top: var(--space-3);
+}
+
 /* コメントの改行を、改行として出す（pre-line）。続く空白はまとめ、枠の幅では折り返す */
 .review-list__comment {
   margin: var(--space-1) 0 0;

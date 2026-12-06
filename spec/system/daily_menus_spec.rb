@@ -298,4 +298,90 @@ RSpec.describe "献立一覧" do
       expect(page).to have_no_text "デミグラスハンバーグ弁当"
     end
   end
+
+  describe "献立の詳細の評価の一覧のページ送り（10件ずつ）" do
+    # 12/2 の献立の注文に、12/2 の 12:01、12:02、… と1分ずつあとに付いた評価を作る。コメントは「1件目の評価」の形
+    # いちばん古い1件目だけ評価 1、ほかは評価 4
+    def create_reviews(bento, count)
+      past_menu = create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 2))
+      (1..count).each do |number|
+        create(:review, rating: number == 1 ? 1 : 4, comment: "#{number}件目の評価",
+                        created_at: Time.zone.local(2026, 12, 2, 12, number, 0),
+                        order: create(:order, daily_menu: past_menu, status: "received"))
+      end
+    end
+
+    it "評価が10件のときは、全部が1ページに出て、ページ送りは出ない" do
+      travel_to Time.zone.local(2026, 12, 3, 9, 0, 0)
+      bento = create(:bento, name: "鮭の塩焼き弁当")
+      daily_menu = create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 3))
+      create_reviews(bento, 10)
+      visit daily_menu_path(daily_menu)
+
+      expect(page).to have_css "h2", text: "みんなの評価（10件）"
+      within "section", text: "みんなの評価（10件）" do
+        expect(all("li").map(&:text)).to eq [
+          "★★★★☆\n10件目の評価", "★★★★☆\n9件目の評価", "★★★★☆\n8件目の評価", "★★★★☆\n7件目の評価",
+          "★★★★☆\n6件目の評価", "★★★★☆\n5件目の評価", "★★★★☆\n4件目の評価", "★★★★☆\n3件目の評価",
+          "★★★★☆\n2件目の評価", "★☆☆☆☆\n1件目の評価"
+        ]
+      end
+      expect(page).to have_no_link "次へ ›"
+      expect(page).to have_no_text "1 / 1 ページ"
+    end
+
+    describe "評価が11件のとき" do
+      before do
+        travel_to Time.zone.local(2026, 12, 3, 9, 0, 0)
+        bento = create(:bento, name: "鮭の塩焼き弁当")
+        create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 3))
+        create_reviews(bento, 11)
+        visit daily_menu_path(DailyMenu.find_by!(served_on: Date.new(2026, 12, 3)))
+      end
+
+      it "1ページ目に、新しい10件が出る。平均評価と件数は、全件（11件）の値" do
+        # 平均は (4 × 10 + 1) ÷ 11 = 3.72…
+        expect(page).to have_text "★★★★☆ 3.7（11件）"
+        within "section", text: "みんなの評価（11件）" do
+          expect(page).to have_text "1 / 2 ページ"
+          expect(all("li").map(&:text)).to eq [
+            "★★★★☆\n11件目の評価", "★★★★☆\n10件目の評価", "★★★★☆\n9件目の評価", "★★★★☆\n8件目の評価",
+            "★★★★☆\n7件目の評価", "★★★★☆\n6件目の評価", "★★★★☆\n5件目の評価", "★★★★☆\n4件目の評価",
+            "★★★★☆\n3件目の評価", "★★★★☆\n2件目の評価"
+          ]
+        end
+      end
+
+      it "「次へ ›」で2ページ目に移ると、いちばん古い1件だけが出る。平均評価と件数は、全件（11件）の値のまま" do
+        click_link "次へ ›", exact: true
+
+        expect(page).to have_text "2 / 2 ページ"
+        expect(page).to have_current_path daily_menu_path(DailyMenu.find_by!(served_on: Date.new(2026, 12, 3)), page: 2)
+        # 2ページ目の1件（評価 1）だけの値（★☆☆☆☆ 1.0（1件））にはならない
+        expect(page).to have_text "★★★★☆ 3.7（11件）"
+        within "section", text: "みんなの評価（11件）" do
+          expect(all("li").map(&:text)).to eq ["★☆☆☆☆\n1件目の評価"]
+        end
+      end
+
+      it "2ページ目の「‹ 前へ」で、1ページ目に戻る" do
+        click_link "次へ ›", exact: true
+        expect(page).to have_text "2 / 2 ページ"
+        click_link "‹ 前へ", exact: true
+
+        expect(page).to have_text "1 / 2 ページ"
+        expect(page).to have_text "11件目の評価"
+        # 評価 1 の「1件目の評価」は、2ページ目にしか無い
+        expect(page).to have_no_text "★☆☆☆☆"
+      end
+
+      # ページを移ったあとに、画面の上（弁当の画像）ではなく、評価の一覧が見えるようにする
+      it "ページ送りのリンクは、評価の一覧の位置（#reviews）へ移る" do
+        daily_menu = DailyMenu.find_by!(served_on: Date.new(2026, 12, 3))
+
+        expect(page).to have_link "次へ ›", href: daily_menu_path(daily_menu, page: 2, anchor: "reviews")
+        expect(page).to have_css "section#reviews h2", text: "みんなの評価（11件）"
+      end
+    end
+  end
 end

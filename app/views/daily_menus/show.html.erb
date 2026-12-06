@@ -17,10 +17,11 @@
     <h1 class="menu-detail__name"><%= @bento.name %></h1>
     <p class="menu-detail__price"><%= yen(@bento.price) %> <small>税抜（税込 <%= yen(@bento.price_with_tax) %>）</small></p>
     <p class="rating-summary">
-      <% if @reviews.present? %>
+      <%# 件数と平均評価は、いまのページの分ではなく、その弁当の評価の全部から出す %>
+      <% if @pagy.count.positive? %>
         <% average_rating = @bento.average_rating %>
         <span class="rating-stars"><%= rating_stars(average_rating) %></span>
-        <%= number_with_precision(average_rating, precision: 1) %>（<%= @reviews.size %>件）
+        <%= number_with_precision(average_rating, precision: 1) %>（<%= @pagy.count %>件）
       <% else %>
         評価はまだありません
       <% end %>
@@ -45,9 +46,10 @@
     <% end %>
   </div>
 
-  <section class="review-list">
-    <h2 class="review-list__title">みんなの評価（<%= @reviews.size %>件）</h2>
-    <% if @reviews.present? %>
+  <%# id は、ページ送りのリンクの移る先（#reviews）。ページを移ったあとに、画面の上ではなく、評価の一覧が見えるようにする %>
+  <section class="review-list" id="reviews">
+    <h2 class="review-list__title">みんなの評価（<%= @pagy.count %>件）</h2>
+    <% if @pagy.count.positive? %>
       <ul class="review-list__items">
         <% @reviews.each do |review| %>
           <li class="review-list__item">
@@ -58,6 +60,7 @@
           </li>
         <% end %>
       </ul>
+      <%= render "pagination", pagy: @pagy, fragment: "reviews" %>
     <% else %>
       <p class="empty-note">評価はまだありません</p>
     <% end %>
