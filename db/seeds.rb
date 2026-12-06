@@ -14,19 +14,29 @@ test_user = User.find_or_create_by!(email: "user@example.com") do |user|
 end
 
 # 弁当。非販売の1件は、利用者の画面に出ないことを確かめるために入れる。同じ弁当名があれば作らない
+# 画像は db/seeds/images に置いたもの。画像の無い弁当にだけ付ける（流し直しても増えず、画面で差し替えた画像を上書きしない）
 bentos = [
-  { name: "鮭の塩焼き弁当", bento_type: "japanese", price: 600, position: 10, for_sale: true,
+  { name: "鮭の塩焼き弁当", bento_type: "japanese", price: 600, position: 10, for_sale: true, image: "salmon.jpg",
     description: "脂ののった銀鮭を塩焼きにし、ひじき煮・だし巻き卵・青菜のおひたしを添えました。" },
-  { name: "デミグラスハンバーグ弁当", bento_type: "western", price: 680, position: 20, for_sale: true,
+  { name: "デミグラスハンバーグ弁当", bento_type: "western", price: 680, position: 20, for_sale: true, image: "hamburg.jpg",
     description: "手ごねのハンバーグに、じっくり煮込んだデミグラスソースをかけました。" },
-  { name: "油淋鶏と焼売の中華弁当", bento_type: "chinese", price: 650, position: 30, for_sale: true,
+  { name: "油淋鶏と焼売の中華弁当", bento_type: "chinese", price: 650, position: 30, for_sale: true, image: "chinese.jpg",
     description: "香味だれの油淋鶏と、肉焼売・青菜炒めの組み合わせです。" },
   { name: "十六穀米と蒸し鶏のヘルシー弁当", bento_type: "healthy", price: 620, position: 40, for_sale: true,
-    description: "十六穀米に、蒸し鶏と季節の野菜をたっぷり合わせました。" },
-  { name: "ナポリタン弁当", bento_type: "western", price: 580, position: 50, for_sale: false,
+    image: "healthy.jpg", description: "十六穀米に、蒸し鶏と季節の野菜をたっぷり合わせました。" },
+  { name: "ナポリタン弁当", bento_type: "western", price: 580, position: 50, for_sale: false, image: "napolitan.jpg",
     description: "昔ながらのナポリタンに、ポテトサラダを添えました。" }
 ].map do |attributes|
-  Bento.find_or_create_by!(name: attributes[:name]) { |bento| bento.assign_attributes(attributes) }
+  image = attributes.delete(:image)
+  bento = Bento.find_or_create_by!(name: attributes[:name]) { |new_bento| new_bento.assign_attributes(attributes) }
+
+  unless bento.image.attached?
+    # image.attach は、保存に失敗しても例外にしない。失敗に気づけるように update! で付ける
+    bento.update!(image: { io: Rails.root.join("db/seeds/images", image).open, filename: image,
+                           content_type: "image/jpeg" })
+  end
+
+  bento
 end
 
 # 配達エリア。無効の1件は、利用者の選択肢に出ないことを確かめるために入れる。同じ郵便番号があれば作らない
