@@ -70,6 +70,34 @@ RSpec.describe "利用者の一覧・詳細" do
       expect(page).to have_text(/あとから登録した人.*先に登録した人/m)
     end
 
+    it "21人いると、1ページ目に20人が出て、「次へ」で残りの1人が出る" do
+      # 登録日の新しい順に並ぶので、21日に登録した 21 番が先頭、1日に登録した 01 番が最後
+      (1..21).each do |number|
+        create(:user, name: format("利用者%02d", number), created_at: Time.zone.local(2026, 11, number, 12, 0))
+      end
+      log_in_as_admin
+      click_link "利用者", exact: true
+      expect(page).to have_text "1 / 2 ページ"
+      expect(page).to have_text "利用者02"
+      expect(page).to have_no_text "利用者01"
+      click_link "次へ ›", exact: true
+
+      expect(page).to have_text "2 / 2 ページ"
+      expect(page).to have_text "利用者01"
+      expect(page).to have_no_text "利用者02"
+    end
+
+    it "20人ちょうどのときは、ページ送りが出ない" do
+      (1..20).each do |number|
+        create(:user, name: format("利用者%02d", number), created_at: Time.zone.local(2026, 11, number, 12, 0))
+      end
+      log_in_as_admin
+      click_link "利用者", exact: true
+
+      expect(page).to have_text "利用者01"
+      expect(page).to have_no_text "ページ"
+    end
+
     it "登録日は、一覧でも詳細でも、日本時間の日付で、月と日を 0 で埋めずに出る" do
       # 日本時間の 2027/1/1 8:59 は、UTC では 2026/12/31 23:59
       create(:user, name: "山田 太郎", created_at: Time.zone.local(2027, 1, 1, 8, 59))
