@@ -6,10 +6,16 @@
 }
 
 .menu-row {
+  border-top: 1px solid var(--color-border);
+}
+
+/* 行の全体が、献立の詳細へのリンク。押せる範囲を行いっぱいにするので、余白はリンクの内側に取る */
+.menu-row__link {
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
 }
 
 .menu-row:last-child {
@@ -30,6 +36,7 @@
   margin: var(--space-1) 0;
   font-size: 15px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .menu-row__foot {
@@ -79,12 +86,16 @@
 
   .menu-row,
   .menu-row:last-child {
-    flex-direction: column;
-    gap: 0;
     overflow: hidden;
-    padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
+  }
+
+  .menu-row__link {
+    flex-direction: column;
+    gap: 0;
+    height: 100%;
+    padding: 0;
   }
 
   .menu-row__image {

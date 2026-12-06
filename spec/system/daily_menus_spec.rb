@@ -4,7 +4,8 @@ RSpec.describe "献立一覧" do
   describe "2026/12/03（木）9:00 に、12/3 の献立が2件（鮭は残り 12 個、ハンバーグは売り切れ）あるとき" do
     before do
       travel_to Time.zone.local(2026, 12, 3, 9, 0, 0)
-      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese", price: 600, position: 10)
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese", price: 600, position: 10,
+                              description: "脂ののった銀鮭を塩焼きにしました。")
       salmon.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
       hamburg = create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western", price: 680, position: 20)
       # 並び（弁当の表示順の小さい順）を確かめるので、表示順の大きいハンバーグの献立を先に登録する
@@ -17,6 +18,12 @@ RSpec.describe "献立一覧" do
       create(:order, daily_menu: salmon_menu, quantity: 3, status: "canceled")
       # ハンバーグ：上限 3 − 注文済 3 ＝ 残り 0
       create(:order, daily_menu: hamburg_menu, quantity: 3)
+      # 鮭の評価は、前の日（12/2）の献立の注文に付いた2件（評価は弁当ごとに集める）。平均は (4 + 5) / 2 = 4.5
+      past_salmon_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 2))
+      create(:review, rating: 4, created_at: Time.zone.local(2026, 12, 2, 13, 0, 0),
+                      order: create(:order, daily_menu: past_salmon_menu, status: "received"))
+      create(:review, rating: 5, comment: "鮭が大きくて満足でした。", created_at: Time.zone.local(2026, 12, 2, 18, 0, 0),
+                      order: create(:order, daily_menu: past_salmon_menu, status: "received"))
     end
 
     it "ログインせずに開くと、先頭の日（当日）の献立が、弁当の表示順に出る" do
@@ -83,6 +90,139 @@ RSpec.describe "献立一覧" do
 
       expect(page).to have_css "h1", text: "2026年12月3日（木）の献立"
       expect(page).to have_text "鮭の塩焼き弁当"
+    end
+
+    it "献立の行を押すと、ログインしていなくても献立の詳細に移り、弁当の内容・平均評価・提供日・注文受付・受付期限が出る" do
+      visit root_path
+      click_on "鮭の塩焼き弁当"
+
+      expect(page).to have_css "h1", text: "鮭の塩焼き弁当"
+      expect(page).to have_title "鮭の塩焼き弁当 | ひるどき"
+      expect(page).to have_text "脂ののった銀鮭を塩焼きにしました。"
+      expect(page).to have_text "和食"
+      expect(page).to have_text "¥600 税抜"
+      expect(page).to have_css "img[alt='鮭の塩焼き弁当の画像']"
+      # 平均 4.5 の星は、四捨五入して5つ
+      expect(page).to have_text "★★★★★ 4.5（2件）"
+      expect(find("dt", text: "提供日").sibling("dd")).to have_text "2026年12月3日（木）", exact: true
+      expect(find("dt", text: "注文受付").sibling("dd")).to have_text "受付中（残り 12 個）", exact: true
+      expect(find("dt", text: "受付期限").sibling("dd")).to have_text "2026年12月3日（木）10:00 まで", exact: true
+    end
+
+    it "献立の詳細に、評価の一覧が新しい順に出る。コメントの無い評価は星だけ出る" do
+      visit root_path
+      click_on "鮭の塩焼き弁当"
+
+      expect(page).to have_css "h2", text: "みんなの評価（2件）"
+      within "section", text: "みんなの評価（2件）" do
+        expect(all("li").map(&:text)).to eq ["★★★★★\n鮭が大きくて満足でした。", "★★★★☆"]
+      end
+    end
+
+    it "献立の詳細の「‹ 2026年12月3日（木）の献立へ」を押すと、その提供日の献立一覧に戻る" do
+      visit root_path
+      click_on "鮭の塩焼き弁当"
+      expect(page).to have_css "h1", text: "鮭の塩焼き弁当"
+      click_on "‹ 2026年12月3日（木）の献立へ", exact: true
+
+      expect(page).to have_css "h1", text: "2026年12月3日（木）の献立"
+      expect(page).to have_select "提供日", selected: "2026年12月3日（木）"
+      expect(page).to have_text "デミグラスハンバーグ弁当"
+    end
+
+    it "売り切れで評価の無い献立の詳細には、「受付終了（売り切れ）」「評価はまだありません」「画像なし」と出る" do
+      visit root_path
+      click_on "デミグラスハンバーグ弁当"
+
+      expect(page).to have_css "h1", text: "デミグラスハンバーグ弁当"
+      expect(find("dt", text: "注文受付").sibling("dd")).to have_text "受付終了（売り切れ）", exact: true
+      expect(page).to have_text "画像なし"
+      expect(page).to have_css "h2", text: "みんなの評価（0件）"
+      expect(page).to have_text "評価はまだありません", count: 2
+      expect(page).to have_no_text "★"
+    end
+  end
+
+  it "平均評価の数字は小数第2位を四捨五入し、星は平均を四捨五入した数になる" do
+    japanese_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, bento_type: "japanese"))
+    western_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, bento_type: "western"))
+    chinese_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, bento_type: "chinese"))
+    # 和食：(3 + 4) / 2 = 3.5 → 星4つ。洋食：(3 + 3 + 3 + 4 + 4) / 5 = 3.4 → 星3つ。中華：(4 + 4 + 4 + 5) / 4 = 4.25 → 4.3
+    { japanese_menu => [3, 4], western_menu => [3, 3, 3, 4, 4], chinese_menu => [4, 4, 4, 5] }.each do |menu, ratings|
+      ratings.each { |rating| create(:review, rating:, order: create(:order, daily_menu: menu, status: "received")) }
+    end
+
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0) do
+      visit daily_menu_path(japanese_menu)
+      expect(page).to have_text "★★★★☆ 3.5（2件）"
+      visit daily_menu_path(western_menu)
+      expect(page).to have_text "★★★☆☆ 3.4（5件）"
+      visit daily_menu_path(chinese_menu)
+      expect(page).to have_text "★★★★☆ 4.3（4件）"
+    end
+  end
+
+  it "星の数は、表示する平均（小数第1位まで）から決める（平均 4.45 は「4.5」と出て、星は5つ）" do
+    menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+    # 5 が 9件、4 が 11件：(45 + 44) / 20 = 4.45
+    (([5] * 9) + ([4] * 11)).each do |rating|
+      create(:review, rating:, order: create(:order, daily_menu: menu, status: "received"))
+    end
+
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0) do
+      visit daily_menu_path(menu)
+
+      expect(page).to have_text "★★★★★ 4.5（20件）"
+    end
+  end
+
+  it "弁当の説明に HTML のタグが入っていても、文字のまま出す。説明が無い弁当では、説明の枠を出さない" do
+    with_tag = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                   bento: create(:bento, bento_type: "japanese", description: "<b>太字</b>の説明"))
+    without_description = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                              bento: create(:bento, bento_type: "western", description: ""))
+
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0) do
+      visit daily_menu_path(with_tag)
+      expect(page).to have_css ".menu-detail__description", text: "<b>太字</b>の説明"
+      expect(page).to have_no_css ".menu-detail__description b"
+
+      visit daily_menu_path(without_description)
+      expect(page).to have_css "h1"
+      expect(page).to have_no_css ".menu-detail__description"
+    end
+  end
+
+  # テスト環境は、404 の画面の代わりに例外の詳しい画面を出す設定なので、例外の名前で確かめる
+  it "非販売の弁当の献立の詳細を URL で開くと、404 になる（販売中の弁当の献立は開ける）" do
+    for_sale_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                        bento: create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese"))
+    not_for_sale_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                            bento: create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western",
+                                                                  for_sale: false))
+
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0) do
+      visit daily_menu_path(for_sale_menu)
+      expect(page).to have_css "h1", text: "鮭の塩焼き弁当"
+
+      visit daily_menu_path(not_for_sale_menu)
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(page).to have_no_text "デミグラスハンバーグ弁当"
+    end
+  end
+
+  it "締切の 10:00:00 ちょうどは献立の詳細を開け、10:00:01 を過ぎると 404 になる" do
+    daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, name: "鮭の塩焼き弁当"))
+
+    travel_to Time.zone.local(2026, 12, 3, 10, 0, 0) do
+      visit daily_menu_path(daily_menu)
+      expect(page).to have_css "h1", text: "鮭の塩焼き弁当"
+    end
+
+    travel_to Time.zone.local(2026, 12, 3, 10, 0, 1) do
+      visit daily_menu_path(daily_menu)
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(page).to have_no_text "鮭の塩焼き弁当"
     end
   end
 

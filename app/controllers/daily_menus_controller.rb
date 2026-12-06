@@ -1,5 +1,5 @@
 class DailyMenusController < ApplicationController
-  allow_unauthenticated_access only: :index
+  allow_unauthenticated_access only: %i[index show]
 
   def index
     now = Time.current
@@ -10,6 +10,13 @@ class DailyMenusController < ApplicationController
                             .preload(:not_canceled_orders, bento: { image_attachment: :blob })
                             .merge(Bento.order(:position)).order(:id)
     @daily_menus = @daily_menus.where(bentos: { bento_type: @bento_type }) if @bento_type
+  end
+
+  def show
+    # 一覧に出さない献立（非販売・締切後・範囲外）は、URL で直接開いても 404 にする
+    @daily_menu = DailyMenu.listed(Time.current).find(params.expect(:id))
+    @bento = @daily_menu.bento
+    @reviews = @bento.reviews.order(created_at: :desc, id: :desc)
   end
 
   private
