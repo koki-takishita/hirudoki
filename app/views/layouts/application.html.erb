@@ -3,6 +3,20 @@
   <%= render "layouts/head" %>
 
   <body>
-    <%= yield %>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <%= link_to "ひるどき", root_path, class: "site-logo" %>
+        <% if current_user %>
+          <%= button_to "ログアウト", session_path, method: :delete, class: "site-header-link" %>
+        <% else %>
+          <%= link_to "ログイン", new_session_path, class: "site-header-link" %>
+        <% end %>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <%= render "flash" %>
+      <%= yield %>
+    </main>
   </body>
 </html>

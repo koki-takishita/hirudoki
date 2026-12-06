@@ -1,0 +1,15 @@
+module UserLogin
+  def log_in_as_user
+    create(:user, email: "taro@example.com", password: "user-password")
+    visit new_session_path
+    fill_in "メールアドレス", with: "taro@example.com"
+    fill_in "パスワード", with: "user-password"
+    click_button "ログインする"
+    # 画面が変わる前に次の操作を始めると、ログインの画面のリンクやボタンを探してしまう
+    expect(page).to have_text "ログインしました"
+  end
+end
+
+RSpec.configure do |config|
+  config.include UserLogin, type: :system
+end

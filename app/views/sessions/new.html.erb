@@ -1,0 +1,17 @@
+<% content_for :title, "ログイン | ひるどき" %>
+
+<h1 class="page-title">ログイン</h1>
+
+<%= form_with scope: :user, url: session_path, class: "form-box" do |form| %>
+  <div class="field">
+    <%= form.label :email, "メールアドレス" %>
+    <%= form.text_field :email, value: @email, placeholder: "taro@example.com", inputmode: "email", autocomplete: "username", autocapitalize: "none" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :password, "パスワード" %>
+    <%= render "password_field", form: form, autocomplete: "current-password" %>
+  </div>
+
+  <%= form.submit "ログインする", class: "button button--primary button--block" %>
+<% end %>

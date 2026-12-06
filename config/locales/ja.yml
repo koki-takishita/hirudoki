@@ -71,6 +71,13 @@ ja:
       with_weekday: "%Y年%-m月%-d日（%a）"
       # 「2026年11月20日」の形
       year_month_day: "%Y年%-m月%-d日"
+  sessions:
+    login_required: ログインしてください
+    create:
+      success: ログインしました
+      failure: メールアドレスかパスワードが違います
+    destroy:
+      success: ログアウトしました
   admin:
     daily_menus:
       create:

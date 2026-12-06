@@ -34,8 +34,11 @@ class Admin
     end
 
     def log_in(admin)
+      user_id = session[:user_id]
       # ログインの前から使われていたセッションを引き継がない（セッションの乗っ取りを防ぐ）
       reset_session
+      # 同じブラウザの利用者のログインは外さない
+      session[:user_id] = user_id
       session[:admin_id] = admin.id
     end
   end

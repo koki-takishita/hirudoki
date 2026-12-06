@@ -4,4 +4,37 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  # どの画面もログイン必須から始め、ログインなしで開ける画面だけを allow_unauthenticated_access で開ける
+  # （開け忘れても「開けない」側になる）
+  before_action :require_login
+
+  helper_method :current_user
+
+  def self.allow_unauthenticated_access(**)
+    skip_before_action(:require_login, **)
+  end
+
+  private
+
+  def current_user
+    return @current_user if defined?(@current_user)
+
+    @current_user = User.find_by(id: session[:user_id])
+  end
+
+  def require_login
+    return if current_user
+
+    redirect_to new_session_path, alert: t("sessions.login_required")
+  end
+
+  def log_in(user)
+    admin_id = session[:admin_id]
+    # ログインの前から使われていたセッションを引き継がない（セッションの乗っ取りを防ぐ）
+    reset_session
+    # 同じブラウザの管理者のログインは外さない
+    session[:admin_id] = admin_id
+    session[:user_id] = user.id
+  end
 end
