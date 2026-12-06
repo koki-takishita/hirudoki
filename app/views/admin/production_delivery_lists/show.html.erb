@@ -55,9 +55,9 @@
       <tbody>
         <% @orders.each do |order| %>
           <tr>
-            <td><%= order.delivery_area.name %></td>
+            <td class="admin-table__nowrap"><%= order.delivery_area.name %></td>
             <td><%= order.delivery_address %></td>
-            <td><%= order.user.name %></td>
+            <td class="admin-table__nowrap"><%= order.user.name %></td>
             <td><%= order.user.phone_number %></td>
             <td><%= order.daily_menu.bento.name %></td>
             <td class="admin-table__number"><%= order.quantity %></td>
