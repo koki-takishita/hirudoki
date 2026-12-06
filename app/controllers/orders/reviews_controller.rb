@@ -11,7 +11,7 @@ module Orders
       @order = current_user.orders.find(params.expect(:order_id))
       @review = Review.new(review_params.merge(order: @order))
 
-      if @review.post
+      if @review.save_with_order_lock
         redirect_to order_path(@order), notice: t("orders.reviews.create.success")
       elsif @order.reviewable?
         # 入力（評価が未選択・コメントが長い）で断られた。入れ直せるので、理由を付けて出し直す

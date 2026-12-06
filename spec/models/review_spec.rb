@@ -148,12 +148,12 @@ RSpec.describe Review do
     end
   end
 
-  describe "評価を投稿する（post）" do
+  describe "注文の行をロックして保存する（save_with_order_lock）" do
     it "受取済の注文への評価を保存し、true を返す" do
       order = create(:order, status: "received")
       review = described_class.new(order: order, rating: 4, comment: "鮭が大きくて満足でした。")
 
-      expect(review.post).to be true
+      expect(review.save_with_order_lock).to be true
       expect(order.reload.review).to have_attributes(rating: 4, comment: "鮭が大きくて満足でした。")
     end
 
@@ -161,7 +161,7 @@ RSpec.describe Review do
       order = create(:order, status: "received")
       review = described_class.new(order: order, rating: nil, comment: "鮭が大きくて満足でした。")
 
-      expect(review.post).to be false
+      expect(review.save_with_order_lock).to be false
       expect(review.errors.full_messages).to eq ["評価を選択してください"]
       expect(described_class.count).to eq 0
     end
@@ -171,7 +171,7 @@ RSpec.describe Review do
       create(:review, order: order, rating: 5)
       second = described_class.new(order: order, rating: 1)
 
-      expect(second.post).to be false
+      expect(second.save_with_order_lock).to be false
       expect(described_class.where(order: order).pluck(:rating)).to eq [5]
     end
 
@@ -179,7 +179,7 @@ RSpec.describe Review do
       order = create(:order, status: "ordered")
       review = described_class.new(order: order, rating: 4)
 
-      expect(review.post).to be false
+      expect(review.save_with_order_lock).to be false
       expect(described_class.count).to eq 0
     end
 
@@ -189,7 +189,7 @@ RSpec.describe Review do
       Order.find(order.id).update!(status: "canceled")
       review = described_class.new(order: order, rating: 4)
 
-      expect(review.post).to be false
+      expect(review.save_with_order_lock).to be false
       expect(described_class.count).to eq 0
     end
 
@@ -201,7 +201,7 @@ RSpec.describe Review do
       create(:review, order: Order.find(order.id), rating: 5)
       second = described_class.new(order: order, rating: 1)
 
-      expect(second.post).to be false
+      expect(second.save_with_order_lock).to be false
       expect(second.errors.full_messages).to eq ["この注文は、すでに評価済みです"]
       expect(described_class.where(order: order).pluck(:rating)).to eq [5]
     end
@@ -212,7 +212,7 @@ RSpec.describe Review do
       record_sql = ->(*, payload) { sqls << payload[:sql] }
 
       ActiveSupport::Notifications.subscribed(record_sql, "sql.active_record") do
-        review.post
+        review.save_with_order_lock
       end
 
       expect(sqls.grep(/FOR UPDATE/).map { |sql| sql[/FROM "(\w+)"/, 1] }).to eq %w[orders]
