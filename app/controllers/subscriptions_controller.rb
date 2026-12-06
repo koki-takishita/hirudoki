@@ -5,7 +5,11 @@ class SubscriptionsController < ApplicationController
 
   def new
     @subscription = current_user.subscriptions.new(day_of_week: params[:day_of_week])
-    reject_day_of_week unless day_of_week_selectable?
+    return reject_day_of_week unless day_of_week_selectable?
+
+    # すでに設定がある曜日（登録のあとにブラウザで戻ったときなど）は、登録の画面を出さずに編集の画面へ移す
+    existing = current_user.subscriptions.find_by(day_of_week: @subscription.day_of_week)
+    redirect_to edit_subscription_path(existing) if existing
   end
 
   def edit

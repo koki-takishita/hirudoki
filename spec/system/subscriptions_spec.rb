@@ -159,13 +159,24 @@ RSpec.describe "定期注文設定" do
                                   options: ["選択してください", "渋谷区神南一丁目（150-0041）", "渋谷区道玄坂二丁目（150-0043）"]
     end
 
-    it "すでに設定がある曜日を登録しようとすると、理由が出て登録されない" do
+    it "すでに設定がある曜日の登録の画面を開くと、編集の画面に移る" do
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1,
+                                           delivery_address: "渋谷区神南1-2-3")
+      visit new_subscription_path(day_of_week: 1)
+
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      expect(page).to have_current_path edit_subscription_path(subscription)
+      expect(page).to have_field "配達先住所", with: "渋谷区神南1-2-3"
+    end
+
+    it "登録の画面を開いたあとに、同じ曜日の設定ができていると、理由が出て登録されない" do
       delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_user
-      create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1,
-                            delivery_area: delivery_area)
       visit new_subscription_path(day_of_week: 1)
       expect(page).to have_css "h1", text: "月曜日の定期注文"
+      create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1,
+                            delivery_area: delivery_area)
       choose "洋食"
       choose "1個"
       select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
