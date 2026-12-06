@@ -77,7 +77,10 @@
     <p class="order-actions__help">キャンセルした注文は、元に戻せません</p>
   </div>
 <% elsif @order.ordered? %>
+  <%# 注文済で締切を過ぎた注文。ボタンを消さずに、押せない形で出して、理由を添える（受取済・キャンセル済の注文には、何も出さない） %>
   <div class="order-actions">
     <p class="order-actions__closed">受付期限を過ぎたため、個数の変更・キャンセルはできません</p>
+    <button type="button" class="button button--block" disabled>個数を変更する</button>
+    <button type="button" class="button button--block" disabled>注文をキャンセルする</button>
   </div>
 <% end %>

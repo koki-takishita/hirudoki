@@ -34,7 +34,7 @@ RSpec.describe "注文のキャンセル" do
       expect(page).to have_text "注文をキャンセルしました"
       expect(page).to have_current_path order_path(own_order)
       expect(page).to have_text "ステータス\nキャンセル済"
-      expect(page).to have_no_button "注文をキャンセルする"
+      expect(page).to have_no_button "注文をキャンセルする", disabled: :all
       expect(page).to have_no_link "個数を変更する"
       expect(page).to have_no_text "個数の変更・キャンセルができます"
       # キャンセルしても、合計金額は書き換えない
@@ -65,20 +65,22 @@ RSpec.describe "注文のキャンセル" do
       expect(page).to have_text "受付中（残り 10 個）"
     end
 
-    it "締切（10:00:01）を過ぎた注文の詳細には、ボタンが出ず、できない理由が出る（10:00:00 ちょうどは、ボタンが出る）" do
+    it "締切（10:00:01）を過ぎた注文の詳細には、2つのボタンが押せない形で出て、できない理由が出る（10:00:00 ちょうどは、押せる）" do
       travel_to Time.zone.local(2026, 12, 3, 10, 0, 0)
       visit order_path(own_order)
 
-      expect(page).to have_button "注文をキャンセルする"
+      expect(page).to have_button "注文をキャンセルする", disabled: false
       expect(page).to have_link "個数を変更する"
 
       travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
       visit order_path(own_order)
 
       expect(page).to have_css "h1", text: "注文詳細"
-      expect(page).to have_no_button "注文をキャンセルする"
+      expect(page).to have_button "個数を変更する", disabled: true
+      expect(page).to have_button "注文をキャンセルする", disabled: true
       expect(page).to have_no_link "個数を変更する"
       expect(page).to have_text "受付期限を過ぎたため、個数の変更・キャンセルはできません"
+      expect(page).to have_no_text "までは、個数の変更・キャンセルができます"
     end
 
     it "受取済の注文の詳細には、締切の前でも、ボタンも受付期限の案内も出ない" do
@@ -86,7 +88,8 @@ RSpec.describe "注文のキャンセル" do
       visit order_path(own_order)
 
       expect(page).to have_text "ステータス\n受取済"
-      expect(page).to have_no_button "注文をキャンセルする"
+      expect(page).to have_no_button "注文をキャンセルする", disabled: :all
+      expect(page).to have_no_button "個数を変更する", disabled: :all
       expect(page).to have_no_link "個数を変更する"
       expect(page).to have_no_text "個数の変更・キャンセル"
     end
@@ -99,7 +102,7 @@ RSpec.describe "注文のキャンセル" do
 
       expect(page).to have_css "[role='alert']", text: "この注文は、個数の変更・キャンセルができません"
       expect(page).to have_text "ステータス\n注文済"
-      expect(page).to have_no_button "注文をキャンセルする"
+      expect(page).to have_button "注文をキャンセルする", disabled: true
       expect(own_order.status).to eq "ordered"
     end
 
