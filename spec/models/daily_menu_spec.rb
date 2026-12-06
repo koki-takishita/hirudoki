@@ -155,6 +155,71 @@ RSpec.describe DailyMenu do
     end
   end
 
+  describe "注文がある献立の提供日・弁当の変更" do
+    it "注文がある献立は、提供日を変えると保存できない" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 8))
+      create(:order, daily_menu: daily_menu)
+
+      daily_menu.served_on = Date.new(2026, 12, 9)
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages_for(:served_on)).to eq ["注文があるため、提供日は変更できません"]
+      expect(daily_menu.errors.count).to eq 1
+    end
+
+    it "注文がある献立は、弁当を差し替えると保存できない" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      hamburg = create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western")
+      daily_menu = create(:daily_menu, bento: salmon)
+      create(:order, daily_menu: daily_menu)
+
+      daily_menu.bento = hamburg
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages_for(:bento)).to eq ["注文があるため、弁当は変更できません"]
+      expect(daily_menu.errors.count).to eq 1
+    end
+
+    it "キャンセル済みの注文だけでも、提供日と弁当は変えられない" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 8))
+      create(:order, daily_menu: daily_menu, status: "canceled")
+
+      daily_menu.served_on = Date.new(2026, 12, 9)
+      daily_menu.bento = create(:bento, bento_type: "western")
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq %w[注文があるため、提供日は変更できません 注文があるため、弁当は変更できません]
+    end
+
+    it "注文が無い献立は、提供日と弁当を変えられる" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 8))
+
+      daily_menu.served_on = Date.new(2026, 12, 9)
+      daily_menu.bento = create(:bento, bento_type: "western")
+
+      expect(daily_menu).to be_valid
+    end
+
+    it "注文がある献立でも、提供数上限だけなら変えられる" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu)
+
+      daily_menu.capacity = 20
+
+      expect(daily_menu).to be_valid
+    end
+
+    it "ほかの献立に注文があっても、この献立の提供日は変えられる" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 8))
+      other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 10))
+      create(:order, daily_menu: other_menu)
+
+      daily_menu.served_on = Date.new(2026, 12, 9)
+
+      expect(daily_menu).to be_valid
+    end
+  end
+
   describe "削除" do
     it "注文がある日別献立は削除できない（キャンセル済みの注文でも）" do
       daily_menu = create(:daily_menu)

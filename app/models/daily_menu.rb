@@ -22,6 +22,7 @@ class DailyMenu < ApplicationRecord
   validates :capacity, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 9_999 },
                        allow_blank: true
   validate :bento_type_must_be_unique_on_served_on
+  validate :served_on_and_bento_must_be_unchanged_when_orders_exist, on: :update
 
   # 注文を受け付ける提供日の範囲。当日の締切を過ぎていたら、翌日から
   # 締切は「10:00:00 ちょうどは受け付け、10:00:01 から締切後」なので、秒未満を切り捨ててから比べる
@@ -67,6 +68,11 @@ class DailyMenu < ApplicationRecord
     remaining_quantity.zero?
   end
 
+  # キャンセル済みの注文も数える（削除を止める条件と同じ。課題の 3-7）
+  def orders_exist?
+    orders.exists?
+  end
+
   private
 
   # 定期注文の生成は提供数上限を超えて注文を作るので、引いた結果が 0 未満になることがある（課題の 3-2）
@@ -81,5 +87,15 @@ class DailyMenu < ApplicationRecord
 
     same_type_menus = DailyMenu.joins(:bento).where(served_on: served_on, bentos: { bento_type: bento.bento_type })
     errors.add(:bento, :bento_type_taken) if same_type_menus.where.not(id: id).exists?
+  end
+
+  # 注文は、提供日と弁当を見て頼まれたものなので、注文が入ったあとは、どちらも変えない（先方に確認した）
+  # 注文に控えた単価も、注文したときの弁当のもの。提供数上限は変えられる
+  def served_on_and_bento_must_be_unchanged_when_orders_exist
+    return unless served_on_changed? || bento_id_changed?
+    return unless orders_exist?
+
+    errors.add(:served_on, :fixed_by_orders) if served_on_changed?
+    errors.add(:bento, :fixed_by_orders) if bento_id_changed?
   end
 end
