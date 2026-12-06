@@ -217,7 +217,6 @@ class Order < ApplicationRecord
     end
   end
 
-  # 個数の変更と、管理者のステータスの変更で使う
   def lock_with_user_and_daily_menu
     # ロックの順番と理由は place と同じ（利用者 → 日別献立）
     user.lock!
@@ -271,8 +270,9 @@ class Order < ApplicationRecord
   end
 
   def restored_quantity_must_be_within_limits
-    # 3つ以外の値を渡されたときは、どちらにも当たらない（enum の検証が理由を出す）
-    return unless status_in_database == "canceled" && (ordered? || received?)
+    # 3つ以外の値を渡されたときは、注文済にも受取済にも当たらない（enum の検証が理由を出す）
+    restored = status_in_database == "canceled" && (ordered? || received?)
+    return unless restored
 
     restored_quantity_must_be_within_remaining
     restored_quantity_must_be_within_daily_limit
