@@ -30,6 +30,7 @@ RSpec.describe "定期注文設定" do
       click_link "定期注文", exact: true
 
       expect(page).to have_css "h1", text: "定期注文"
+      expect(page).to have_css "a[aria-current='page']", text: "定期注文", count: 1
       expect(page).to have_text(/月.*設定なし.*火.*設定なし.*水.*設定なし.*木.*設定なし.*金.*設定なし/m)
       expect(page).to have_link "月曜日の定期注文を設定する"
       expect(page).to have_no_link "土曜日の定期注文を設定する"
@@ -48,19 +49,25 @@ RSpec.describe "定期注文設定" do
       accept_confirm("この内容で保存します。よろしいですか？") { click_button "この内容で保存する" }
 
       expect(page).to have_text "月曜日の定期注文を保存しました"
-      within ".subscription-list__row", text: "月" do
+      within "li", text: "月" do
         expect(page).to have_text "ヘルシー 2個"
         expect(page).to have_text "利用中"
         expect(page).to have_text "渋谷区神南一丁目・渋谷区神南1-2-3 ○○ビル 5F"
       end
     end
 
-    it "登録した曜日の行は「設定する」が無くなり、ほかの曜日の行には残る" do
+    it "設定が2件あると、それぞれの曜日の行に内容が出て、「設定する」はほかの曜日の行にだけ残る" do
+      delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_user
-      create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1)
+      user = User.find_by!(email: "taro@example.com")
+      create(:subscription, user: user, day_of_week: 1, bento_type: "healthy", quantity: 2,
+                            delivery_area: delivery_area)
+      create(:subscription, user: user, day_of_week: 3, bento_type: "japanese", quantity: 1, active: false,
+                            delivery_area: delivery_area)
       visit subscriptions_path
 
-      expect(page).to have_css "h1", text: "定期注文"
+      within("li", text: "月") { expect(page).to have_text(/ヘルシー 2個 利用中\s+渋谷区神南一丁目・/) }
+      within("li", text: "水") { expect(page).to have_text(/和食 1個 停止中\s+渋谷区神南一丁目・/) }
       expect(page).to have_no_link "月曜日の定期注文を設定する"
       expect(page).to have_link "火曜日の定期注文を設定する"
     end
@@ -126,7 +133,7 @@ RSpec.describe "定期注文設定" do
 
       expect(page).to have_text "金曜日の定期注文を停止しました。すでに入った注文は、そのまま届きます。" \
                                 "不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください"
-      within ".subscription-list__row", text: "金" do
+      within "li", text: "金" do
         expect(page).to have_text "和食 1個"
         expect(page).to have_text "停止中"
       end
@@ -167,6 +174,23 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_css "h1", text: "定期注文"
       expect(page).to have_current_path subscriptions_path
       expect(page).to have_text "曜日は月曜日から金曜日の中から選んでください"
+    end
+
+    it "フォームの見えない項目の曜日を土曜（6）に書き換えて保存すると、登録されず、一覧に戻って理由が出る" do
+      create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
+      log_in_as_user
+      visit new_subscription_path(day_of_week: 1)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      page.execute_script(%(document.querySelector("input[name='subscription[day_of_week]']").value = "6"))
+      choose "和食"
+      choose "1個"
+      select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
+      fill_in "配達先住所", with: "渋谷区神南1-2-3"
+      accept_confirm { click_button "この内容で保存する" }
+
+      expect(page).to have_text "曜日は月曜日から金曜日の中から選んでください"
+      expect(page).to have_current_path subscriptions_path
+      expect(Subscription.count).to eq 0
     end
 
     it "ほかの利用者の設定は、自分の一覧に出ない" do
