@@ -199,7 +199,8 @@ RSpec.describe "注文の管理" do
       daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
                                        bento: create(:bento, name: "鮭の塩焼き弁当"))
       create(:order, user: create(:user, name: "山田 太郎", phone_number: "09012345678"),
-                     daily_menu: daily_menu, quantity: 2, delivery_address: "渋谷区神南1-2-3 ○○ビル 5F",
+                     daily_menu: daily_menu, quantity: 2, total_price: 1_296,
+                     delivery_address: "渋谷区神南1-2-3 ○○ビル 5F",
                      delivery_area: create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041"))
       log_in_as_admin
       click_link "鮭の塩焼き弁当", exact: true
@@ -308,7 +309,7 @@ RSpec.describe "注文の管理" do
     it "残数が足りない手動注文は、キャンセル済から戻せず、理由が出て、キャンセル済のまま" do
       daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 3)
       create(:order, daily_menu: daily_menu, quantity: 2)
-      order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+      order = create(:order, daily_menu: daily_menu, quantity: 2, total_price: 1_296, status: "canceled")
       log_in_as_admin
       visit admin_order_path(order)
       select "注文済", from: "ステータス"
@@ -327,7 +328,7 @@ RSpec.describe "注文の管理" do
                                        bento: create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western"))
       create(:order, user: user, daily_menu: other_menu, quantity: 2)
       order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
-                             quantity: 2, status: "canceled")
+                             quantity: 2, total_price: 1_296, status: "canceled")
       log_in_as_admin
       visit admin_order_path(order)
       select "受取済", from: "ステータス"
