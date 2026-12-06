@@ -95,6 +95,32 @@ RSpec.describe "利用者登録" do
     expect(page).to have_button "ログアウト"
   end
 
+  # ログインが要る画面は、まだ注文詳細しか無い。登録したばかりの人には自分の注文が無いので、戻った先は 404 になる
+  # （テスト環境は、404 の画面の代わりに例外の詳しい画面を出す）
+  it "ログインが要る画面から来て登録すると、献立の画面ではなく、開こうとしていた画面に戻る" do
+    order = create(:order, user: create(:user, email: "hanako@example.com"))
+    visit order_path(order)
+
+    expect(page).to have_css "h1", text: "ログイン"
+
+    within "main" do
+      click_link "新規登録", exact: true
+    end
+
+    expect(page).to have_css "h1", text: "新規登録"
+
+    fill_in "氏名", with: "山田 太郎"
+    fill_in "メールアドレス", with: "taro@example.com"
+    fill_in "パスワード", with: "taro-password1"
+    fill_in "電話番号", with: "09012345678"
+    # Turbo は、移った先が 404 だと、元の画面を読み込み直す。移った先を確かめられるように、このフォームだけ Turbo を切る
+    page.execute_script("arguments[0].dataset.turbo = 'false'", find("form", text: "氏名"))
+    click_button "登録する"
+
+    expect(page).to have_text "ActiveRecord::RecordNotFound"
+    expect(page).to have_current_path order_path(order)
+  end
+
   it "登録してログアウトしたあと、登録したメールアドレスとパスワードでログインできる" do
     visit new_user_path
     fill_in "氏名", with: "山田 太郎"

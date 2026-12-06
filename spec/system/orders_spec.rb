@@ -94,5 +94,43 @@ RSpec.describe "注文詳細" do
       expect(page).to have_text "ログインしてください"
       expect(page).to have_no_text "渋谷区神南1-2-3 ○○ビル 5F"
     end
+
+    it "ログインすると、献立の画面ではなく、開こうとしていた注文詳細に戻る" do
+      user = create(:user, email: "taro@example.com", password: "user-password1")
+      order = create(:order, user: user, delivery_address: "渋谷区神南1-2-3 ○○ビル 5F")
+      visit order_path(order)
+
+      expect(page).to have_css "h1", text: "ログイン"
+
+      fill_in "メールアドレス", with: "taro@example.com"
+      fill_in "パスワード", with: "user-password1"
+      click_button "ログインする"
+
+      expect(page).to have_text "ログインしました"
+      expect(page).to have_css "h1", text: "注文詳細"
+      expect(page).to have_current_path order_path(order)
+      expect(page).to have_text "渋谷区神南1-2-3 ○○ビル 5F"
+    end
+
+    it "戻る先を覚えたままにせず、ログアウトして入り直すと献立の画面に移る" do
+      user = create(:user, email: "taro@example.com", password: "user-password1")
+      visit order_path(create(:order, user: user))
+      fill_in "メールアドレス", with: "taro@example.com"
+      fill_in "パスワード", with: "user-password1"
+      click_button "ログインする"
+
+      expect(page).to have_css "h1", text: "注文詳細"
+
+      click_button "ログアウト"
+
+      expect(page).to have_text "ログアウトしました"
+
+      fill_in "メールアドレス", with: "taro@example.com"
+      fill_in "パスワード", with: "user-password1"
+      click_button "ログインする"
+
+      expect(page).to have_css "h1", text: "献立"
+      expect(page).to have_current_path root_path
+    end
   end
 end

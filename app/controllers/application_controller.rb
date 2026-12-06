@@ -26,15 +26,24 @@ class ApplicationController < ActionController::Base
   def require_login
     return if current_user
 
+    # ログインのあとに戻す画面。入れるのはパスとクエリだけで、ホスト名は入れない（外のサイトへ移さない）
+    # GET だけにするのは、フォームの送信（POST など）は、ログインのあとに同じ内容で送り直せないため
+    session[:return_to] = request.fullpath if request.get?
     redirect_to new_session_path, alert: t("sessions.login_required")
   end
 
   def log_in(user)
     admin_id = session[:admin_id]
+    # reset_session で消えるので、先に取り出す
+    @return_to = session[:return_to]
     # ログインの前から使われていたセッションを引き継がない（セッションの乗っ取りを防ぐ）
     reset_session
     # 同じブラウザの管理者のログインは外さない
     session[:admin_id] = admin_id
     session[:user_id] = user.id
+  end
+
+  def after_login_path
+    @return_to || root_path
   end
 end
