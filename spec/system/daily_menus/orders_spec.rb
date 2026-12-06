@@ -236,6 +236,21 @@ RSpec.describe "注文の入力" do
       expect(Order.count).to eq 0
     end
 
+    it "10:00 を過ぎた当日の献立の注文の入力を URL で開くと、画面は出るが、注文すると受付期限を過ぎたと出て、注文されない" do
+      log_in_as_user
+      travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
+      visit new_daily_menu_order_path(salmon_menu)
+
+      expect(page).to have_css "h1", text: "注文の入力"
+
+      select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
+      fill_in "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
+      accept_confirm { click_button "注文する" }
+
+      expect(page).to have_text "受付期限を過ぎたため、注文できません"
+      expect(Order.count).to eq 0
+    end
+
     it "10:00:00 ちょうどに注文すると、受け付ける" do
       log_in_as_user
       visit new_daily_menu_order_path(salmon_menu)
