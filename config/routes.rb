@@ -13,7 +13,8 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :admin do
-    root "homes#show"
+    root "bentos#index"
     resource :session, only: %i[new create destroy]
+    resources :bentos, except: :show
   end
 end

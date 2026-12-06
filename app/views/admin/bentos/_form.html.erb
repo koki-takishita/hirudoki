@@ -1,0 +1,48 @@
+<%= form_with model: [:admin, bento], class: "admin-form" do |form| %>
+  <% if bento.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= bento.errors.count %>件）</p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name, "弁当名" %>
+    <%= form.text_field :name %>
+    <%= render "field_errors", record: bento, attribute: :name %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description, "説明" %>
+    <%= form.textarea :description, rows: 3 %>
+    <%= render "field_errors", record: bento, attribute: :description %>
+  </div>
+
+  <div class="field">
+    <%= form.label :bento_type, "弁当タイプ" %>
+    <%= form.select :bento_type, bento_type_options, prompt: "選択してください" %>
+    <%= render "field_errors", record: bento, attribute: :bento_type %>
+  </div>
+
+  <div class="field">
+    <%= form.label :price, "価格（税抜・円）" %>
+    <%= form.text_field :price, inputmode: "numeric" %>
+    <%= render "field_errors", record: bento, attribute: :price %>
+  </div>
+
+  <div class="field">
+    <%= form.label :position, "表示順" %>
+    <%= form.text_field :position, inputmode: "numeric" %>
+    <p class="field-help">小さい数字ほど、献立一覧で上に表示されます</p>
+    <%= render "field_errors", record: bento, attribute: :position %>
+  </div>
+
+  <fieldset class="field">
+    <legend>販売</legend>
+    <div class="choice">
+      <label><%= form.radio_button :for_sale, true %><span>販売する</span></label>
+      <label><%= form.radio_button :for_sale, false %><span>販売しない</span></label>
+    </div>
+    <p class="field-help">販売しない弁当は、利用者の献立一覧に表示されません</p>
+    <%= render "field_errors", record: bento, attribute: :for_sale %>
+  </fieldset>
+
+  <%= form.submit "保存する", class: "admin-button admin-button--primary admin-form__submit" %>
+<% end %>

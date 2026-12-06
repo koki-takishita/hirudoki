@@ -1,0 +1,48 @@
+<% content_for :title, "弁当 | ひるどき" %>
+
+<div class="admin-head">
+  <h1 class="admin-title">弁当</h1>
+  <%= link_to "＋ 弁当を登録する", new_admin_bento_path, class: "admin-button admin-button--primary" %>
+</div>
+
+<% if @bentos.present? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">弁当名</th>
+          <th scope="col">弁当タイプ</th>
+          <th scope="col" class="admin-table__number">価格（税抜）</th>
+          <th scope="col">販売</th>
+          <th scope="col" class="admin-table__number">表示順</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @bentos.each do |bento| %>
+          <tr>
+            <td><%= bento.name %></td>
+            <td><%= bento_type_name(bento.bento_type) %></td>
+            <td class="admin-table__number"><%= yen(bento.price) %></td>
+            <td>
+              <% if bento.for_sale? %>
+                <span class="status-badge status-badge--active">販売中</span>
+              <% else %>
+                <span class="status-badge status-badge--inactive">非販売</span>
+              <% end %>
+            </td>
+            <td class="admin-table__number"><%= bento.position %></td>
+            <td class="admin-table__actions">
+              <%= link_to "編集", edit_admin_bento_path(bento), class: "admin-table__edit", aria: { label: "#{bento.name}を編集" } %>
+              <%= button_to "削除", admin_bento_path(bento), method: :delete, class: "admin-table__delete", form_class: "admin-table__delete-form",
+                            aria: { label: "#{bento.name}を削除" },
+                            form: { data: { turbo_confirm: "「#{bento.name}」を削除します。よろしいですか？" } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="admin-empty">弁当はまだ登録されていません</p>
+<% end %>
