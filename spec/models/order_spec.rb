@@ -94,6 +94,47 @@ RSpec.describe Order do
     end
   end
 
+  describe "提供日がその日の注文（served_on）" do
+    it "その日の注文は入り、前の日と次の日の注文は入らない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 2)))
+      create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 4)))
+
+      expect(described_class.served_on(Date.new(2026, 12, 3))).to contain_exactly(order)
+    end
+
+    it "注文した日が別の日でも、提供日がその日なら入る" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                             created_at: Time.zone.local(2026, 11, 20, 12, 0, 0))
+
+      expect(described_class.served_on(Date.new(2026, 12, 3))).to contain_exactly(order)
+      expect(described_class.served_on(Date.new(2026, 11, 20))).to be_empty
+    end
+  end
+
+  describe "配達する順（in_delivery_order）" do
+    it "配達エリアの郵便番号の小さい順に並び、同じエリアの中は配達先住所の順に並ぶ" do
+      daily_menu = create(:daily_menu)
+      udagawa = create(:delivery_area, name: "渋谷区宇田川町", postal_code: "1500042")
+      jinnan = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
+      udagawa_order = create(:order, daily_menu: daily_menu, delivery_area: udagawa,
+                                     delivery_address: "渋谷区宇田川町2-1")
+      jinnan_second = create(:order, daily_menu: daily_menu, delivery_area: jinnan, delivery_address: "渋谷区神南1-4-8")
+      jinnan_first = create(:order, daily_menu: daily_menu, delivery_area: jinnan, delivery_address: "渋谷区神南1-2-3")
+
+      expect(described_class.in_delivery_order).to eq [jinnan_first, jinnan_second, udagawa_order]
+    end
+
+    it "配達エリアも配達先住所も同じ注文は、先に注文したほうが先に並ぶ" do
+      daily_menu = create(:daily_menu)
+      jinnan = create(:delivery_area, postal_code: "1500041")
+      first = create(:order, daily_menu: daily_menu, delivery_area: jinnan, delivery_address: "渋谷区神南1-2-3")
+      second = create(:order, daily_menu: daily_menu, delivery_area: jinnan, delivery_address: "渋谷区神南1-2-3")
+
+      expect(described_class.in_delivery_order).to eq [first, second]
+    end
+  end
+
   describe "請求額（billed_amount）" do
     it "注文済・受取済は合計金額、キャンセル済は 0" do
       expect(build(:order, status: "ordered", total_price: 1296).billed_amount).to eq 1296
