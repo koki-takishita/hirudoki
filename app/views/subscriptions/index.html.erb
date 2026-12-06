@@ -8,8 +8,8 @@
     <% subscription = @subscriptions[day_of_week] %>
     <li class="subscription-list__row">
       <% if subscription %>
-        <%= link_to edit_subscription_path(subscription), class: "subscription-list__item",
-                                                          aria: { label: "#{day_of_week_name(day_of_week)}の定期注文を編集する" } do %>
+        <%# 行の中身（弁当タイプ・個数・状態・届け先）がそのままリンクの名前になるので、aria-label は付けない %>
+        <%= link_to edit_subscription_path(subscription), class: "subscription-list__item" do %>
           <span class="subscription-list__day"><%= day_of_week_abbr(day_of_week) %></span>
           <div class="subscription-list__main">
             <%= tag.p class: ["subscription-list__title", { "subscription-list__title--inactive": !subscription.active? }] do %>

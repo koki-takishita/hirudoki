@@ -224,7 +224,7 @@ RSpec.describe "定期注文設定" do
       create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1, bento_type: "healthy",
                             quantity: 2, delivery_area: delivery_area, delivery_address: "渋谷区神南1-2-3 ○○ビル 5F")
       visit subscriptions_path
-      click_link "月曜日の定期注文を編集する", exact: true
+      within("li", text: "月") { click_link "編集 ›" }
 
       expect(page).to have_css "h1", text: "月曜日の定期注文"
       expect(page).to have_checked_field "利用する", visible: :all
@@ -239,7 +239,7 @@ RSpec.describe "定期注文設定" do
       create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1, bento_type: "healthy",
                             quantity: 2)
       visit subscriptions_path
-      click_link "月曜日の定期注文を編集する", exact: true
+      within("li", text: "月") { click_link "編集 ›" }
       choose "停止する"
       expect(page).to have_text "「停止する」で保存すると"
       accept_confirm("この内容で保存します。よろしいですか？") { click_button "この内容で保存する" }
@@ -308,7 +308,7 @@ RSpec.describe "定期注文設定" do
       visit edit_subscription_path(subscription)
       expect(page).to have_css "h1", text: "月曜日の定期注文"
       page.execute_script(<<~JS)
-        document.querySelector("form.subscription-form").insertAdjacentHTML(
+        document.querySelector("form[action='/subscriptions/#{subscription.id}']").insertAdjacentHTML(
           "beforeend", '<input type="hidden" name="subscription[day_of_week]" value="2">'
         )
       JS
@@ -337,7 +337,7 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_css "h1", text: "月曜日の定期注文"
       # Turbo を切って送る（テストの環境の例外の画面は、Turbo の送信では出ないので、送り終わったことを画面で待てない）
       page.execute_script(<<~JS)
-        const form = document.querySelector("form.subscription-form")
+        const form = document.querySelector("form[action='/subscriptions/#{mine.id}']")
         form.action = "/subscriptions/#{others.id}"
         form.dataset.turbo = "false"
       JS
@@ -352,7 +352,7 @@ RSpec.describe "定期注文設定" do
       log_in_as_user
       subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1)
       visit subscriptions_path
-      expect(page).to have_link "月曜日の定期注文を編集する"
+      expect(page).to have_link "編集 ›"
       expect(page).to have_no_button "削除"
       expect(page).to have_no_link "削除"
 
@@ -360,6 +360,23 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_css "h1", text: "月曜日の定期注文"
       expect(page).to have_no_button "削除"
       expect(page).to have_no_link "削除"
+    end
+
+    # テストの環境では、ルートが無いときに Rails の例外の画面が出る（本番では public/404.html が出る）
+    it "編集のフォームを削除の送信（DELETE）に書き換えて送っても、削除の URL が無いので、設定は消えない" do
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1)
+      visit edit_subscription_path(subscription)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      page.execute_script(<<~JS)
+        const form = document.querySelector("form[action='/subscriptions/#{subscription.id}']")
+        form.querySelector("input[name='_method']").value = "delete"
+        form.dataset.turbo = "false"
+      JS
+      click_button "この内容で保存する"
+
+      expect(page).to have_text "No route matches [DELETE]"
+      expect(Subscription.count).to eq 1
     end
   end
 end
