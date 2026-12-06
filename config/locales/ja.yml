@@ -2,11 +2,27 @@ ja:
   activerecord:
     models:
       admin: 管理者
+      bento: 弁当
     attributes:
       admin:
         name: 氏名
         email: メールアドレス
         password: パスワード
+      bento:
+        name: 弁当名
+        description: 説明
+        bento_type: 弁当タイプ
+        price: 価格
+        for_sale: 販売
+        position: 表示順
+    errors:
+      models:
+        bento:
+          attributes:
+            bento_type:
+              inclusion: を選択してください
+            for_sale:
+              inclusion: を選択してください
   admin:
     sessions:
       login_required: ログインしてください
