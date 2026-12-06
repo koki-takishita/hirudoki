@@ -7,6 +7,7 @@ RSpec.describe "エラー画面" do
 
     expect(page).to have_title "ページが見つかりません | ひるどき"
     expect(page).to have_css "h1", text: "ページが見つかりません"
+    expect(page).to have_text "アドレスが間違っているか、ページが移動または削除された可能性があります。"
     expect(page).to have_link "トップへ戻る", href: "/"
   end
 
@@ -15,6 +16,7 @@ RSpec.describe "エラー画面" do
 
     expect(page).to have_title "操作を完了できませんでした | ひるどき"
     expect(page).to have_css "h1", text: "操作を完了できませんでした"
+    expect(page).to have_text "前の画面に戻ってページを読み込み直し、もう一度お試しください。"
     expect(page).to have_link "トップへ戻る", href: "/"
   end
 
@@ -23,6 +25,7 @@ RSpec.describe "エラー画面" do
 
     expect(page).to have_title "エラーが発生しました | ひるどき"
     expect(page).to have_css "h1", text: "エラーが発生しました"
+    expect(page).to have_text "ご迷惑をおかけしています。しばらくしてから、もう一度お試しください。"
     expect(page).to have_link "トップへ戻る", href: "/"
   end
 
@@ -31,6 +34,7 @@ RSpec.describe "エラー画面" do
 
     expect(page).to have_title "リクエストを処理できませんでした | ひるどき"
     expect(page).to have_css "h1", text: "リクエストを処理できませんでした"
+    expect(page).to have_text "前の画面に戻って、もう一度お試しください。"
     expect(page).to have_link "トップへ戻る", href: "/"
   end
 
@@ -39,6 +43,7 @@ RSpec.describe "エラー画面" do
 
     expect(page).to have_title "お使いのブラウザには対応していません | ひるどき"
     expect(page).to have_css "h1", text: "お使いのブラウザには対応していません"
+    expect(page).to have_text "ブラウザを最新版に更新してから、もう一度開いてください。"
     expect(page).to have_no_link "トップへ戻る"
   end
 end
