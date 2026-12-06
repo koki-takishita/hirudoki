@@ -135,11 +135,33 @@
   background: var(--color-bg);
 }
 
+/* 選択肢の名前の下に、短い説明（small）を添えるとき */
+.choice--large span {
+  flex-direction: column;
+  padding: var(--space-2) 0;
+  font-size: 17px;
+}
+
 .choice input:checked + span {
   border-color: var(--color-accent);
   background: var(--color-accent-bg);
   color: var(--color-accent);
   font-weight: bold;
+}
+
+/* 3つから1つを選ぶとき（個数の 1個・2個・3個） */
+.choice--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.choice small {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.choice input:checked + span small {
+  color: var(--color-accent);
 }
 
 /* ラジオボタンが見えないので、キーボードで選んでいる場所をボタンの枠で示す */

@@ -1,0 +1,37 @@
+<% content_for :title, "定期注文 | ひるどき" %>
+
+<h1 class="page-title">定期注文</h1>
+<p class="page-lead">曜日ごとに、弁当タイプ・個数・お届け先を決めておけます。届く弁当は、その日の献立から決まります。定期注文は1個あたり 50円引きです。</p>
+
+<ul class="subscription-list">
+  <% Subscription::DAYS_OF_WEEK.each do |day_of_week| %>
+    <% subscription = @subscriptions[day_of_week] %>
+    <li class="subscription-list__row">
+      <% if subscription %>
+        <div class="subscription-list__item">
+          <span class="subscription-list__day"><%= day_of_week_abbr(day_of_week) %></span>
+          <div class="subscription-list__main">
+            <%= tag.p class: ["subscription-list__title", { "subscription-list__title--inactive": !subscription.active? }] do %>
+              <%= bento_type_name(subscription.bento_type) %> <%= subscription.quantity %>個
+              <% if subscription.active? %>
+                <span class="status-badge status-badge--active">利用中</span>
+              <% else %>
+                <span class="status-badge status-badge--inactive">停止中</span>
+              <% end %>
+            <% end %>
+            <p class="subscription-list__address"><%= subscription.delivery_area.name %>・<%= subscription.delivery_address %></p>
+          </div>
+        </div>
+      <% else %>
+        <%= link_to new_subscription_path(day_of_week: day_of_week), class: "subscription-list__item",
+                                                                      aria: { label: "#{day_of_week_name(day_of_week)}の定期注文を設定する" } do %>
+          <span class="subscription-list__day"><%= day_of_week_abbr(day_of_week) %></span>
+          <div class="subscription-list__main">
+            <p class="subscription-list__title subscription-list__title--empty">設定なし</p>
+          </div>
+          <span class="subscription-list__action">＋ 設定する</span>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
