@@ -1,0 +1,167 @@
+require "rails_helper"
+
+RSpec.describe Bento do
+  describe "必須の項目" do
+    it "弁当名・弁当タイプ・価格・表示順があれば保存できる（説明は空でもよい）" do
+      bento = build(:bento, name: "鮭の塩焼き弁当", description: "", bento_type: "japanese", price: 600, position: 10)
+
+      expect(bento).to be_valid
+    end
+
+    it "弁当名が空だと保存できない" do
+      bento = build(:bento, name: "")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["弁当名を入力してください"]
+    end
+
+    it "価格が空だと保存できない" do
+      bento = build(:bento, price: "")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["価格を入力してください"]
+    end
+
+    it "表示順が空だと保存できない" do
+      bento = build(:bento, position: "")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["表示順を入力してください"]
+    end
+  end
+
+  describe "弁当名" do
+    it "50文字は保存でき、51文字は保存できない" do
+      longest = build(:bento, name: "あ" * 50)
+      too_long = build(:bento, name: "あ" * 51)
+
+      expect(longest).to be_valid
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.full_messages).to eq ["弁当名は50文字以内で入力してください"]
+    end
+  end
+
+  describe "説明" do
+    it "500文字は保存でき、501文字は保存できない" do
+      longest = build(:bento, description: "あ" * 500)
+      too_long = build(:bento, description: "あ" * 501)
+
+      expect(longest).to be_valid
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.full_messages).to eq ["説明は500文字以内で入力してください"]
+    end
+  end
+
+  describe "弁当タイプ" do
+    it "和食・洋食・中華・ヘルシーは保存できる" do
+      bentos = %w[japanese western chinese healthy].map { |bento_type| build(:bento, bento_type:) }
+
+      expect(bentos).to all(be_valid)
+    end
+
+    it "4つ以外の値は保存できない" do
+      bento = build(:bento, bento_type: "korean")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["弁当タイプを選択してください"]
+    end
+
+    it "空だと保存できない" do
+      bento = build(:bento, bento_type: "")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["弁当タイプを選択してください"]
+    end
+  end
+
+  describe "価格" do
+    it "0円と99,999円は保存できる" do
+      free = build(:bento, price: 0)
+      highest = build(:bento, price: 99_999)
+
+      expect(free).to be_valid
+      expect(highest).to be_valid
+    end
+
+    it "マイナスは保存できない" do
+      bento = build(:bento, price: -1)
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["価格は0以上の値にしてください"]
+    end
+
+    it "100,000円は保存できない" do
+      bento = build(:bento, price: 100_000)
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["価格は99999以下の値にしてください"]
+    end
+
+    it "小数は保存できない" do
+      bento = build(:bento, price: "600.5")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["価格は整数で入力してください"]
+    end
+
+    it "数字でない文字は保存できない" do
+      bento = build(:bento, price: "六百円")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["価格は数値で入力してください"]
+    end
+  end
+
+  describe "表示順" do
+    it "0と9,999は保存できる" do
+      first = build(:bento, position: 0)
+      last = build(:bento, position: 9_999)
+
+      expect(first).to be_valid
+      expect(last).to be_valid
+    end
+
+    it "マイナスは保存できない" do
+      bento = build(:bento, position: -1)
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["表示順は0以上の値にしてください"]
+    end
+
+    it "10,000は保存できない" do
+      bento = build(:bento, position: 10_000)
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["表示順は9999以下の値にしてください"]
+    end
+
+    it "小数は保存できない" do
+      bento = build(:bento, position: "1.5")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["表示順は整数で入力してください"]
+    end
+
+    it "ほかの弁当と同じ数字でも保存できる" do
+      create(:bento, position: 10)
+      bento = build(:bento, position: 10)
+
+      expect(bento).to be_valid
+    end
+  end
+
+  describe "販売フラグ" do
+    it "指定しなければ販売中になる" do
+      bento = create(:bento)
+
+      expect(bento.for_sale).to be true
+    end
+
+    it "空だと保存できない" do
+      bento = build(:bento, for_sale: nil)
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["販売を選択してください"]
+    end
+  end
+end

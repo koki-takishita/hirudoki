@@ -1,0 +1,18 @@
+.status-badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.status-badge--active {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status-badge--inactive {
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+}

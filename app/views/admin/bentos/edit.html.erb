@@ -1,0 +1,8 @@
+<% content_for :title, "弁当の編集 | ひるどき" %>
+
+<%= link_to "‹ 弁当の一覧へ", admin_bentos_path, class: "admin-back" %>
+<div class="admin-head">
+  <h1 class="admin-title">弁当の編集</h1>
+</div>
+
+<%= render "form", bento: @bento %>

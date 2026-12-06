@@ -4,6 +4,7 @@
 :root {
   /* 色 */
   --color-accent: #c9420d;
+  --color-accent-bg: #fff4ee;
   --color-on-accent: #fff;
   --color-text: #222;
   --color-muted: #6b6b6b;
@@ -15,9 +16,12 @@
   --color-danger-bg: #fff5f5;
   --color-success: #237032;
   --color-success-bg: #ebfbee;
+  --color-neutral-bg: #f1f3f5;
   --color-admin-side: #2d2a26;
   --color-admin-side-text: #fff;
+  --color-admin-side-link: #ddd;
   --color-admin-side-muted: #bbb;
+  --color-admin-side-current: rgb(255 255 255 / 12%);
 
   /* 余白（4px 刻み） */
   --space-1: 4px;
@@ -31,6 +35,7 @@
   /* 角丸 */
   --radius: 8px;
   --radius-input: 6px;
+  --radius-small: 4px;
 
   /* 文字 */
   --font: -apple-system, blinkmacsystemfont, "Hiragino Sans", "Noto Sans JP", sans-serif;

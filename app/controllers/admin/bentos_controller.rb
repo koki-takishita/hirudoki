@@ -1,0 +1,48 @@
+class Admin
+  class BentosController < Admin::ApplicationController
+    before_action :set_bento, only: %i[edit update destroy]
+
+    def index
+      @bentos = Bento.order(:position, :id)
+    end
+
+    def new
+      @bento = Bento.new
+    end
+
+    def edit; end
+
+    def create
+      @bento = Bento.new(bento_params)
+
+      if @bento.save
+        redirect_to admin_bentos_path, notice: t("admin.bentos.create.success", name: @bento.name)
+      else
+        render :new, status: :unprocessable_content
+      end
+    end
+
+    def update
+      if @bento.update(bento_params)
+        redirect_to admin_bentos_path, notice: t("admin.bentos.update.success", name: @bento.name)
+      else
+        render :edit, status: :unprocessable_content
+      end
+    end
+
+    def destroy
+      @bento.destroy!
+      redirect_to admin_bentos_path, notice: t("admin.bentos.destroy.success", name: @bento.name), status: :see_other
+    end
+
+    private
+
+    def set_bento
+      @bento = Bento.find(params.expect(:id))
+    end
+
+    def bento_params
+      params.expect(bento: %i[name description bento_type price position for_sale])
+    end
+  end
+end
