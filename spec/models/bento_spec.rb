@@ -390,4 +390,18 @@ RSpec.describe Bento do
       expect(described_class.exists?(bento.id)).to be false
     end
   end
+
+  describe "税込の価格（price_with_tax）" do
+    it "価格 600円の弁当は、消費税 48円を足して 648円" do
+      bento = build(:bento, price: 600)
+
+      expect(bento.price_with_tax).to eq 648
+    end
+
+    it "価格 333円の弁当は、消費税 26.64円を切り捨てた 26円を足して 359円" do
+      bento = build(:bento, price: 333)
+
+      expect(bento.price_with_tax).to eq 359
+    end
+  end
 end
