@@ -75,7 +75,6 @@ RSpec.describe Order do
     end
   end
 
-  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "提供日がその月の注文（served_in_month）" do
     it "月の最初の日と最後の日の注文は入り、前の月の末日と次の月の1日の注文は入らない" do
       first_day = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))
@@ -103,6 +102,7 @@ RSpec.describe Order do
     end
   end
 
+  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "ステータスは、指定しなければ注文済（ordered）になる" do
       order = create(:order)
