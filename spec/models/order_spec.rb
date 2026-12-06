@@ -752,6 +752,36 @@ RSpec.describe Order do
     end
   end
 
+  describe "評価できるか（reviewable?）" do
+    it "受取済で、評価がまだ無い注文は、評価できる" do
+      order = create(:order, status: "received")
+
+      expect(order.reviewable?).to be true
+    end
+
+    it "受取済でも、評価がもうある注文は、評価できない" do
+      order = create(:order, status: "received")
+      create(:review, order: order)
+
+      expect(described_class.find(order.id).reviewable?).to be false
+    end
+
+    it "注文済・キャンセル済の注文は、評価できない" do
+      daily_menu = create(:daily_menu)
+
+      expect(create(:order, daily_menu: daily_menu, status: "ordered").reviewable?).to be false
+      expect(create(:order, daily_menu: daily_menu, status: "canceled").reviewable?).to be false
+    end
+
+    it "ほかの注文に評価があっても、評価の無い受取済の注文は、評価できる" do
+      daily_menu = create(:daily_menu)
+      create(:review, order: create(:order, daily_menu: daily_menu, status: "received"))
+      order = create(:order, daily_menu: daily_menu, status: "received")
+
+      expect(order.reviewable?).to be true
+    end
+  end
+
   describe "個数を変える（change_quantity）" do
     describe "保存される個数と合計金額" do
       it "600円・2個（合計金額 1,296）の注文を 3個に変えると、個数 3・合計金額 1,944 で保存し、true を返す" do

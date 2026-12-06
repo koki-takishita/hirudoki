@@ -41,6 +41,9 @@ ja:
         quantity: 個数
         delivery_area: 配達エリア
         delivery_address: 配達先住所
+      review:
+        rating: 評価
+        comment: コメント
     errors:
       models:
         user:
@@ -125,6 +128,15 @@ ja:
               deadline_passed: 受付期限を過ぎたため、注文できません
               served_on_too_far: この提供日の注文は、まだ受け付けていません。注文できるのは%{days}日先までです
               bento_not_for_sale: この弁当は現在販売していないため、注文できません
+        review:
+          attributes:
+            rating:
+              inclusion: を選択してください
+            order:
+              # 注文はフォームに欄が無いので、項目名を頭に付けず、文だけを出す
+              format: "%{message}"
+              taken: この注文は、すでに評価済みです
+              not_received: 受取済の注文だけ、評価できます
   bento_types:
     japanese: 和食
     western: 洋食
