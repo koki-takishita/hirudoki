@@ -20,6 +20,18 @@ RSpec.describe "利用者の一覧・詳細" do
     end
   end
 
+  context "管理者ではなく、利用者としてログインしているとき" do
+    it "利用者の一覧を開けず、管理者ログインの画面に移る" do
+      log_in_as_user
+
+      visit admin_users_path
+
+      expect(page).to have_current_path new_admin_session_path
+      expect(page).to have_text "ログインしてください"
+      expect(page).to have_no_text "taro@example.com"
+    end
+  end
+
   context "ログインしているとき" do
     it "利用者が1人もいないと、一覧に「利用者はまだ登録されていません」と出る" do
       log_in_as_admin
