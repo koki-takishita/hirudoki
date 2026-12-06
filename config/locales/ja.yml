@@ -31,7 +31,7 @@ ja:
               inclusion: を選択してください
             base:
               restrict_dependent_destroy:
-                has_many: 注文または定期注文設定で使われているため、削除できません。配達をやめる場合は、無効に切り替えてください
+                has_many: この配達エリアを指定した注文または定期注文設定があるため、削除できません。配達をやめる場合は、無効に切り替えてください
         bento:
           attributes:
             bento_type:

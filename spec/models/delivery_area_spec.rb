@@ -173,7 +173,7 @@ RSpec.describe DeliveryArea do
       create(:order, delivery_area: delivery_area)
 
       expect(delivery_area.destroy).to be false
-      expect(delivery_area.errors.full_messages).to eq ["注文または定期注文設定で使われているため、削除できません。配達をやめる場合は、無効に切り替えてください"]
+      expect(delivery_area.errors.full_messages).to eq ["この配達エリアを指定した注文または定期注文設定があるため、削除できません。配達をやめる場合は、無効に切り替えてください"]
       expect(described_class.count).to eq 1
     end
 
@@ -190,7 +190,7 @@ RSpec.describe DeliveryArea do
       create(:subscription, delivery_area: delivery_area)
 
       expect(delivery_area.destroy).to be false
-      expect(delivery_area.errors.full_messages).to eq ["注文または定期注文設定で使われているため、削除できません。配達をやめる場合は、無効に切り替えてください"]
+      expect(delivery_area.errors.full_messages).to eq ["この配達エリアを指定した注文または定期注文設定があるため、削除できません。配達をやめる場合は、無効に切り替えてください"]
       expect(described_class.count).to eq 1
     end
 

@@ -157,7 +157,7 @@ RSpec.describe "配達エリアの管理" do
       expect(page).to have_text "配達エリアはまだ登録されていません"
     end
 
-    it "注文で使われている配達エリアは削除されず、理由と代わりの手段が出る" do
+    it "注文で指定されている配達エリアは削除されず、理由と代わりの手段が出る" do
       delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       create(:order, delivery_area: delivery_area)
       log_in_as_admin
@@ -167,7 +167,7 @@ RSpec.describe "配達エリアの管理" do
         click_button "渋谷区神南一丁目を削除"
       end
 
-      expect(page).to have_text "注文または定期注文設定で使われているため、削除できません。配達をやめる場合は、無効に切り替えてください"
+      expect(page).to have_text "この配達エリアを指定した注文または定期注文設定があるため、削除できません。配達をやめる場合は、無効に切り替えてください"
       expect(page).to have_css "td", exact_text: "渋谷区神南一丁目"
     end
 
