@@ -36,7 +36,7 @@ RSpec.describe "配達エリアの管理" do
       fill_in "郵便番号", with: "1500041"
       click_button "保存する"
 
-      expect(page).to have_text "「渋谷区神南一丁目」を登録しました"
+      expect(page).to have_text "配達エリアを登録しました"
       expect(page).to have_css "td", exact_text: "渋谷区神南一丁目"
       expect(page).to have_css "td", exact_text: "150-0041"
       expect(page).to have_css "td", exact_text: "有効"
@@ -126,7 +126,7 @@ RSpec.describe "配達エリアの管理" do
       choose "無効"
       click_button "保存する"
 
-      expect(page).to have_text "「渋谷区神南一丁目」を更新しました"
+      expect(page).to have_text "配達エリアを更新しました"
       expect(page).to have_css "td", exact_text: "無効"
     end
 
@@ -153,7 +153,7 @@ RSpec.describe "配達エリアの管理" do
         click_button "渋谷区神南一丁目を削除"
       end
 
-      expect(page).to have_text "「渋谷区神南一丁目」を削除しました"
+      expect(page).to have_text "配達エリアを削除しました"
       expect(page).to have_text "配達エリアはまだ登録されていません"
     end
 

@@ -175,25 +175,25 @@ ja:
   admin:
     daily_menus:
       create:
-        success: "%{served_on}の「%{name}」を登録しました"
+        success: 日別献立を登録しました
       update:
-        success: "%{served_on}の「%{name}」を更新しました"
+        success: 日別献立を更新しました
       destroy:
-        success: "%{served_on}の「%{name}」を削除しました"
+        success: 日別献立を削除しました
     bentos:
       create:
-        success: 「%{name}」を登録しました
+        success: 弁当を登録しました
       update:
-        success: 「%{name}」を更新しました
+        success: 弁当を更新しました
       destroy:
-        success: 「%{name}」を削除しました
+        success: 弁当を削除しました
     delivery_areas:
       create:
-        success: 「%{name}」を登録しました
+        success: 配達エリアを登録しました
       update:
-        success: 「%{name}」を更新しました
+        success: 配達エリアを更新しました
       destroy:
-        success: 「%{name}」を削除しました
+        success: 配達エリアを削除しました
     sessions:
       login_required: ログインしてください
       create:

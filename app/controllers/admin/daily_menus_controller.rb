@@ -17,7 +17,7 @@ class Admin
       @daily_menu = DailyMenu.new(daily_menu_params)
 
       if @daily_menu.save
-        redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.create.success", **notice_values)
+        redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.create.success")
       else
         render :new, status: :unprocessable_content
       end
@@ -25,7 +25,7 @@ class Admin
 
     def update
       if @daily_menu.update(daily_menu_params)
-        redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.update.success", **notice_values)
+        redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.update.success")
       else
         render :edit, status: :unprocessable_content
       end
@@ -34,8 +34,7 @@ class Admin
     # 注文がある日別献立は、モデルが削除を止めて理由を返す（課題の 3-7）
     def destroy
       if @daily_menu.destroy
-        redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.destroy.success", **notice_values),
-                                            status: :see_other
+        redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.destroy.success"), status: :see_other
       else
         redirect_to admin_daily_menus_path, alert: @daily_menu.errors.full_messages.to_sentence, status: :see_other
       end
@@ -49,10 +48,6 @@ class Admin
 
     def daily_menu_params
       params.expect(daily_menu: %i[served_on bento_id capacity])
-    end
-
-    def notice_values
-      { served_on: l(@daily_menu.served_on, format: :with_weekday), name: @daily_menu.bento.name }
     end
   end
 end
