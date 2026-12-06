@@ -381,6 +381,10 @@ RSpec.describe "献立一覧" do
 
         expect(page).to have_link "次へ ›", href: daily_menu_path(daily_menu, page: 2, anchor: "reviews")
         expect(page).to have_css "section#reviews h2", text: "みんなの評価（11件）"
+
+        click_link "次へ ›"
+
+        expect(page).to have_link "‹ 前へ", href: daily_menu_path(daily_menu, page: 1, anchor: "reviews")
       end
     end
   end
