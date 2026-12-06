@@ -74,4 +74,4 @@ http://localhost:3000 を開く。
 |---|---|
 | `active_storage_blobs`、`active_storage_attachments`、`active_storage_variant_records` | 弁当の画像（課題の4章で、型が「—」の項目）を Rails 標準の Active Storage で持つため。アップロード・縮小・削除を自分で書かずに済む |
 
-この3つは `bin/rails active_storage:install` が作るマイグレーションのままにしていて、更新日時（`updated_at`）が無い（`active_storage_variant_records` は作成日時も無い）。Rails 標準の形を変えると、Rails を上げるときに Active Storage が配るマイグレーションと食い違う恐れがあるので、手を入れていない。課題の表にあるテーブルは、どれも作成日時と更新日時を持つ。
+この3つは `bin/rails active_storage:install` が作るマイグレーションのままにしていて、更新日時（`updated_at`）が無い（`active_storage_variant_records` は作成日時も無い）。課題の表にあるテーブルは、どれも作成日時と更新日時を持つ。
