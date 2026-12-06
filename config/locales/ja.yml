@@ -3,6 +3,7 @@ ja:
     models:
       admin: 管理者
       bento: 弁当
+      delivery_area: 配達エリア
     attributes:
       admin:
         name: 氏名
@@ -16,8 +17,22 @@ ja:
         for_sale: 販売
         position: 表示順
         image: 画像
+      delivery_area:
+        name: エリア名
+        postal_code: 郵便番号
+        active: 状態
     errors:
       models:
+        delivery_area:
+          attributes:
+            postal_code:
+              invalid: は7桁の数字を、ハイフンなしで入力してください
+              taken: はすでに登録されています
+            active:
+              inclusion: を選択してください
+            base:
+              restrict_dependent_destroy:
+                has_many: 注文または定期注文設定で使われているため、削除できません。配達をやめる場合は、無効に切り替えてください
         bento:
           attributes:
             bento_type:
@@ -34,6 +49,13 @@ ja:
     healthy: ヘルシー
   admin:
     bentos:
+      create:
+        success: 「%{name}」を登録しました
+      update:
+        success: 「%{name}」を更新しました
+      destroy:
+        success: 「%{name}」を削除しました
+    delivery_areas:
       create:
         success: 「%{name}」を登録しました
       update:
