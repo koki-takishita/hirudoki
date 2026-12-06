@@ -38,7 +38,7 @@
               <% @order_generation.skips.each do |skip| %>
                 <tr>
                   <td class="admin-table__nowrap"><%= skip.user_name %></td>
-                  <td><%= t(skip.reason, scope: "order_generation.skip_reasons") %></td>
+                  <td><%= t(skip.reason, scope: "order_generation.skip_reasons", limit: Order::DAILY_QUANTITY_LIMIT) %></td>
                 </tr>
               <% end %>
             </tbody>

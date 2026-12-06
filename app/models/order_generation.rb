@@ -73,8 +73,9 @@ class OrderGeneration
       # 判定の前に、利用者の行をロックする。取らないと、判定してから保存するまでの間に、同じ利用者の手動注文や
       # 別の生成が入り、合計3個を超えたり、二重に生成したりする。残数は見ないので、日別献立の行はロックしない
       subscription.user.lock!
-      reason = subscription.skip_reason_on(target_date)
-      Order.build_from_subscription(subscription, subscription.daily_menu_on(target_date)).save! if reason.nil?
+      daily_menu = subscription.daily_menu_on(target_date)
+      reason = subscription.skip_reason_on(target_date, daily_menu)
+      Order.build_from_subscription(subscription, daily_menu).save! if reason.nil?
       reason
     end
   end

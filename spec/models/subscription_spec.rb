@@ -327,6 +327,14 @@ RSpec.describe Subscription do
       expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to be_nil
     end
 
+    it "日別献立を渡すと、読み直さずに、渡した献立で判定する（nil を渡すと :no_daily_menu）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7), daily_menu)).to be_nil
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7), nil)).to eq :no_daily_menu
+    end
+
     it "献立が無く、配達エリアも無効なら、理由は :no_daily_menu（献立を先に確かめる）" do
       create(:daily_menu, served_on: Date.new(2026, 12, 7), bento: create(:bento, bento_type: "western"))
       subscription = create(:subscription, bento_type: "japanese")

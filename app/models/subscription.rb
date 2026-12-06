@@ -29,10 +29,12 @@ class Subscription < ApplicationRecord
 
   # その日の生成でスキップする理由。生成できるなら nil。当たった理由のうち、最初の1つを返す
   # 生成済みを最初に確かめる。あとにすると、2回目の実行で、1回目に生成した注文を合計に数えて「3個を超える」になる
-  def skip_reason_on(date)
+  # daily_menu は、割り当てる日別献立。生成では、ここで確かめた献立と同じものに注文を作るので、呼ぶ側が読んで渡す
+  # （判定と注文の組み立てで別々に読むと、その間に献立が消えたとき、献立なしで組み立てることになる）
+  def skip_reason_on(date, daily_menu = daily_menu_on(date))
     # キャンセル済みの注文も「ある」と数える（作り直さない）
     return :already_generated if orders.served_on(date).exists?
-    return :no_daily_menu if daily_menu_on(date).nil?
+    return :no_daily_menu if daily_menu.nil?
     return :delivery_area_inactive unless delivery_area.active?
 
     # 合計には、キャンセル済みを数えない（手動注文の「同じ提供日は合計3個まで」と同じ数え方）

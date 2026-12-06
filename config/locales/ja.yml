@@ -178,7 +178,7 @@ ja:
       already_generated: すでに生成済みです
       no_daily_menu: 設定した弁当タイプの献立がありません
       delivery_area_inactive: 配達エリアが無効です
-      exceeds_daily_limit: 生成すると、対象日の注文の合計個数が3個を超えます
+      exceeds_daily_limit: 生成すると、対象日の注文の合計個数が%{limit}個を超えます
   admin:
     daily_menus:
       create:
