@@ -1,0 +1,30 @@
+<%= form_with model: [:admin, delivery_area], class: "admin-form" do |form| %>
+  <% if delivery_area.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= delivery_area.errors.count %>件）</p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name, "エリア名" %>
+    <%= form.text_field :name, placeholder: "渋谷区神南一丁目" %>
+    <%= render "field_errors", record: delivery_area, attribute: :name %>
+  </div>
+
+  <div class="field">
+    <%= form.label :postal_code, "郵便番号" %>
+    <%= form.text_field :postal_code, inputmode: "numeric", placeholder: "1500041" %>
+    <p class="field-help">7桁の半角数字を、ハイフンなしで入力してください</p>
+    <%= render "field_errors", record: delivery_area, attribute: :postal_code %>
+  </div>
+
+  <fieldset class="field">
+    <legend>状態</legend>
+    <div class="choice">
+      <label><%= form.radio_button :active, true %><span>有効</span></label>
+      <label><%= form.radio_button :active, false %><span>無効</span></label>
+    </div>
+    <p class="field-help">無効のエリアは、利用者の配達エリアの選択肢に表示されません</p>
+    <%= render "field_errors", record: delivery_area, attribute: :active %>
+  </fieldset>
+
+  <%= form.submit "保存する", class: "admin-button admin-button--primary admin-form__submit" %>
+<% end %>

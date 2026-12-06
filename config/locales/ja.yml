@@ -21,6 +21,10 @@ ja:
         served_on: 提供日
         bento: 弁当
         capacity: 提供数上限
+      delivery_area:
+        name: エリア名
+        postal_code: 郵便番号
+        active: 状態
     errors:
       models:
         daily_menu:
@@ -33,6 +37,16 @@ ja:
             base:
               restrict_dependent_destroy:
                 has_many: 注文があるため、削除できません
+        delivery_area:
+          attributes:
+            postal_code:
+              invalid: は7桁の半角数字を、ハイフンなしで入力してください
+              taken: はすでに登録されています
+            active:
+              inclusion: を選択してください
+            base:
+              restrict_dependent_destroy:
+                has_many: この配達エリアを指定した注文または定期注文設定があるため、削除できません。配達をやめる場合は、無効に切り替えてください
         bento:
           attributes:
             bento_type:
@@ -43,6 +57,9 @@ ja:
             image:
               content_type: は JPEG・PNG・WebP のファイルを選んでください
               too_large: は 15MB 以下のファイルを選んでください
+            base:
+              restrict_dependent_destroy:
+                has_many: この弁当の日別献立があるため、削除できません。販売をやめる場合は、「販売しない」に切り替えてください
   bento_types:
     japanese: 和食
     western: 洋食
@@ -61,6 +78,13 @@ ja:
       destroy:
         success: "%{served_on}の「%{name}」を削除しました"
     bentos:
+      create:
+        success: 「%{name}」を登録しました
+      update:
+        success: 「%{name}」を更新しました
+      destroy:
+        success: 「%{name}」を削除しました
+    delivery_areas:
       create:
         success: 「%{name}」を登録しました
       update:
