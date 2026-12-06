@@ -124,6 +124,23 @@ RSpec.describe Review do
       expect(build(:review, comment: "　#{"あ" * 1_000}　")).to be_valid
     end
 
+    # フォームから届く改行は CR＋LF（2文字）。1文字と数えないと、画面で見える 1,000文字が 1,001文字になって断られる
+    it "改行（CR＋LF）は1文字と数える（499文字 ＋ 改行 ＋ 500文字は保存でき、改行は LF で保存する）" do
+      review = create(:review, comment: "#{"あ" * 499}\r\n#{"い" * 500}")
+
+      expect(review.reload.comment).to eq "#{"あ" * 499}\n#{"い" * 500}"
+    end
+
+    it "500文字 ＋ 改行（CR＋LF）＋ 500文字は、1,001文字なので保存できない" do
+      expect(build(:review, comment: "#{"あ" * 500}\r\n#{"い" * 500}")).not_to be_valid
+    end
+
+    it "CR だけの改行も、LF にそろえる" do
+      review = build(:review, comment: "1行目\r2行目\r\n3行目\n4行目")
+
+      expect(review.comment).to eq "1行目\n2行目\n3行目\n4行目"
+    end
+
     it "空白だけのコメントは、空文字として保存する" do
       review = create(:review, comment: " 　\n")
 
