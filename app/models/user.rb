@@ -21,6 +21,11 @@ class User < ApplicationRecord
   # 10桁は固定電話、11桁は携帯電話
   validates :phone_number, format: { with: /\A\d{10,11}\z/ }, allow_blank: true
 
+  # ある月の請求金額。提供日がその月の注文のうち、キャンセル済みを除いた合計金額を足す（課題の 3-6）。date は、その月の中の日付
+  def billed_amount(date)
+    orders.not_canceled.served_in_month(date).sum(:total_price)
+  end
+
   private
 
   # 英字と数字を、どちらも1文字以上含める（記号は任意）。推測されやすい「英字だけ」「数字だけ」を止める

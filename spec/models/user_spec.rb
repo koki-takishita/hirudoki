@@ -246,4 +246,38 @@ RSpec.describe User do
       expect(described_class.authenticate_by(email: "Taro@Example.com", password: "user-password1")).to eq user
     end
   end
+
+  describe "請求金額（billed_amount）" do
+    it "提供日がその月の注文のうち、キャンセル済みを除いた合計金額を足す" do
+      user = create(:user)
+      { Date.new(2026, 12, 1) => ["ordered", 1296], Date.new(2026, 12, 31) => ["received", 648],
+        Date.new(2026, 12, 15) => ["canceled", 1296], Date.new(2026, 11, 30) => ["ordered", 648],
+        Date.new(2027, 1, 1) => ["ordered", 648] }.each do |served_on, (status, total_price)|
+        create(:order, user: user, status: status, total_price: total_price,
+                       daily_menu: create(:daily_menu, served_on: served_on))
+      end
+
+      expect(user.billed_amount(Date.new(2026, 12, 1))).to eq 1944
+    end
+
+    it "締切を過ぎた注文済の注文（受け取っていない）は入り、あとから管理者がキャンセル済にすると入らなくなる" do
+      user = create(:user)
+      order = create(:order, user: user, status: "ordered", total_price: 648,
+                             daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7)))
+
+      travel_to Time.zone.local(2026, 12, 7, 10, 0, 1) do
+        expect(user.billed_amount(Date.new(2026, 12, 7))).to eq 648
+        order.update!(status: "canceled")
+        expect(user.billed_amount(Date.new(2026, 12, 7))).to eq 0
+      end
+    end
+
+    it "ほかの利用者の注文は入らない" do
+      user = create(:user)
+      create(:order, user: create(:user, email: "hanako@example.com"), total_price: 648,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7)))
+
+      expect(user.billed_amount(Date.new(2026, 12, 7))).to eq 0
+    end
+  end
 end
