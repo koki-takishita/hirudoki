@@ -3,7 +3,6 @@ ja:
     models:
       admin: 管理者
       bento: 弁当
-      delivery_area: 配達エリア
     attributes:
       admin:
         name: 氏名
