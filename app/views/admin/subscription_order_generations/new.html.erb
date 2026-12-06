@@ -5,7 +5,7 @@
 </div>
 
 <%# 結果の画面をそのまま返す（リダイレクトしない）ので、このフォームだけ Turbo を切る。Turbo は、送信のあとに別のページへ移る応答を求める %>
-<%= form_with model: @order_generation, url: admin_order_generations_path, class: "admin-filter", data: { turbo: false } do |form| %>
+<%= form_with model: @subscription_order_generation, url: admin_subscription_order_generations_path, class: "admin-filter", data: { turbo: false } do |form| %>
   <div class="field">
     <%= form.label :target_date, "対象日" %>
     <%= form.date_field :target_date %>
@@ -13,19 +13,19 @@
   <%= form.submit "生成する", class: "admin-button admin-button--primary" %>
   <div class="admin-filter__help">
     <p class="field-help">当日〜14日先まで。当日は 10:00 を過ぎると指定できません</p>
-    <%= render "field_errors", record: @order_generation, attribute: :target_date %>
+    <%= render "field_errors", record: @subscription_order_generation, attribute: :target_date %>
   </div>
 <% end %>
 
 <% if @generated %>
   <section class="admin-result">
-    <h2 class="admin-subtitle"><%= l(@order_generation.target_date, format: :with_weekday) %>の生成結果</h2>
-    <% if @order_generation.weekend? %>
-      <p class="admin-result__count">生成した注文：<b class="admin-result__number"><%= @order_generation.generated_count %></b> 件</p>
+    <h2 class="admin-subtitle"><%= l(@subscription_order_generation.target_date, format: :with_weekday) %>の生成結果</h2>
+    <% if @subscription_order_generation.weekend? %>
+      <p class="admin-result__count">生成した注文：<b class="admin-result__number"><%= @subscription_order_generation.generated_count %></b> 件</p>
       <p class="admin-result__note">土曜・日曜は生成しません</p>
     <% else %>
-      <p class="admin-result__count">生成した注文：<b class="admin-result__number"><%= @order_generation.generated_count %></b> 件　／　スキップした設定：<b class="admin-result__number"><%= @order_generation.skips.size %></b> 件</p>
-      <% if @order_generation.skips.present? %>
+      <p class="admin-result__count">生成した注文：<b class="admin-result__number"><%= @subscription_order_generation.generated_count %></b> 件　／　スキップした設定：<b class="admin-result__number"><%= @subscription_order_generation.skips.size %></b> 件</p>
+      <% if @subscription_order_generation.skips.present? %>
         <div class="table-scroll">
           <table class="admin-table">
             <thead>
@@ -35,10 +35,10 @@
               </tr>
             </thead>
             <tbody>
-              <% @order_generation.skips.each do |skip| %>
+              <% @subscription_order_generation.skips.each do |skip| %>
                 <tr>
                   <td class="admin-table__nowrap"><%= skip.user_name %></td>
-                  <td><%= t(skip.reason, scope: "order_generation.skip_reasons", limit: Order::DAILY_QUANTITY_LIMIT) %></td>
+                  <td><%= t(skip.reason, scope: "subscription_order_generation.skip_reasons", limit: Order::DAILY_QUANTITY_LIMIT) %></td>
                 </tr>
               <% end %>
             </tbody>

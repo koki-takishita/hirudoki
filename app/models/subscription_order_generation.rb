@@ -1,6 +1,6 @@
 # 定期注文の生成の1回分（課題の 2-4・3-3）。管理者が指定した対象日について、定期注文設定から注文を作る
 # 結果（生成した件数とスキップした設定）は保存しない。テーブルは無い
-class OrderGeneration
+class SubscriptionOrderGeneration
   include ActiveModel::Model
   include ActiveModel::Attributes
 

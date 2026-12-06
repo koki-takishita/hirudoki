@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # 2026/12/7 は月曜日。factory の定期注文設定は月曜・和食・1個、日別献立は 12/7 の和食の弁当
-RSpec.describe OrderGeneration do
+RSpec.describe SubscriptionOrderGeneration do
   def monday_morning
     Time.zone.local(2026, 12, 7, 9, 0, 0)
   end

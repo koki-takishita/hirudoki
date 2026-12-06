@@ -6,7 +6,7 @@ RSpec.describe "定期注文の生成" do
 
   context "ログインしていないとき" do
     it "定期注文の生成を開けず、ログインの画面に移る" do
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
 
       expect(page).to have_current_path new_admin_session_path
       expect(page).to have_text "ログインしてください"
@@ -17,7 +17,7 @@ RSpec.describe "定期注文の生成" do
     it "定期注文の生成を開けず、管理者ログインの画面に移る" do
       log_in_as_user
 
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
 
       expect(page).to have_current_path new_admin_session_path
       expect(page).to have_text "ログインしてください"
@@ -59,7 +59,7 @@ RSpec.describe "定期注文の生成" do
       create(:daily_menu, served_on: Date.new(2026, 12, 7))
       create(:subscription, day_of_week: 1, user: create(:user, name: "山田 太郎"))
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 7)
       click_button "生成する"
       expect(page).to have_text "生成した注文：1 件　／　スキップした設定：0 件"
@@ -78,7 +78,7 @@ RSpec.describe "定期注文の生成" do
       create(:order, user: user, daily_menu: daily_menu, quantity: 2)
       create(:subscription, day_of_week: 1, quantity: 2, user: user)
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 7)
       click_button "生成する"
 
@@ -88,7 +88,7 @@ RSpec.describe "定期注文の生成" do
 
     it "土曜を指定すると、「生成した注文：0 件」と「土曜・日曜は生成しません」が出る" do
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 12)
       click_button "生成する"
 
@@ -100,7 +100,7 @@ RSpec.describe "定期注文の生成" do
 
     it "対象日を入れずに「生成する」を押すと、エラーが出て、結果は出ない" do
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       click_button "生成する"
 
       expect(page).to have_css ".field-error", text: "対象日を入力してください"
@@ -111,7 +111,7 @@ RSpec.describe "定期注文の生成" do
       create(:daily_menu, served_on: Date.new(2026, 12, 22), bento: create(:bento, bento_type: "japanese"))
       create(:subscription, day_of_week: 2)
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 22)
       click_button "生成する"
       expect(page).to have_css ".field-error", text: "対象日は、当日〜14日先の日付を指定してください"
@@ -128,7 +128,7 @@ RSpec.describe "定期注文の生成" do
       create(:daily_menu, served_on: Date.new(2026, 12, 7))
       create(:subscription, day_of_week: 1)
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 7)
       travel_to Time.zone.local(2026, 12, 7, 10, 0, 1)
       click_button "生成する"
@@ -142,7 +142,7 @@ RSpec.describe "定期注文の生成" do
       user = log_in_as_user
       create(:subscription, day_of_week: 1, quantity: 2, user: user)
       log_in_as_admin
-      visit new_admin_order_generation_path
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 7)
       click_button "生成する"
       expect(page).to have_text "生成した注文：1 件"
