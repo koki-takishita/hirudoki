@@ -23,13 +23,13 @@
 
   <div class="field">
     <%= form.label :price, "価格（税抜・円）" %>
-    <%= form.number_field :price %>
+    <%= form.number_field :price, inputmode: "numeric" %>
     <%= render "field_errors", record: bento, attribute: :price %>
   </div>
 
   <div class="field">
     <%= form.label :position, "表示順" %>
-    <%= form.number_field :position %>
+    <%= form.number_field :position, inputmode: "numeric" %>
     <p class="field-help">小さい数字ほど、献立一覧で上に表示されます</p>
     <%= render "field_errors", record: bento, attribute: :position %>
   </div>
