@@ -1,0 +1,22 @@
+/* 献立一覧の絞り込みのフォーム。スマホでは縦に並べ、広い画面では横一列にする
+   提供日は年つき（「2026年12月17日（木）」）で長く、スマホで弁当タイプと横に並べると、セレクトの中で文字が切れる */
+.menu-filter {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-bg-sub);
+}
+
+.menu-filter .field {
+  margin: 0;
+}
+
+@media (width >= 768px) {
+  .menu-filter {
+    grid-template-columns: 240px 180px auto;
+    align-items: end;
+    justify-content: start;
+    margin: var(--space-4) var(--space-4) 0;
+    border-radius: var(--radius);
+  }
+}

@@ -16,6 +16,10 @@ module ApplicationHelper
     Bento.bento_types.keys.map { |bento_type| [bento_type_name(bento_type), bento_type] }
   end
 
+  def served_on_options(dates)
+    dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
+  end
+
   # 曜日の数字は Date#wday と同じ（日=0〜土=6）なので、rails-i18n の曜日の名前の並びをそのまま引ける
   def day_of_week_name(day_of_week)
     t("date.day_names")[day_of_week]

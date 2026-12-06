@@ -1,6 +1,20 @@
 class DailyMenu < ApplicationRecord
+  # 注文と個数の変更は、提供日当日のこの時刻（10:00:00）まで受け付ける（課題の 3-1）
+  ORDER_DEADLINE_HOUR = 10
+  # 注文できる提供日は、当日からこの日数だけ先まで（課題の 3-5）
+  ORDERABLE_DAYS_AHEAD = 14
+
   belongs_to :bento
   has_many :orders, dependent: :restrict_with_error
+  # 一覧で先読みできるように、条件付きの関連にする（先読みした orders に not_canceled を重ねると、献立ごとに問い合わせが出る）
+  # 削除を止めるのは上の orders（キャンセル済みの注文があっても削除できない）。こちらの dependent は、同じ向きにそろえているだけ
+  has_many :not_canceled_orders, -> { not_canceled }, class_name: "Order", inverse_of: :daily_menu,
+                                                      dependent: :restrict_with_error
+
+  # 利用者の画面に出す献立。非販売の弁当の献立と、注文を受け付けない提供日の献立は出さない
+  scope :listed, lambda { |at = Time.current|
+    joins(:bento).where(served_on: orderable_dates(at), bentos: { for_sale: true })
+  }
 
   validates :served_on, presence: true
   validates :capacity, presence: true
@@ -8,6 +22,33 @@ class DailyMenu < ApplicationRecord
   validates :capacity, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 9_999 },
                        allow_blank: true
   validate :bento_type_must_be_unique_on_served_on
+
+  # 注文を受け付ける提供日の範囲。当日の締切を過ぎていたら、翌日から
+  # 締切は「10:00:00 ちょうどは受け付け、10:00:01 から締切後」なので、秒未満を切り捨ててから比べる
+  def self.orderable_dates(at = Time.current)
+    # UTC の時刻を渡されても、日本時間の日付で決める
+    now = at.in_time_zone.change(usec: 0)
+    today = now.to_date
+    deadline = today.in_time_zone.change(hour: ORDER_DEADLINE_HOUR)
+    first_date = now > deadline ? today.next_day : today
+
+    first_date..(today + ORDERABLE_DAYS_AHEAD)
+  end
+
+  # 手動注文も、定期注文由来の注文も数える
+  def ordered_quantity
+    # 先読みした注文をそのまま使えるように、SQL の sum(:quantity) ではなく、読み込んだ注文を足す
+    not_canceled_orders.sum(&:quantity)
+  end
+
+  # 定期注文の生成は提供数上限を超えて注文を作るので、引いた結果が 0 未満になることがある（課題の 3-2）
+  def remaining_quantity
+    [capacity - ordered_quantity, 0].max
+  end
+
+  def sold_out?
+    remaining_quantity.zero?
+  end
 
   private
 

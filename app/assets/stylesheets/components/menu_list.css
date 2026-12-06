@@ -1,0 +1,105 @@
+/* 献立一覧。スマホでは画像が左の行を縦に並べ、広い画面では画像が上のカードを4つ横に並べる（1日の献立は、弁当タイプごとに1件で最大4件） */
+.menu-list {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  list-style: none;
+}
+
+.menu-row {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.menu-row:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.menu-row__image {
+  flex: none;
+  width: 104px;
+}
+
+.menu-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-row__name {
+  margin: var(--space-1) 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.menu-row__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+}
+
+.menu-row__price {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.menu-row__price small {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.menu-row__stock {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* 「画像なし」の枠は、もともと灰色。薄くすると文字が読みにくくなるので、画像だけを灰色にする */
+.menu-row--sold-out .bento-image:not(.bento-image--empty) {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.menu-row--sold-out .menu-row__stock {
+  color: var(--color-danger);
+  font-weight: bold;
+}
+
+@media (width >= 768px) {
+  .menu-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .menu-row,
+  .menu-row:last-child {
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .menu-row__image {
+    width: 100%;
+  }
+
+  .menu-row .bento-image {
+    border-radius: 0;
+  }
+
+  .menu-row__body {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+
+  .menu-row__foot {
+    flex-direction: column;
+  }
+}

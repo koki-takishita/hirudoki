@@ -1,3 +1,52 @@
 <% content_for :title, "献立 | ひるどき" %>
 
-<h1 class="page-title">献立</h1>
+<%= form_with url: root_path, method: :get, class: "menu-filter" do |form| %>
+  <div class="field">
+    <%= form.label :served_on, "提供日" %>
+    <%= form.select :served_on, options_for_select(served_on_options(@served_dates), @served_on.iso8601) %>
+  </div>
+
+  <div class="field">
+    <%= form.label :bento_type, "弁当タイプ" %>
+    <%= form.select :bento_type, options_for_select(bento_type_options, @bento_type), include_blank: "すべて" %>
+  </div>
+
+  <%# name を付けると、URL に「commit=絞り込む」が付く %>
+  <%= form.button "絞り込む", name: nil, class: "button" %>
+<% end %>
+
+<h1 class="page-title"><%= l(@served_on, format: :with_weekday) %>の献立</h1>
+<p class="page-note">注文・変更は当日 <%= DailyMenu::ORDER_DEADLINE_HOUR %>:00 まで</p>
+
+<% if @daily_menus.present? %>
+  <ul class="menu-list">
+    <% @daily_menus.each do |daily_menu| %>
+      <% bento = daily_menu.bento %>
+      <%= tag.li class: ["menu-row", { "menu-row--sold-out": daily_menu.sold_out? }] do %>
+        <div class="menu-row__image">
+          <% if bento.image_attachment %>
+            <%= image_tag bento.image_attachment.variant(:large), alt: "#{bento.name}の画像", class: "bento-image" %>
+          <% else %>
+            <span class="bento-image bento-image--empty">画像なし</span>
+          <% end %>
+        </div>
+        <div class="menu-row__body">
+          <span class="bento-type-badge"><%= bento_type_name(bento.bento_type) %></span>
+          <h2 class="menu-row__name"><%= bento.name %></h2>
+          <div class="menu-row__foot">
+            <p class="menu-row__price"><%= yen(bento.price) %> <small>税抜</small></p>
+            <p class="menu-row__stock">
+              <% if daily_menu.sold_out? %>
+                売り切れ（残り 0 個）
+              <% else %>
+                残り <%= daily_menu.remaining_quantity %> 個
+              <% end %>
+            </p>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty-note">条件に合う献立はありません</p>
+<% end %>
