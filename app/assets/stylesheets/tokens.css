@@ -36,6 +36,10 @@
   --radius: 8px;
   --radius-input: 6px;
   --radius-small: 4px;
+  --radius-circle: 50%;
+
+  /* 大きさ */
+  --tab-bar-height: 56px;
 
   /* 文字 */
   --font: -apple-system, blinkmacsystemfont, "Hiragino Sans", "Noto Sans JP", sans-serif;

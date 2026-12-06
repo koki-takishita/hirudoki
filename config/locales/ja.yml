@@ -30,6 +30,13 @@ ja:
         email: メールアドレス
         password: パスワード
         phone_number: 電話番号
+      subscription:
+        day_of_week: 曜日
+        bento_type: 弁当タイプ
+        quantity: 個数
+        delivery_area: 配達エリア
+        delivery_address: 配達先住所
+        active: 定期注文の利用
     errors:
       models:
         user:
@@ -76,6 +83,22 @@ ja:
             base:
               restrict_dependent_destroy:
                 has_many: この弁当の日別献立があるため、削除できません。販売をやめる場合は、「販売しない」に切り替えてください
+        subscription:
+          attributes:
+            day_of_week:
+              # 曜日はフォームに欄が無いので、項目名を頭に付けず、文だけを出す
+              format: "%{message}"
+              inclusion: 曜日は月曜日から金曜日の中から選んでください
+              taken: この曜日の定期注文は、すでに設定されています
+            bento_type:
+              inclusion: を選択してください
+            quantity:
+              inclusion: を選択してください
+            delivery_area:
+              required: を選択してください
+              inactive: は、現在配達できるエリアから選んでください
+            active:
+              inclusion: を選択してください
   bento_types:
     japanese: 和食
     western: 洋食
@@ -85,6 +108,8 @@ ja:
     formats:
       # 「2026年12月8日（火）」の形
       with_weekday: "%Y年%-m月%-d日（%a）"
+      # 「2026年11月20日」の形
+      year_month_day: "%Y年%-m月%-d日"
   sessions:
     login_required: ログインしてください
     create:
@@ -95,6 +120,10 @@ ja:
   users:
     create:
       success: 利用者登録が完了しました
+  subscriptions:
+    saved:
+      active: "%{day_of_week_name}の定期注文を保存しました"
+      stopped: "%{day_of_week_name}の定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください"
   admin:
     daily_menus:
       create:

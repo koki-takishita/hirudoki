@@ -1,0 +1,21 @@
+<% content_for :title, "#{@user.name} | ひるどき" %>
+
+<%= link_to "‹ 利用者の一覧へ", admin_users_path, class: "admin-back" %>
+<div class="admin-head">
+  <h1 class="admin-title"><%= @user.name %></h1>
+</div>
+
+<dl class="detail-list admin-detail">
+  <div class="detail-list__row">
+    <dt class="detail-list__term">メールアドレス</dt>
+    <dd class="detail-list__value"><%= @user.email %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">電話番号</dt>
+    <dd class="detail-list__value"><%= @user.phone_number %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">登録日</dt>
+    <dd class="detail-list__value"><%= l(@user.created_at.to_date, format: :year_month_day) %></dd>
+  </div>
+</dl>

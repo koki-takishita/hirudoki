@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   root "daily_menus#index"
   resource :session, only: %i[new create destroy]
   resources :users, only: %i[new create]
+  resources :subscriptions, only: %i[index new create]
 
   namespace :admin do
     root "bentos#index"
@@ -21,5 +22,6 @@ Rails.application.routes.draw do
     resources :bentos, except: :show
     resources :daily_menus, except: :show
     resources :delivery_areas, except: :show
+    resources :users, only: %i[index show]
   end
 end
