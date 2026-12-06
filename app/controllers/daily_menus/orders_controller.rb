@@ -1,7 +1,6 @@
 module DailyMenus
   class OrdersController < ApplicationController
     def new
-      # 開けるかどうかは、献立の詳細と同じにする（非販売・締切後・範囲外は 404。売り切れは開ける）
       @daily_menu = DailyMenu.listed(Time.current).find(params.expect(:daily_menu_id))
       # listed の献立は、どれも注文を受け付ける提供日
       @orderable = true

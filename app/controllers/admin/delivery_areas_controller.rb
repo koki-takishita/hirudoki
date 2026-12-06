@@ -30,7 +30,6 @@ class Admin
       end
     end
 
-    # 注文か定期注文設定から参照されている配達エリアは、モデルが削除を止めて理由を返す（課題の 3-7）
     def destroy
       if @delivery_area.destroy
         redirect_to admin_delivery_areas_path, notice: t("admin.delivery_areas.destroy.success"), status: :see_other

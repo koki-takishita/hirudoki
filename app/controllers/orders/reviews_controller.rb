@@ -17,7 +17,6 @@ module Orders
       if @review.save
         redirect_to order_path(@order), notice: t("orders.reviews.create.success")
       else
-        # 入力（評価が未選択・コメントが長い）で断られた。入れ直せるので、理由を付けて出し直す
         render :new, status: :unprocessable_content
       end
     end
