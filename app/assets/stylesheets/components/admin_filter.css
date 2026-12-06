@@ -1,0 +1,26 @@
+/* 管理画面の、表を絞る欄（対象月・日付）と「表示する」のフォーム */
+
+/* 欄と「表示する」を横に並べ、補足はその下の行に出す。スマホの幅では、欄とボタンが縦に並ぶ */
+.admin-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.admin-filter .field {
+  flex: 0 0 200px;
+  margin: 0;
+}
+
+.admin-filter__help {
+  flex: 1 1 100%;
+}
+
+@media (width < 768px) {
+  .admin-filter .field,
+  .admin-filter .admin-button {
+    flex: 1 1 100%;
+  }
+}
