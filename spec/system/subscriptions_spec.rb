@@ -259,6 +259,30 @@ RSpec.describe "定期注文設定" do
       within("li", text: "月") { expect(page).to have_text "ヘルシー 2個 停止中" }
     end
 
+    it "「停止する」で保存したあとの案内の「マイページ」を押すと、マイページに移る" do
+      user = log_in_as_user
+      subscription = create(:subscription, user: user, day_of_week: 1)
+      visit edit_subscription_path(subscription)
+      choose "停止する"
+      accept_confirm { click_button "この内容で保存する" }
+
+      # タブバーにも「マイページ」があるので、案内の中のリンクを押す
+      within("[role='status']", text: "月曜日の定期注文を停止しました") { click_link "マイページ", exact: true }
+
+      expect(page).to have_css "h1", text: "マイページ"
+      expect(page).to have_current_path mypage_path
+    end
+
+    it "「利用する」で保存したあとの案内には、「マイページ」のリンクは出ない" do
+      user = log_in_as_user
+      subscription = create(:subscription, user: user, day_of_week: 1)
+      visit edit_subscription_path(subscription)
+      accept_confirm { click_button "この内容で保存する" }
+
+      expect(page).to have_css "[role='status']", text: "月曜日の定期注文を保存しました"
+      expect(page).to have_link "マイページ", count: 1
+    end
+
     it "停止中の設定を「利用する」にし、内容を変えて保存すると、一覧の行に変えた内容と「利用中」が出る" do
       delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_user
