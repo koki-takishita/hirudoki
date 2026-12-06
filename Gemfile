@@ -18,6 +18,9 @@ gem "stimulus-rails"
 # 日本語のエラーメッセージと、日付・数字の書式（Rails に入っている翻訳は英語だけ）
 gem "rails-i18n"
 
+# 一覧のページ送り（何ページ目の何件を読むかの計算）
+gem "pagy", "~> 43.8"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 

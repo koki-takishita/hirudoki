@@ -1,4 +1,7 @@
 class ApplicationController < ActionController::Base
+  # 一覧のページ送り（pagy メソッド）を、どの Controller でも使えるようにする
+  include Pagy::Method
+
   # ログインのあとに戻す画面として覚える URL（パスとクエリ）の長さの上限
   RETURN_TO_MAX_BYTES = 1_000
 
