@@ -91,7 +91,7 @@ PostPresenter.new(post).display_caption
 | has_many の先読みは `preload` | `eager_load` は行が膨らむので使わない | 1.7 |
 | scope は必ず Relation を返す | 1件を返したいならメソッドにする | 1.10 |
 | バリデーションや scope の中に `Time.current` を書かない | 日時を引数で渡す（`scope :x, ->(at = Time.current) { … }`）。テストの日時は固定値 | 1.11 |
-| `dependent: :destroy` を考えなしに付けない | 大事な記録は `:restrict_with_error`・`:nullify`、または消さずに状態を持つ | 1.12 |
+| `dependent: :destroy` を考えなしに付けない | 大事な記録は `:restrict_with_error`・`:nullify`、または消さずに状態を持つ。`:restrict_with_error` を足すときは、同じ PR で、そのモデルを `destroy!` している Controller を `destroy` の戻り値で分岐する形に直す（直さないと、削除を止めたときに例外になる。3.13） | 1.12 |
 | 発行される SQL を確かめる | 「〜を持つ親」は `distinct` より `where(id: 子.select(:親_id))` | 1.13 |
 | 条件は軽い判定を先に書く | DB・外部 API を含む判定は `&&` の右 | 1.14 |
 | preload した関連に scope・`exists?`・`count` を重ねない | scope 付きの関連を定義して preload する。`present?`・`size` を使う | 1.16 |
