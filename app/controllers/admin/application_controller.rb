@@ -3,7 +3,6 @@ class Admin
     layout "admin"
 
     before_action :require_admin_login
-    helper_method :current_admin
 
     private
 

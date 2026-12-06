@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "管理者のログイン" do
   before do
-    create(:admin, name: "山本 管理", email: "admin@example.com", password: "admin-password")
+    create(:admin, email: "admin@example.com", password: "admin-password")
   end
 
   it "ログインしていないと管理画面を開けず、ログインの画面に移る" do
