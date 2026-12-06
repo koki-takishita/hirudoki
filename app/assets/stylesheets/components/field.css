@@ -19,6 +19,7 @@
 .field input[type="text"],
 .field input[type="password"],
 .field input[type="number"],
+.field input[type="date"],
 .field select,
 .field textarea {
   display: block;
@@ -97,6 +98,7 @@
 .field:has(.field-error) input[type="text"],
 .field:has(.field-error) input[type="password"],
 .field:has(.field-error) input[type="number"],
+.field:has(.field-error) input[type="date"],
 .field:has(.field-error) select,
 .field:has(.field-error) textarea {
   border-color: var(--color-danger);

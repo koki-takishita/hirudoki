@@ -3,11 +3,24 @@ module ApplicationHelper
     number_to_currency(amount, unit: "¥", format: "%u%n")
   end
 
+  # 郵便番号はハイフンなしの7桁で保存しているので、表示するときだけ「150-0041」の形にする
+  def postal_code_with_hyphen(postal_code)
+    "#{postal_code[0, 3]}-#{postal_code[3, 4]}"
+  end
+
   def bento_type_name(bento_type)
     t("bento_types.#{bento_type}")
   end
 
   def bento_type_options
     Bento.bento_types.keys.map { |bento_type| [bento_type_name(bento_type), bento_type] }
+  end
+
+  # 非販売の弁当も日別献立に登録できるので、選択肢に入れて「非販売」と付ける
+  def bento_options
+    Bento.order(:position, :id).map do |bento|
+      type_and_sale = bento.for_sale? ? bento_type_name(bento.bento_type) : "#{bento_type_name(bento.bento_type)}・非販売"
+      ["#{bento.name}（#{type_and_sale}）", bento.id]
+    end
   end
 end

@@ -172,6 +172,21 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_text "弁当はまだ登録されていません"
     end
 
+    it "日別献立がある弁当は削除されず、理由と代わりの手段が出る" do
+      bento = create(:bento, name: "鮭の塩焼き弁当")
+      create(:daily_menu, bento: bento)
+      log_in_as_admin
+
+      expect(page).to have_css "td", text: "鮭の塩焼き弁当"
+
+      accept_confirm "「鮭の塩焼き弁当」を削除します。よろしいですか？" do
+        click_button "鮭の塩焼き弁当を削除"
+      end
+
+      expect(page).to have_text "この弁当の日別献立があるため、削除できません。販売をやめる場合は、「販売しない」に切り替えてください"
+      expect(page).to have_css "td", text: "鮭の塩焼き弁当"
+    end
+
     it "一覧は表示順の小さい順に並ぶ" do
       create(:bento, name: "中華弁当", bento_type: "chinese", position: 30)
       create(:bento, name: "鮭弁当", bento_type: "japanese", position: 10)

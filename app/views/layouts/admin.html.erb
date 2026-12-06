@@ -6,7 +6,9 @@
     <header class="admin-side">
       <p class="admin-logo">ひるどき <small>管理</small></p>
       <nav class="admin-nav" aria-label="管理メニュー">
+        <%= link_to "日別献立", admin_daily_menus_path, class: "admin-nav-link", aria: { current: ("page" if controller_name == "daily_menus") } %>
         <%= link_to "弁当", admin_bentos_path, class: "admin-nav-link", aria: { current: ("page" if controller_name == "bentos") } %>
+        <%= link_to "配達エリア", admin_delivery_areas_path, class: "admin-nav-link", aria: { current: ("page" if controller_name == "delivery_areas") } %>
       </nav>
       <%= button_to "ログアウト", admin_session_path, method: :delete, class: "admin-logout", form_class: "admin-logout-form" %>
     </header>
