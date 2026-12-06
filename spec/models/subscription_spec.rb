@@ -225,4 +225,141 @@ RSpec.describe Subscription do
       expect(build(:subscription, active: false)).to be_valid
     end
   end
+
+  # 2026/12/7 は月曜日
+  describe "その日に生成の対象になる設定（to_generate_on）" do
+    it "曜日が同じで有効な設定だけが入る" do
+      monday = create(:subscription, day_of_week: 1)
+      create(:subscription, day_of_week: 2)
+      create(:subscription, day_of_week: 1, active: false)
+
+      expect(described_class.to_generate_on(Date.new(2026, 12, 7))).to contain_exactly(monday)
+    end
+  end
+
+  describe "割り当てる日別献立（daily_menu_on）" do
+    it "その日の、同じ弁当タイプで、販売中の弁当の献立を返す" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7), bento: create(:bento, bento_type: "western"))
+      create(:daily_menu, served_on: Date.new(2026, 12, 8), bento: create(:bento, bento_type: "japanese"))
+      japanese_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7),
+                                          bento: create(:bento, bento_type: "japanese"))
+      subscription = create(:subscription, bento_type: "japanese")
+
+      expect(subscription.daily_menu_on(Date.new(2026, 12, 7))).to eq japanese_menu
+    end
+
+    it "同じ弁当タイプの献立があっても、弁当が非販売なら nil を返す" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7),
+                          bento: create(:bento, bento_type: "japanese", for_sale: false))
+      subscription = create(:subscription, bento_type: "japanese")
+
+      expect(subscription.daily_menu_on(Date.new(2026, 12, 7))).to be_nil
+    end
+  end
+
+  describe "スキップの理由（skip_reason_on）" do
+    it "条件を満たしていれば nil を返す" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription, day_of_week: 1)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to be_nil
+    end
+
+    it "その日に、同じ弁当タイプの献立が無ければ :no_daily_menu" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7), bento: create(:bento, bento_type: "western"))
+      subscription = create(:subscription, bento_type: "japanese")
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :no_daily_menu
+    end
+
+    it "同じ弁当タイプの献立はあるが、弁当が非販売なら :no_daily_menu" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7),
+                          bento: create(:bento, bento_type: "japanese", for_sale: false))
+      subscription = create(:subscription, bento_type: "japanese")
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :no_daily_menu
+    end
+
+    it "配達エリアが無効なら :delivery_area_inactive" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription)
+      # 設定を作ったあとで、管理者が配達エリアを無効にした
+      subscription.delivery_area.update!(active: false)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :delivery_area_inactive
+    end
+
+    it "その日に 2個の注文がある利用者は、2個の設定だと :exceeds_daily_limit、1個の設定だと nil（合計3個まで）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      user = create(:user)
+      create(:order, user: user, daily_menu: daily_menu, quantity: 2)
+      two = create(:subscription, user: user, day_of_week: 1, quantity: 2)
+      one = create(:subscription, user: user, day_of_week: 2, quantity: 1)
+
+      expect(two.skip_reason_on(Date.new(2026, 12, 7))).to eq :exceeds_daily_limit
+      expect(one.skip_reason_on(Date.new(2026, 12, 7))).to be_nil
+    end
+
+    it "合計の個数に、キャンセル済みの注文と、別の日の注文は数えない" do
+      user = create(:user)
+      create(:order, user: user, quantity: 3, status: "canceled",
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7)))
+      create(:order, user: user, quantity: 3, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 8)))
+      subscription = create(:subscription, user: user, quantity: 3)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to be_nil
+    end
+
+    it "その設定から生成した、その日の注文があれば :already_generated（キャンセル済みでも）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription)
+      create(:order, user: subscription.user, subscription: subscription, daily_menu: daily_menu, status: "canceled")
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :already_generated
+    end
+
+    it "同じ利用者の手動注文や、別の日に生成した注文は、生成済みに数えない" do
+      subscription = create(:subscription)
+      create(:order, user: subscription.user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7)))
+      create(:order, user: subscription.user, subscription: subscription,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 11, 30)))
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to be_nil
+    end
+
+    it "日別献立を渡すと、読み直さずに、渡した献立で判定する（nil を渡すと :no_daily_menu）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7), daily_menu)).to be_nil
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7), nil)).to eq :no_daily_menu
+    end
+
+    it "献立が無く、配達エリアも無効なら、理由は :no_daily_menu（献立を先に確かめる）" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7), bento: create(:bento, bento_type: "western"))
+      subscription = create(:subscription, bento_type: "japanese")
+      subscription.delivery_area.update!(active: false)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :no_daily_menu
+    end
+
+    it "配達エリアが無効で、合計も3個を超えるなら、理由は :delivery_area_inactive（配達エリアを先に確かめる）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription, quantity: 1)
+      create(:order, user: subscription.user, daily_menu: daily_menu, quantity: 3)
+      subscription.delivery_area.update!(active: false)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :delivery_area_inactive
+    end
+
+    it "生成済みで、献立も無く、配達エリアも無効なら、理由は :already_generated（先に確かめる）" do
+      subscription = create(:subscription, quantity: 3)
+      create(:order, user: subscription.user, subscription: subscription, quantity: 3,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7),
+                                                     bento: create(:bento, for_sale: false)))
+      subscription.delivery_area.update!(active: false)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :already_generated
+    end
+  end
 end
