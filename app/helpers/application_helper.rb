@@ -24,6 +24,22 @@ module ApplicationHelper
     dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
   end
 
+  # 曜日の数字は Date#wday と同じ（日=0〜土=6）なので、rails-i18n の曜日の名前の並びをそのまま引ける
+  def day_of_week_name(day_of_week)
+    t("date.day_names")[day_of_week]
+  end
+
+  def day_of_week_abbr(day_of_week)
+    t("date.abbr_day_names")[day_of_week]
+  end
+
+  # 無効な配達エリアは、利用者の選択肢に出さない
+  def delivery_area_options
+    DeliveryArea.where(active: true).order(:postal_code).map do |delivery_area|
+      ["#{delivery_area.name}（#{postal_code_with_hyphen(delivery_area.postal_code)}）", delivery_area.id]
+    end
+  end
+
   # 非販売の弁当も日別献立に登録できるので、選択肢に入れて「非販売」と付ける
   def bento_options
     Bento.order(:position, :id).map do |bento|

@@ -17,7 +17,8 @@ RSpec.describe "注文詳細" do
     it "ステータス・弁当・提供日・個数・配達先が出て、「定期」は出ない" do
       expect(page).to have_css "h1", text: "注文詳細"
       expect(page).to have_text "ステータス\n注文済"
-      expect(page).to have_no_text "定期"
+      # ナビに「定期注文」があるので、画面の文字ではなく「定期」の印で確かめる
+      expect(page).to have_no_css ".subscription-badge"
       expect(page).to have_text "弁当\n鮭の塩焼き弁当"
       expect(page).to have_text "弁当タイプ\n和食"
       expect(page).to have_text "提供日\n2026年12月3日（木）"
