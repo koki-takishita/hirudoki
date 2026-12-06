@@ -1,0 +1,38 @@
+require "rails_helper"
+
+RSpec.describe DeliveryArea do
+  describe "関連" do
+    it "注文と定期注文設定を持つ" do
+      delivery_area = create(:delivery_area)
+      order = create(:order, delivery_area: delivery_area)
+      subscription = create(:subscription, delivery_area: delivery_area)
+
+      expect(delivery_area.orders).to eq [order]
+      expect(delivery_area.subscriptions).to eq [subscription]
+    end
+  end
+
+  describe "DB の制約" do
+    it "有効フラグは、指定しなければ true になる" do
+      delivery_area = create(:delivery_area)
+
+      expect(delivery_area.reload.active).to be true
+    end
+
+    it "同じ郵便番号の配達エリアは保存できない" do
+      create(:delivery_area, postal_code: "1500041")
+
+      expect { create(:delivery_area, postal_code: "1500041") }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "郵便番号が数字7桁でないと保存できない" do
+      expect { create(:delivery_area, postal_code: "150-0041") }.to raise_error(ActiveRecord::StatementInvalid)
+    end
+
+    it "注文から参照されている配達エリアは、DB から消せない" do
+      order = create(:order)
+
+      expect { order.delivery_area.delete }.to raise_error(ActiveRecord::InvalidForeignKey)
+    end
+  end
+end
