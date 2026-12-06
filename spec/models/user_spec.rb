@@ -21,4 +21,20 @@ RSpec.describe User do
       expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
+
+  describe "メールアドレス" do
+    it "前後の空白を取り、小文字にそろえて保存する" do
+      user = create(:user, email: " Taro@Example.com ")
+
+      expect(user.email).to eq "taro@example.com"
+    end
+  end
+
+  describe ".authenticate_by" do
+    it "メールアドレスの大文字と小文字が違っても、その利用者を返す" do
+      user = create(:user, email: "taro@example.com", password: "user-password")
+
+      expect(described_class.authenticate_by(email: "Taro@Example.com", password: "user-password")).to eq user
+    end
+  end
 end
