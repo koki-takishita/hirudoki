@@ -107,4 +107,118 @@ RSpec.describe "利用者の一覧・詳細" do
       expect(page).to have_text "佐藤 花子"
     end
   end
+
+  context "利用者の詳細で請求金額を見るとき" do
+    before { travel_to Time.zone.local(2026, 12, 10, 12, 0, 0) }
+
+    it "一覧の氏名を押すと、今月の請求金額と、提供日が今月の注文の内訳が出る" do
+      user = create(:user, name: "山田 太郎")
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      create(:order, user: user, quantity: 2, total_price: 1296,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1), bento: salmon))
+      create(:order, user: user, total_price: 648,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 11, 30), bento: salmon))
+      log_in_as_admin
+      click_link "利用者", exact: true
+      expect(page).to have_css "h1", text: "利用者"
+      click_link "山田 太郎", exact: true
+
+      expect(page).to have_text "2026年12月の請求金額：¥1,296"
+      expect(page).to have_field "対象月", with: "2026-12"
+      expect(page).to have_css "tbody tr", text: "2026年12月1日（火） 鮭の塩焼き弁当 2 注文済 ¥1,296"
+      expect(page).to have_no_text "2026年11月30日"
+    end
+
+    it "対象月を先月に変えて「表示する」を押すと、先月の請求金額と内訳に変わる" do
+      user = create(:user, name: "山田 太郎")
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      create(:order, user: user, total_price: 1296,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1), bento: salmon))
+      create(:order, user: user, status: "received", total_price: 648,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 11, 30), bento: salmon))
+      log_in_as_admin
+      visit admin_user_path(user)
+      expect(page).to have_text "2026年12月の請求金額：¥1,296"
+      # 月の入力欄は、キーで打つとブラウザの言語で打つ順が変わるので、値を直接入れる
+      page.execute_script(%(document.querySelector("input[name='month']").value = "2026-11"))
+      click_button "表示する"
+
+      expect(page).to have_text "2026年11月の請求金額：¥648"
+      expect(page).to have_field "対象月", with: "2026-11"
+      expect(page).to have_css "tbody tr", text: "2026年11月30日（月） 鮭の塩焼き弁当 1 受取済 ¥648"
+      expect(page).to have_no_text "2026年12月1日"
+    end
+
+    it "キャンセル済みの注文は内訳に出るが、請求額は ¥0 で、請求金額に入らない" do
+      user = create(:user)
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      hamburg = create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western")
+      create(:order, user: user, status: "canceled", quantity: 2, total_price: 1296,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1), bento: salmon))
+      create(:order, user: user, status: "ordered", total_price: 734,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1), bento: hamburg))
+      log_in_as_admin
+      visit admin_user_path(user)
+
+      expect(page).to have_text "2026年12月の請求金額：¥734"
+      expect(page).to have_css "tbody tr", text: "鮭の塩焼き弁当 2 キャンセル済 ¥0"
+      expect(page).to have_css "tbody tr", text: "デミグラスハンバーグ弁当 1 注文済 ¥734"
+    end
+
+    it "内訳は提供日の早い順に並び、定期注文由来の注文には「定期」と出る" do
+      user = create(:user)
+      healthy = create(:bento, name: "十六穀米と蒸し鶏のヘルシー弁当", bento_type: "healthy")
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      create(:order, user: user, quantity: 2, unit_discount: 50, total_price: 1231,
+                     subscription: create(:subscription, user: user, bento_type: "healthy"),
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7), bento: healthy))
+      create(:order, user: user, total_price: 648,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: salmon))
+      log_in_as_admin
+      visit admin_user_path(user)
+
+      expect(page).to have_text "2026年12月の請求金額：¥1,879"
+      expect(page).to have_text(/12月3日（木） 鮭の塩焼き弁当.*12月7日（月） 十六穀米と蒸し鶏のヘルシー弁当 定期 2 注文済 ¥1,231/m)
+    end
+
+    it "同じ提供日の注文は、注文した順に並ぶ" do
+      user = create(:user)
+      hamburg_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western"))
+      salmon_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                        bento: create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese"))
+      create(:order, user: user, total_price: 648, daily_menu: salmon_menu)
+      create(:order, user: user, total_price: 734, daily_menu: hamburg_menu)
+      log_in_as_admin
+      visit admin_user_path(user)
+
+      expect(page).to have_text(/鮭の塩焼き弁当 1 注文済 ¥648.*デミグラスハンバーグ弁当 1 注文済 ¥734/m)
+    end
+
+    it "その月の注文が無いと、請求金額は ¥0 で、「この月の注文はありません」と出る" do
+      user = create(:user)
+      create(:order, user: create(:user, email: "hanako@example.com"), total_price: 648,
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))
+      log_in_as_admin
+      visit admin_user_path(user)
+
+      expect(page).to have_text "2026年12月の請求金額：¥0"
+      expect(page).to have_text "この月の注文はありません"
+      expect(page).to have_no_css "tbody tr"
+      expect(page).to have_text "月を選べないときは、「2026-12」の形で入力してください"
+      expect(page).to have_text "提供日が対象月の注文のうち、キャンセル済みを除いた合計金額の合算です"
+    end
+
+    it "対象月が「2026-12」の形でない値・存在しない月のときは、エラーの画面にならず、今月を出す" do
+      user = create(:user)
+      log_in_as_admin
+
+      %w[abc 2026-13 2026-00 2026-11abc 99999-01].each do |month|
+        visit admin_user_path(user, month: month)
+
+        expect(page).to have_text "2026年12月の請求金額：¥0"
+        expect(page).to have_field "対象月", with: "2026-12"
+      end
+    end
+  end
 end

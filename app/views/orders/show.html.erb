@@ -8,13 +8,7 @@
   <div class="order-detail__row">
     <dt>ステータス</dt>
     <dd>
-      <% if @order.ordered? %>
-        <span class="status-badge status-badge--ordered"><%= order_status_name(@order.status) %></span>
-      <% elsif @order.received? %>
-        <span class="status-badge status-badge--received"><%= order_status_name(@order.status) %></span>
-      <% else %>
-        <span class="status-badge status-badge--canceled"><%= order_status_name(@order.status) %></span>
-      <% end %>
+      <%= render "order_status_badge", order: @order %>
       <% if @order.subscription_id? %>
         <span class="subscription-badge">定期</span>
       <% end %>

@@ -26,6 +26,11 @@ class User < ApplicationRecord
     orders.not_canceled.joins(:daily_menu).where(daily_menus: { served_on: served_on }).sum(:quantity)
   end
 
+  # ある月の請求金額（課題の 3-6）。注文時に控えた合計金額を足し、今の税率では計算し直さない
+  def billed_amount(date)
+    orders.not_canceled.served_in_month(date).sum(:total_price)
+  end
+
   private
 
   # 英字と数字を、どちらも1文字以上含める（記号は任意）。推測されやすい「英字だけ」「数字だけ」を止める

@@ -15,6 +15,9 @@ class Order < ApplicationRecord
   # 1人あたりの、同じ提供日の注文の個数の合計の上限（課題の 3-5）
   DAILY_QUANTITY_LIMIT = 3
 
+  # 請求は、注文した日ではなく、提供日がその月の注文が対象（課題の 3-6）。date は、その月の中の日付
+  scope :served_in_month, ->(date) { joins(:daily_menu).where(daily_menus: { served_on: date.all_month }) }
+
   # 利用者の注文を受け付けるとき（place）だけ確かめる条件。どの保存でも確かめる形にすると、
   # 締切のあとのステータスの変更や、残数を見ない定期注文の生成（課題の 3-3）まで止めてしまう
   with_options on: :placement do
@@ -74,6 +77,11 @@ class Order < ApplicationRecord
   # 今の税率で計算し直すと、税率が変わったあとに、小計 ＋ 消費税が保存済みの合計金額と合わなくなる
   def included_tax
     total_price - subtotal_for(quantity)
+  end
+
+  # キャンセル済みの注文は請求しない（課題の 3-6）。合計金額は書き換えず、請求の表に出す額だけを 0 にする
+  def billed_amount
+    canceled? ? 0 : total_price
   end
 
   private
