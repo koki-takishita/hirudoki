@@ -1,4 +1,3 @@
-/* 注文詳細の、項目名と値の表。項目名を左、値を右に置く */
 .order-detail {
   margin: var(--space-3) var(--space-4) var(--space-6);
   padding: var(--space-1) var(--space-3);
@@ -23,7 +22,6 @@
   color: var(--color-muted);
 }
 
-/* 長い住所は、項目名の右で折り返す */
 .order-detail__row dd {
   margin: 0;
   font-weight: bold;
