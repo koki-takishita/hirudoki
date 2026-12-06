@@ -99,6 +99,19 @@ RSpec.describe "評価の投稿" do
       expect(Review.count).to eq 0
     end
 
+    it "コメントが 1,001文字だと、理由がコメントの下に出て、選んだ評価（3）は残り、評価は保存されない" do
+      visit new_order_review_path(own_order)
+      choose "★★★☆☆ 3"
+      fill_in "コメント（任意）", with: "あ" * 1_001
+      click_button "評価を投稿する"
+
+      expect(page).to have_text "入力内容を確認してください（1件）"
+      expect(page).to have_css "h1", text: "評価の投稿"
+      expect(find_field("コメント（任意）").ancestor(".field")).to have_text "コメントは1000文字以内で入力してください"
+      expect(page).to have_checked_field "★★★☆☆ 3", visible: :all
+      expect(Review.count).to eq 0
+    end
+
     it "理由が出たあとに、評価を選んで投稿し直せる" do
       visit new_order_review_path(own_order)
       click_button "評価を投稿する"
@@ -174,6 +187,17 @@ RSpec.describe "評価の投稿" do
       visit new_order_review_path(own_order)
 
       expect(page).to have_css "h1", text: "評価の投稿"
+    end
+
+    # 画面を開けるのは自分の注文だけなので、開いたあとに注文の持ち主を変えて、他人の注文への送信にする
+    it "ほかの利用者の注文への評価の投稿は、404 になり、評価は保存されない" do
+      visit new_order_review_path(own_order)
+      choose "★★★★☆ 4"
+      Order.sole.update!(user: create(:user, email: "hanako@example.com"))
+      click_button "評価を投稿する"
+
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(Review.count).to eq 0
     end
   end
 
