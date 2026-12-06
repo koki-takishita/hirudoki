@@ -41,6 +41,10 @@ module Hirudoki
     config.i18n.available_locales = %i[ja en]
     # 項目ごとに、エラー文の頭に項目名を付けるかどうかを ja.yml の format で決められるようにする
     config.active_model.i18n_customize_full_message = true
+    # 入力エラーのある欄を、Rails が div（field_with_errors）で包まないようにする
+    # 包まれると、ボタン型の選択（.choice）の「選んだラジオボタンの隣の span」に CSS が当たらず、選んだ個数の色が消える
+    # エラーのある欄の見た目は、.field:has(.field-error) で付けている
+    config.action_view.field_error_proc = proc { |html_tag, _instance| html_tag }
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
