@@ -14,6 +14,8 @@ class User < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   # allow_blank にすると、空白だけのパスワードが長さの検証を通ってしまう
   validates :password, length: { minimum: 8 }, allow_nil: true
+  # 使えるのは、半角の英数字と記号（! から ~ まで）。空白と全角の文字は使えない
+  validates :password, format: { with: /\A[!-~]+\z/ }, allow_nil: true
   validates :phone_number, presence: true
   # 10桁は固定電話、11桁は携帯電話
   validates :phone_number, format: { with: /\A\d{10,11}\z/ }, allow_blank: true

@@ -18,7 +18,9 @@ class UsersController < ApplicationController
 
   private
 
+  # パスワードは文字列にする。文字列でない（数値など）手で作ったリクエストでも、例外にせず入力エラーとして扱うため
   def user_params
-    params.expect(user: %i[name email password phone_number])
+    attributes = params.expect(user: %i[name email password phone_number])
+    attributes.merge(password: attributes[:password].to_s)
   end
 end

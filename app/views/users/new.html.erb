@@ -22,7 +22,7 @@
   <div class="field">
     <%= form.label :password, "パスワード" %>
     <%= render "password_field", form: form, autocomplete: "new-password" %>
-    <p class="field-help">8文字以上で入力してください</p>
+    <p class="field-help">半角の英数字と記号を、8文字以上で入力してください</p>
     <%= render "field_errors", record: @user, attribute: :password %>
   </div>
 

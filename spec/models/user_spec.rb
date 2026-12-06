@@ -121,11 +121,40 @@ RSpec.describe User do
       expect(shortest).to be_valid
     end
 
-    it "半角スペースだけの7文字も、8文字に足りないので保存できない" do
-      user = build(:user, password: " " * 7)
+    it "半角の英字・数字・記号を混ぜた8文字以上は保存できる" do
+      user = build(:user, password: "aQkj-8!~")
+
+      expect(user).to be_valid
+    end
+
+    it "半角スペースだけの8文字は保存できない" do
+      user = build(:user, password: " " * 8)
 
       expect(user).not_to be_valid
-      expect(user.errors.full_messages).to eq ["パスワードは8文字以上で入力してください"]
+      expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
+    end
+
+    it "途中に半角スペースがあると保存できない" do
+      user = build(:user, password: "taro password")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
+    end
+
+    it "全角の文字があると保存できない" do
+      user = build(:user, password: "ぱすわーどぱすわーど")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
+    end
+
+    it "72文字は保存でき、73文字は保存できない" do
+      longest = build(:user, password: "a" * 72)
+      too_long = build(:user, password: "a" * 73)
+
+      expect(longest).to be_valid
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.full_messages).to eq ["パスワードは72文字以内で入力してください"]
     end
 
     it "入力した文字のままでは保存せず、ハッシュ化した値を保存する" do

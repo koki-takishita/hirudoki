@@ -24,6 +24,31 @@ RSpec.describe "利用者登録" do
     expect(User.count).to eq 0
   end
 
+  it "パスワードを送らないリクエストでも、エラーの画面にせず、入力エラーとして扱う" do
+    visit new_user_path
+    fill_in "氏名", with: "山田 太郎"
+    fill_in "メールアドレス", with: "taro@example.com"
+    fill_in "電話番号", with: "09012345678"
+    # 無効（disabled）にした欄の値は、フォームを送るときに送られない
+    page.execute_script("arguments[0].disabled = true", find_field("パスワード"))
+    click_button "登録する"
+
+    expect(page).to have_text "パスワードを入力してください"
+    expect(User.count).to eq 0
+  end
+
+  it "空白だけのパスワードでは登録できず、使える文字が出る" do
+    visit new_user_path
+    fill_in "氏名", with: "山田 太郎"
+    fill_in "メールアドレス", with: "taro@example.com"
+    fill_in "パスワード", with: "        "
+    fill_in "電話番号", with: "09012345678"
+    click_button "登録する"
+
+    expect(page).to have_text "パスワードは半角の英数字と記号で入力してください"
+    expect(User.count).to eq 0
+  end
+
   it "登録済みのメールアドレスとハイフン入りの電話番号では登録できず、パスワードのほかは入力した値が残る" do
     create(:user, email: "taro@example.com")
     visit new_user_path
