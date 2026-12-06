@@ -10,6 +10,9 @@ class Bento < ApplicationRecord
     attachable.variant :thumb, resize_to_fill: [192, 144]
   end
 
+  # 日別献立から参照されている弁当は削除できない（課題の 3-7）
+  has_many :daily_menus, dependent: :restrict_with_error
+
   validates :name, presence: true, length: { maximum: 50 }
   validates :description, length: { maximum: 500 }
   validates :price, presence: true
