@@ -85,3 +85,18 @@
     <button type="button" class="button button--block" disabled>注文をキャンセルする</button>
   </div>
 <% end %>
+
+<% if @order.reviewable? %>
+  <div class="order-actions">
+    <%= link_to "評価する", new_order_review_path(@order), class: "button button--primary button--block" %>
+  </div>
+<% elsif @order.review %>
+  <%# 評価したあとにステータスが変わった注文でも出す（その評価は、献立の詳細の評価の一覧に出続けるため） %>
+  <section class="order-review">
+    <h2 class="order-review__title">あなたの評価</h2>
+    <span class="rating-stars"><%= rating_stars(@order.review.rating) %></span>
+    <% if @order.review.comment.present? %>
+      <p class="order-review__comment"><%= @order.review.comment %></p>
+    <% end %>
+  </section>
+<% end %>
