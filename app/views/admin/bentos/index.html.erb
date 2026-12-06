@@ -10,6 +10,7 @@
     <table class="admin-table">
       <thead>
         <tr>
+          <th scope="col">画像</th>
           <th scope="col">弁当名</th>
           <th scope="col">弁当タイプ</th>
           <th scope="col" class="admin-table__number">価格（税抜）</th>
@@ -21,6 +22,7 @@
       <tbody>
         <% @bentos.each do |bento| %>
           <tr>
+            <td><%= render "image", bento: bento %></td>
             <td><%= bento.name %></td>
             <td><%= bento_type_name(bento.bento_type) %></td>
             <td class="admin-table__number"><%= yen(bento.price) %></td>

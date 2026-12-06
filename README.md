@@ -29,6 +29,7 @@ https://hirudoki-yj6u.onrender.com
 
 - Ruby 3.3.14
 - Docker（PostgreSQL を動かす。ポート 5432 を使うので、空けておく）
+- libvips（弁当の画像を縮小する。macOS は `brew install vips`、Ubuntu は `sudo apt-get install libvips`）
 - Google Chrome（system spec を動かす）
 - Node.js 20.19 以上（CSS の Lint だけに使う。アプリを動かすだけなら要らない）
 
@@ -64,3 +65,13 @@ http://localhost:3000 を開く。
 - PostgreSQL 17。Render の中からの接続だけを受け付ける
 
 `main` ブランチに入ると、自動でデプロイされる（Render の既定の動き）。
+
+## 追加したテーブル
+
+課題の「4. データベース設計」に無いテーブルは、次の3つだけ。
+
+| テーブル | 理由 |
+|---|---|
+| `active_storage_blobs`、`active_storage_attachments`、`active_storage_variant_records` | 弁当の画像（課題の4章で、型が「—」の項目）を Rails 標準の Active Storage で持つため。アップロード・縮小・削除を自分で書かずに済む |
+
+この3つは `bin/rails active_storage:install` が作るマイグレーションのままにしていて、更新日時（`updated_at`）が無い（`active_storage_variant_records` は作成日時も無い）。課題の表にあるテーブルは、どれも作成日時と更新日時を持つ。

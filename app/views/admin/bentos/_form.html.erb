@@ -44,5 +44,15 @@
     <%= render "field_errors", record: bento, attribute: :for_sale %>
   </fieldset>
 
+  <div class="field">
+    <%= form.label :image, "画像（1枚）" %>
+    <div class="admin-image">
+      <%= render "image", bento: bento %>
+      <%= form.file_field :image, accept: Bento::IMAGE_CONTENT_TYPES.join(",") %>
+    </div>
+    <p class="field-help">JPEG・PNG・WebP のファイルを、15MB まで登録できます</p>
+    <%= render "field_errors", record: bento, attribute: :image %>
+  </div>
+
   <%= form.submit "保存する", class: "admin-button admin-button--primary admin-form__submit" %>
 <% end %>

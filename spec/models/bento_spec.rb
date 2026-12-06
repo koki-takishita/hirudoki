@@ -164,4 +164,91 @@ RSpec.describe Bento do
       expect(bento.errors.full_messages).to eq ["販売を選択してください"]
     end
   end
+
+  describe "画像" do
+    it "画像が無くても保存できる" do
+      bento = build(:bento)
+
+      expect(bento).to be_valid
+    end
+
+    it "JPEG の画像を保存できる" do
+      bento = build(:bento)
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+
+      expect(bento).to be_valid
+    end
+
+    it "PNG の画像を保存できる" do
+      bento = build(:bento)
+      bento.image.attach(io: file_fixture("bento.png").open, filename: "bento.png")
+
+      expect(bento).to be_valid
+    end
+
+    it "WebP の画像を保存できる" do
+      bento = build(:bento)
+      bento.image.attach(io: file_fixture("bento.webp").open, filename: "bento.webp")
+
+      expect(bento).to be_valid
+    end
+
+    it "画像でないファイル（PDF）は保存できない" do
+      bento = build(:bento)
+      bento.image.attach(io: file_fixture("menu.pdf").open, filename: "menu.pdf")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["画像は JPEG・PNG・WebP のファイルを選んでください"]
+    end
+
+    it "名前と種類を画像に見せかけた PDF も、中身を見て保存しない" do
+      bento = build(:bento)
+      bento.image.attach(io: file_fixture("menu.pdf").open, filename: "menu.jpg", content_type: "image/jpeg")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["画像は JPEG・PNG・WebP のファイルを選んでください"]
+    end
+
+    it "15MB ちょうど（15,728,640 バイト）の画像は保存できる" do
+      bento = build(:bento)
+      bento.image.attach(io: StringIO.new("a" * 15_728_640), filename: "big.jpg", content_type: "image/jpeg")
+
+      expect(bento).to be_valid
+    end
+
+    it "15MB を1バイトでも超える画像は保存できない" do
+      bento = build(:bento)
+      bento.image.attach(io: StringIO.new("a" * 15_728_641), filename: "big.jpg", content_type: "image/jpeg")
+
+      expect(bento).not_to be_valid
+      expect(bento.errors.full_messages).to eq ["画像は 15MB 以下のファイルを選んでください"]
+    end
+
+    it "JPEG の画像を、一覧と編集の画面に出す大きさ（192×144）に縮小できる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+
+      thumb = Vips::Image.new_from_buffer(bento.image.variant(:thumb).processed.download, "")
+
+      expect([thumb.width, thumb.height]).to eq [192, 144]
+    end
+
+    it "PNG の画像を、192×144 に縮小できる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.png").open, filename: "bento.png")
+
+      thumb = Vips::Image.new_from_buffer(bento.image.variant(:thumb).processed.download, "")
+
+      expect([thumb.width, thumb.height]).to eq [192, 144]
+    end
+
+    it "WebP の画像を、192×144 に縮小できる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.webp").open, filename: "bento.webp")
+
+      thumb = Vips::Image.new_from_buffer(bento.image.variant(:thumb).processed.download, "")
+
+      expect([thumb.width, thumb.height]).to eq [192, 144]
+    end
+  end
 end
