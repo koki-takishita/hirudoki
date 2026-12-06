@@ -251,4 +251,14 @@ RSpec.describe Bento do
       expect([thumb.width, thumb.height]).to eq [192, 144]
     end
   end
+
+  describe "削除" do
+    it "日別献立から参照されている弁当は削除できない" do
+      bento = create(:bento)
+      create(:daily_menu, bento: bento)
+
+      expect(bento.destroy).to be false
+      expect(described_class.exists?(bento.id)).to be true
+    end
+  end
 end
