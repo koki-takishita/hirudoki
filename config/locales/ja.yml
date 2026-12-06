@@ -113,6 +113,11 @@ ja:
               exceeds_remaining: 残りが足りないため、%{quantity}個は注文できません。あと%{remaining}個まで注文できます
               exceeds_daily_limit: 同じ提供日の注文は、合わせて%{limit}個までです。この日はすでに%{ordered}個注文しているため、あと%{orderable}個まで注文できます
               daily_limit_reached: 同じ提供日の注文は、合わせて%{limit}個までです。この日はすでに%{ordered}個注文しているため、これ以上注文できません
+              # change_ で始まる4つは、個数の変更のときの文。残り・ほかの注文の個数は、この注文の変更前の個数を除いて数えている
+              change_no_remaining: 残りが無いため、個数を変更できません
+              change_exceeds_remaining: 残りが足りないため、%{quantity}個には変更できません。%{remaining}個までにしてください
+              change_exceeds_daily_limit: 同じ提供日の注文は、合わせて%{limit}個までです。ほかの注文が%{others}個あるため、%{selectable}個までにしてください
+              change_daily_limit_reached: 同じ提供日の注文は、合わせて%{limit}個までです。ほかの注文が%{others}個あるため、個数を変更できません
             delivery_area:
               required: を選択してください
               inactive: は、現在配達できるエリアから選んでください

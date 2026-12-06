@@ -33,6 +33,10 @@ class Order < ApplicationRecord
     validate :quantity_must_be_within_limits
   end
 
+  # 利用者が個数を変えるとき（change_quantity）だけ確かめる条件。残数と、同じ提供日の合計3個まで（課題の 1-4）
+  # 締切とステータスは、判定に時刻が要るので、検証にせず change_quantity の中で確かめる
+  validate :changed_quantity_must_be_within_limits, on: :quantity_change
+
   # 入力を渡さないときは、1個を選んだ状態にする
   def self.build_manual(user:, daily_menu:, attributes: { quantity: QUANTITIES.first })
     new(attributes) do |order|
@@ -83,6 +87,23 @@ class Order < ApplicationRecord
       errors.add(:base, :not_ordered)
     elsif deadline_passed?(at)
       errors.add(:base, :change_deadline_passed)
+    end
+  end
+
+  # 変えたら true、断ったら false を返す（理由は errors に入る）
+  def change_quantity(new_quantity, at:)
+    transaction do
+      # lock! は、保存していない変更があると例外になるので、個数はロックのあとに代入する
+      lock_for_quantity_change
+      # 断るときも、選んだ個数を持ったまま返す（フォームに出し直すため）
+      self.quantity = new_quantity
+
+      if changeable_by_user?(at)
+        save_changed_quantity
+      else
+        add_unchangeable_error(at)
+        false
+      end
     end
   end
 
@@ -182,6 +203,54 @@ class Order < ApplicationRecord
       errors.add(:quantity, :exceeds_daily_limit, limit: DAILY_QUANTITY_LIMIT, ordered: ordered, orderable: orderable)
     else
       errors.add(:quantity, :daily_limit_reached, limit: DAILY_QUANTITY_LIMIT, ordered: ordered)
+    end
+  end
+
+  def lock_for_quantity_change
+    # ロックの順番と理由は place と同じ（利用者 → 日別献立）
+    user.lock!
+    daily_menu.lock!
+    # 管理者が同時にステータスを変えることがあるので、この注文の行もロックして読み直してから、いまのステータスを確かめる
+    lock!
+  end
+
+  # 金額は、注文のときに控えた単価・割引単価で計算し直す。弁当の現在の価格は使わない（課題の 1-4）
+  def save_changed_quantity
+    self.total_price = total_for(quantity) if quantity_selectable?
+    save(context: :quantity_change)
+  end
+
+  def changed_quantity_must_be_within_limits
+    # quantity_must_be_within_limits と同じ理由で、個数の検証が理由を出していたら判定しない
+    return if errors.include?(:quantity)
+
+    changed_quantity_must_be_within_remaining
+    changed_quantity_must_be_within_daily_limit
+  end
+
+  # 残数は、変更前のこの注文の個数を戻した上で判定する（課題の 1-4）。個数を変えないとき・減らすときも、同じ式で判定する
+  def changed_quantity_must_be_within_remaining
+    remaining = daily_menu.remaining_quantity_without(self)
+    return if quantity <= remaining
+
+    if remaining.zero?
+      errors.add(:quantity, :change_no_remaining)
+    else
+      errors.add(:quantity, :change_exceeds_remaining, quantity: quantity, remaining: remaining)
+    end
+  end
+
+  def changed_quantity_must_be_within_daily_limit
+    # 同じ提供日の合計には、この注文の変更前の個数（DB にある個数）が入っているので、引いてから比べる（課題の 1-4・3-5）
+    others = user.ordered_quantity_on(daily_menu.served_on) - quantity_in_database
+    selectable = DAILY_QUANTITY_LIMIT - others
+    return if quantity <= selectable
+
+    if selectable.positive?
+      errors.add(:quantity, :change_exceeds_daily_limit, limit: DAILY_QUANTITY_LIMIT, others: others,
+                                                         selectable: selectable)
+    else
+      errors.add(:quantity, :change_daily_limit_reached, limit: DAILY_QUANTITY_LIMIT, others: others)
     end
   end
 end
