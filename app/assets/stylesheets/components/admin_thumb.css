@@ -1,4 +1,4 @@
-/* 管理画面に出す弁当の画像。一覧では 56×42、フォーム（.admin-image の中）では 96×72。どちらも thumb と同じ 4:3 にして、画像が切れないようにする */
+/* 一覧（56×42）もフォーム（96×72）も、thumb と同じ 4:3 にして、画像が切れないようにする */
 .admin-thumb {
   display: inline-block;
   flex: none;
@@ -9,7 +9,6 @@
   vertical-align: middle;
 }
 
-/* 画像がまだ無いときの「画像なし」 */
 .admin-thumb--empty {
   display: inline-flex;
   align-items: center;
@@ -20,7 +19,6 @@
   white-space: nowrap;
 }
 
-/* フォームの画像の欄。今の画像と、ファイルを選ぶ欄を横に並べる。スマホ幅で入りきらなければ折り返す */
 .admin-image {
   display: flex;
   flex-wrap: wrap;
