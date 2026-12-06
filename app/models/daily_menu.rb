@@ -51,9 +51,16 @@ class DailyMenu < ApplicationRecord
     not_canceled_orders.sum(&:quantity)
   end
 
-  # 定期注文の生成は提供数上限を超えて注文を作るので、引いた結果が 0 未満になることがある（課題の 3-2）
   def remaining_quantity
-    [capacity - ordered_quantity, 0].max
+    remaining_after(ordered_quantity)
+  end
+
+  # 個数の変更では、変更前のその注文の個数を戻した上で、残数を判定する（課題の 1-4）
+  # 戻してから 0 未満を 0 にするので、提供数上限を超えている献立では、戻しても 0 のままのことがある
+  def remaining_quantity_without(order)
+    # 渡された注文の個数（保存の前に変えていることがある）は使わず、DB にある、この注文のほかの注文を足す
+    others_quantity = not_canceled_orders.reject { |other| other == order }.sum(&:quantity)
+    remaining_after(others_quantity)
   end
 
   def sold_out?
@@ -61,6 +68,11 @@ class DailyMenu < ApplicationRecord
   end
 
   private
+
+  # 定期注文の生成は提供数上限を超えて注文を作るので、引いた結果が 0 未満になることがある（課題の 3-2）
+  def remaining_after(ordered)
+    [capacity - ordered, 0].max
+  end
 
   # 同じ提供日に、同じ弁当タイプの献立は1件まで（課題の 2-3）
   # 弁当タイプは弁当のテーブルが持つので、DB の一意制約では表せない

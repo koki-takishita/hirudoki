@@ -221,6 +221,53 @@ RSpec.describe DailyMenu do
     end
   end
 
+  describe "ある注文の個数を戻した残数（remaining_quantity_without）" do
+    it "上限 5 に、この注文 2個とほかの注文 3個が入っている献立は、残数は 0 だが、この注文を戻すと 2" do
+      daily_menu = create(:daily_menu, capacity: 5)
+      order = create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      expect(daily_menu.remaining_quantity).to eq 0
+      expect(daily_menu.remaining_quantity_without(order)).to eq 2
+    end
+
+    it "上限 5 に、この注文 2個とほかの注文 6個が入っている献立は、この注文を戻しても 0（5 − 6 をマイナスにしない）" do
+      daily_menu = create(:daily_menu, capacity: 5)
+      order = create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3, subscription: create(:subscription))
+      create(:order, daily_menu: daily_menu, quantity: 3, subscription: create(:subscription))
+
+      expect(daily_menu.remaining_quantity_without(order)).to eq 0
+    end
+
+    it "ほかの注文のうち、キャンセル済みは数えず、受取済は数える（上限 10 − 受取済 3 ＝ 7）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      order = create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3, status: "received")
+      create(:order, daily_menu: daily_menu, quantity: 1, status: "canceled")
+
+      expect(daily_menu.remaining_quantity_without(order)).to eq 7
+    end
+
+    it "この注文の個数を保存の前に 3個へ変えていても、結果は変わらない（上限 5 − ほかの注文 3個 ＝ 2）" do
+      daily_menu = create(:daily_menu, capacity: 5)
+      order = create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      order.quantity = 3
+
+      expect(daily_menu.remaining_quantity_without(order)).to eq 2
+    end
+
+    it "この注文がキャンセル済みなら、もともと数えていないので、残数と同じ（上限 5 − ほかの注文 3個 ＝ 2）" do
+      daily_menu = create(:daily_menu, capacity: 5)
+      order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      expect(daily_menu.remaining_quantity_without(order)).to eq 2
+    end
+  end
+
   describe "売り切れ" do
     it "残数が 0 なら売り切れ（上限 3 に 3個）" do
       daily_menu = create(:daily_menu, capacity: 3)

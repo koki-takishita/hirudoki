@@ -1,0 +1,21 @@
+<%# 小計と合計（税込）の行。1個・2個・3個の分を書いておき、選んでいる個数の分だけを CSS（order_form.css の :has）で出す %>
+<%# 金額は、注文が持っている単価・割引単価で計算する（注文の入力では弁当の価格、個数の変更では注文のときに控えた単価） %>
+<%# locals: (order:) %>
+<dl class="order-total">
+  <div class="order-total__row">
+    <dt>小計</dt>
+    <dd>
+      <% Order::QUANTITIES.each do |quantity| %>
+        <span class="order-total__amount" data-quantity="<%= quantity %>"><%= yen(order.subtotal_for(quantity)) %></span>
+      <% end %>
+    </dd>
+  </div>
+  <div class="order-total__row order-total__row--total">
+    <dt>合計（税込）</dt>
+    <dd>
+      <% Order::QUANTITIES.each do |quantity| %>
+        <span class="order-total__amount" data-quantity="<%= quantity %>"><%= yen(order.total_for(quantity)) %></span>
+      <% end %>
+    </dd>
+  </div>
+</dl>

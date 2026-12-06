@@ -712,6 +712,435 @@ RSpec.describe Order do
     end
   end
 
+  # 提供日は 2026/12/03（木）。締切は、その日の 10:00
+  describe "利用者が個数の変更・キャンセルをできるか（changeable_by_user?）" do
+    it "注文済の注文は、提供日の前日と、当日の 10:00:00 ちょうどまでは、できる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 2, 23, 59, 59))).to be true
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 59, 59))).to be true
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 10, 0, 0))).to be true
+    end
+
+    it "秒未満は切り捨てて比べるので、当日の 10:00:00.9 は、できる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 10, 0, 0.9))).to be true
+    end
+
+    it "注文済の注文でも、当日の 10:00:01 と、提供日の翌日は、できない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
+    end
+
+    it "受取済・キャンセル済の注文は、締切の前でも、できない" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      received_order = create(:order, daily_menu: daily_menu, status: "received")
+      canceled_order = create(:order, daily_menu: daily_menu, status: "canceled")
+
+      expect(received_order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+      expect(canceled_order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+    end
+
+    # 注文を受け付ける提供日（当日〜14日先）は、新しい注文だけの条件（課題の 1-4 は、条件を 3-2 と 3-5 の個数に限っている）
+    it "提供日が14日より先の注文でも、できる（11/1 に、12/3 の注文）" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 11, 1, 9, 0, 0))).to be true
+    end
+  end
+
+  describe "個数を変える（change_quantity）" do
+    describe "保存される個数と合計金額" do
+      it "600円・2個（合計金額 1,296）の注文を 3個に変えると、個数 3・合計金額 1,944 で保存し、true を返す" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 2, unit_price: 600, unit_discount: 0, total_price: 1_296)
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        # 合計金額は、小計 1,800円（600円 × 3個）＋ 消費税 144円
+        expect(order.reload).to have_attributes(quantity: 3, unit_price: 600, total_price: 1_944, status: "ordered")
+      end
+
+      it "注文のあとに弁当の価格を 700円に変えても、控えた単価 600円で計算する（2個 → 3個で、合計金額 1,944）" do
+        bento = create(:bento, price: 600)
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: bento),
+                               quantity: 2, unit_price: 600, unit_discount: 0, total_price: 1_296)
+        bento.update!(price: 700)
+
+        order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+        # 700円で計算すると 2,268 になる
+        expect(order.reload).to have_attributes(quantity: 3, unit_price: 600, total_price: 1_944)
+      end
+
+      it "定期注文由来（割引単価 50）の注文は、割引単価 50円のまま計算する（2個 → 3個で、合計金額 1,782）" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               subscription: create(:subscription), quantity: 2, unit_price: 600, unit_discount: 50,
+                               total_price: 1_188)
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        # 小計 1,650円（（600円 − 50円）× 3個）＋ 消費税 132円
+        expect(order.reload).to have_attributes(quantity: 3, unit_discount: 50, total_price: 1_782)
+      end
+
+      it "減らすこともできる（600円・3個 → 1個で、合計金額 648）" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 3, unit_price: 600, unit_discount: 0, total_price: 1_944)
+
+        expect(order.change_quantity(1, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        expect(order.reload).to have_attributes(quantity: 1, total_price: 648)
+      end
+
+      it "フォームから届く文字の「3」でも、3個に変える" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 2)
+
+        expect(order.change_quantity("3", at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        expect(order.reload.quantity).to eq 3
+      end
+
+      it "非販売になった弁当・無効になった配達エリアの注文でも、変えられる" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, for_sale: false))
+        order = create(:order, daily_menu: daily_menu, delivery_area: create(:delivery_area, active: false),
+                               quantity: 1)
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        expect(order.reload.quantity).to eq 2
+      end
+
+      it "提供日が14日より先の注文でも、変えられる（11/1 に、12/3 の注文を変える）" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 11, 1, 9, 0, 0))).to be true
+      end
+    end
+
+    describe "締切（提供日当日の 10:00）" do
+      it "当日の 10:00:00 ちょうどは、変えられる" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 10, 0, 0))).to be true
+        expect(order.reload.quantity).to eq 2
+      end
+
+      # 締切で断るときは、理由を errors に入れない（残数などの、個数の欄に出す理由と分ける）
+      it "当日の 10:00:01 は、変えられず、false を返し、errors は空で、DB の個数（1個）と合計金額（648）は変わらない" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 1, unit_price: 600, total_price: 648)
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+        expect(order.errors).to be_empty
+        expect(order.reload).to have_attributes(quantity: 1, total_price: 648)
+      end
+
+      it "当日の 10:00:01 に 4個を渡しても、個数の条件は判定せず、errors に個数の理由は入らない" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 2)
+
+        expect(order.change_quantity(4, at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+        expect(order.errors).to be_empty
+        expect(order.reload.quantity).to eq 2
+      end
+    end
+
+    describe "ステータス" do
+      it "受取済の注文は、締切の前でも変えられず、false を返し、errors は空で、DB の個数は変わらない" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 1, status: "received")
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors).to be_empty
+        expect(order.reload).to have_attributes(quantity: 1, status: "received")
+      end
+
+      it "キャンセル済の注文は、変えられず、DB の個数は変わらない" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 1, status: "canceled")
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.reload).to have_attributes(quantity: 1, status: "canceled")
+      end
+
+      # 画面を開いたあとに、管理者が受取済に変えたとき。手元の注文は「注文済」のままなので、行をロックして読み直してから確かめる
+      it "読み込んだあとに、別の操作で受取済に変わっていた注文は、変えられず、DB の個数は変わらない" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
+        described_class.find(order.id).update!(status: "received")
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.reload).to have_attributes(quantity: 1, status: "received")
+      end
+    end
+
+    describe "個数（1〜3個）" do
+      it "0個・4個には変えられず、「個数を選択してください」とだけ出て、DB の個数は変わらない" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+        zero_order = create(:order, daily_menu: daily_menu, quantity: 2)
+        four_order = create(:order, daily_menu: daily_menu, quantity: 2)
+
+        expect(zero_order.change_quantity(0, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(four_order.change_quantity(4, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect([zero_order, four_order].map { |order| [order.errors.full_messages, order.reload.quantity] })
+          .to eq [[["個数を選択してください"], 2], [["個数を選択してください"], 2]]
+      end
+
+      it "空には変えられず、エラーにならずに「個数を選択してください」と出る" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 2)
+
+        expect(order.change_quantity("", at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["個数を選択してください"]
+        expect(order.reload.quantity).to eq 2
+      end
+
+      # 2.5 は、数値に直すと 2 になる。2 として残数を判定すると、理由が2つ出てしまう
+      it "小数（2.5）には変えられず、残りが無い献立でも、「個数を選択してください」とだけ出る" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 0)
+        order = create(:order, daily_menu: daily_menu, quantity: 1, unit_price: 600, total_price: 648)
+
+        expect(order.change_quantity("2.5", at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["個数を選択してください"]
+        expect(order.reload).to have_attributes(quantity: 1, total_price: 648)
+      end
+    end
+
+    # 残数は、変更前のこの注文の個数を戻した上で判定する（課題の 1-4）
+    describe "残数" do
+      it "上限 5・この注文 2個・ほかの注文 3個（残数 0）の献立で、1個にも、2個のままにも変えられる（戻すと残数 2）" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 5)
+        create(:order, daily_menu: daily_menu, quantity: 3)
+        order = create(:order, daily_menu: daily_menu, quantity: 2)
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        expect(order.change_quantity(1, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        expect(order.reload.quantity).to eq 1
+      end
+
+      it "上限 5・この注文 2個・ほかの注文 3個の献立で、3個には変えられず、2個までと出て、DB の個数と合計金額は変わらない" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 5)
+        create(:order, daily_menu: daily_menu, quantity: 3)
+        order = create(:order, daily_menu: daily_menu, quantity: 2, unit_price: 600, total_price: 1_296)
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["残りが足りないため、3個には変更できません。2個までにしてください"]
+        expect(order.reload).to have_attributes(quantity: 2, total_price: 1_296)
+      end
+
+      # 定期注文の生成は、提供数上限を超えて注文を作る。戻してから 0 未満を 0 にするので、減らす変更も断る
+      it "上限 5 に合計 8個（この注文 2個・定期注文由来 6個）の献立では、1個に減らすことも断る（戻しても残数は 0）" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 5)
+        create(:order, daily_menu: daily_menu, quantity: 3, subscription: create(:subscription))
+        create(:order, daily_menu: daily_menu, quantity: 3, subscription: create(:subscription))
+        order = create(:order, daily_menu: daily_menu, quantity: 2)
+
+        expect(order.change_quantity(1, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["残りが無いため、個数を変更できません"]
+        expect(order.reload.quantity).to eq 2
+      end
+
+      it "キャンセル済みのほかの注文は、残数から引かない（上限 3・この注文 1個・キャンセル済 3個の献立で、3個に変えられる）" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 3)
+        create(:order, daily_menu: daily_menu, quantity: 3, status: "canceled")
+        order = create(:order, daily_menu: daily_menu, quantity: 1)
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      end
+
+      it "受取済のほかの注文は、残数から引く（上限 3・この注文 1個・受取済 2個の献立で、2個には変えられない）" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 3)
+        create(:order, daily_menu: daily_menu, quantity: 2, status: "received")
+        order = create(:order, daily_menu: daily_menu, quantity: 1)
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["残りが足りないため、2個には変更できません。1個までにしてください"]
+      end
+    end
+
+    # この注文の変更前の個数は、合計から引いて数える（課題の 1-4・3-5）
+    describe "同じ提供日の注文は、1人あたり合計3個まで" do
+      # 同じ提供日に、同じ弁当タイプの献立は1件までなので、別の注文は、洋食の弁当の献立に入れる
+      def western_menu
+        create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, bento_type: "western"))
+      end
+
+      it "同じ提供日に別の注文 1個がある利用者は、1個 → 2個に変えられる" do
+        user = create(:user)
+        create(:order, user: user, quantity: 1, daily_menu: western_menu)
+        order = create(:order, user: user, quantity: 1,
+                               daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+        expect(order.reload.quantity).to eq 2
+      end
+
+      it "同じ提供日に別の注文 1個がある利用者は、1個 → 3個には変えられず、2個までと出て、DB の個数は変わらない" do
+        user = create(:user)
+        create(:order, user: user, quantity: 1, daily_menu: western_menu)
+        order = create(:order, user: user, quantity: 1,
+                               daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["同じ提供日の注文は、合わせて3個までです。ほかの注文が1個あるため、2個までにしてください"]
+        expect(order.reload.quantity).to eq 1
+      end
+
+      it "別の注文がキャンセル済みなら、合計に数えない（1個 → 3個に変えられる）" do
+        user = create(:user)
+        create(:order, user: user, quantity: 3, status: "canceled", daily_menu: western_menu)
+        order = create(:order, user: user, quantity: 1,
+                               daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      end
+
+      it "別の提供日（12/4）の注文と、ほかの利用者の注文は数えない（1個 → 3個に変えられる）" do
+        user = create(:user)
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+        create(:order, user: user, quantity: 3, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 4)))
+        create(:order, user: create(:user), quantity: 3, daily_menu: daily_menu)
+        order = create(:order, user: user, quantity: 1, daily_menu: daily_menu)
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      end
+
+      # ほかの注文だけで 3個になるのは、管理者がキャンセル済の注文を注文済に戻したときなど
+      it "ほかの注文が 3個あるときは、個数を変えられないと出る" do
+        user = create(:user)
+        create(:order, user: user, quantity: 3, daily_menu: western_menu)
+        order = create(:order, user: user, quantity: 2,
+                               daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+        expect(order.change_quantity(1, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["同じ提供日の注文は、合わせて3個までです。ほかの注文が3個あるため、個数を変更できません"]
+      end
+
+      it "残数（戻して 2）も合計3個まで（ほかの注文 1個）も超える 3個には、両方の理由が出る" do
+        user = create(:user)
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 3)
+        create(:order, user: user, quantity: 1, daily_menu: daily_menu)
+        order = create(:order, user: user, quantity: 1, daily_menu: daily_menu)
+
+        expect(order.change_quantity(3, at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq [
+          "残りが足りないため、3個には変更できません。2個までにしてください",
+          "同じ提供日の注文は、合わせて3個までです。ほかの注文が1個あるため、2個までにしてください"
+        ]
+      end
+    end
+
+    # 順番は、注文を受け付けるとき（place）と同じ「利用者 → 日別献立」。逆の順で取り合うと、互いを待って止まる
+    it "利用者の行、日別献立の行、この注文の行の順にロックする" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
+      sqls = []
+      record_sql = ->(*, payload) { sqls << payload[:sql] }
+
+      ActiveSupport::Notifications.subscribed(record_sql, "sql.active_record") do
+        order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+      end
+
+      expect(sqls.grep(/FOR UPDATE/).map { |sql| sql[/FROM "(\w+)"/, 1] }).to eq %w[users daily_menus orders]
+    end
+  end
+
+  describe "利用者がキャンセルする（cancel）" do
+    it "注文済の注文を締切の前にキャンセルすると、キャンセル済になり、true を返す" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "当日の 10:00:00 ちょうどは、キャンセルできる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 10, 0, 0))).to be true
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "当日の 10:00:01 は、キャンセルできず、false を返し、errors は空で、注文済のまま" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+      expect(order.errors).to be_empty
+      expect(order.reload.status).to eq "ordered"
+    end
+
+    it "受取済の注文は、締切の前でもキャンセルできず、false を返し、errors は空で、受取済のまま" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "received")
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+      expect(order.errors).to be_empty
+      expect(order.reload.status).to eq "received"
+    end
+
+    it "キャンセル済の注文は、もう一度キャンセルできない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "canceled")
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+    end
+
+    # 画面を開いたあとに、管理者が受取済に変えたとき。手元の注文は「注文済」のままなので、行をロックして読み直してから確かめる
+    it "読み込んだあとに、別の操作で受取済に変わっていた注文は、キャンセルできず、受取済のまま" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      described_class.find(order.id).update!(status: "received")
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+      expect(order.reload.status).to eq "received"
+    end
+
+    it "キャンセルしても、合計金額（1,296円）と個数（2個）は変わらない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                             quantity: 2, unit_price: 600, total_price: 1_296)
+
+      order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(order.reload).to have_attributes(status: "canceled", quantity: 2, total_price: 1_296)
+    end
+
+    it "キャンセルすると、その個数は残数に戻る（上限 5 に 2個の献立は、残数 3 → 5）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 5)
+      order = create(:order, daily_menu: daily_menu, quantity: 2)
+
+      order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(described_class.find(order.id).daily_menu.remaining_quantity).to eq 5
+    end
+
+    it "キャンセルすると、その個数は、同じ提供日の合計にも数えない（3個 → 0個）" do
+      user = create(:user)
+      order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 3)
+
+      order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(user.ordered_quantity_on(Date.new(2026, 12, 3))).to eq 0
+    end
+
+    it "非販売になった弁当・無効になった配達エリアの注文でも、キャンセルできる" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, for_sale: false))
+      order = create(:order, daily_menu: daily_menu, delivery_area: create(:delivery_area, active: false))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "定期注文由来の注文も、キャンセルできる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                             subscription: create(:subscription), unit_discount: 50)
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+    end
+
+    it "この注文の行だけをロックする（利用者・日別献立の行はロックしない）" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      sqls = []
+      record_sql = ->(*, payload) { sqls << payload[:sql] }
+
+      ActiveSupport::Notifications.subscribed(record_sql, "sql.active_record") do
+        order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+      end
+
+      expect(sqls.grep(/FOR UPDATE/).map { |sql| sql[/FROM "(\w+)"/, 1] }).to eq %w[orders]
+    end
+  end
+
   describe "提供日がその月の注文（served_in_month）" do
     it "月の最初の日と最後の日の注文は入り、前の月の末日と次の月の1日の注文は入らない" do
       first_day = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))

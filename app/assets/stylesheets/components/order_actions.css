@@ -1,0 +1,31 @@
+/* 注文詳細の下に置く、個数の変更・キャンセルのボタンと、受付期限の案内 */
+.order-actions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 var(--space-4) var(--space-6);
+}
+
+.order-actions__deadline,
+.order-actions__closed {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-input);
+  font-size: 13px;
+}
+
+.order-actions__deadline {
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.order-actions__closed {
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+}
+
+.order-actions__help {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}

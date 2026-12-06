@@ -39,11 +39,7 @@
 
   <fieldset class="field">
     <legend>個数</legend>
-    <div class="choice choice--three">
-      <% Order::QUANTITIES.each do |quantity| %>
-        <label><%= form.radio_button :quantity, quantity, class: "order-form__quantity" %><span><%= quantity %>個</span></label>
-      <% end %>
-    </div>
+    <%= render "orders/quantity_choices", form: form %>
     <%= render "field_errors", record: @order, attribute: :quantity %>
   </fieldset>
 
@@ -62,24 +58,7 @@
     <%= render "field_errors", record: @order, attribute: :delivery_address %>
   </div>
 
-  <dl class="order-total">
-    <div class="order-total__row">
-      <dt>小計</dt>
-      <dd>
-        <% Order::QUANTITIES.each do |quantity| %>
-          <span class="order-total__amount" data-quantity="<%= quantity %>"><%= yen(@order.subtotal_for(quantity)) %></span>
-        <% end %>
-      </dd>
-    </div>
-    <div class="order-total__row order-total__row--total">
-      <dt>合計（税込）</dt>
-      <dd>
-        <% Order::QUANTITIES.each do |quantity| %>
-          <span class="order-total__amount" data-quantity="<%= quantity %>"><%= yen(@order.total_for(quantity)) %></span>
-        <% end %>
-      </dd>
-    </div>
-  </dl>
+  <%= render "orders/total", order: @order %>
 
   <ul class="notice-list">
     <li>注文したあとも、<%= l(@daily_menu.order_deadline, format: :with_weekday) %> までは、マイページからキャンセル・個数の変更ができます。</li>

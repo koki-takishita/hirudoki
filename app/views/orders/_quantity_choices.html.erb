@@ -1,0 +1,7 @@
+<%# 個数の選択肢（1個・2個・3個）。order-form__quantity は、選んだ個数の金額だけを出す CSS（order_form.css の :has）が見ている %>
+<%# locals: (form:) %>
+<div class="choice choice--three">
+  <% Order::QUANTITIES.each do |quantity| %>
+    <label><%= form.radio_button :quantity, quantity, class: "order-form__quantity" %><span><%= quantity %>個</span></label>
+  <% end %>
+</div>
