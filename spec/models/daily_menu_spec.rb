@@ -251,6 +251,30 @@ RSpec.describe DailyMenu do
       expect(dates.to_a).to eq (Date.new(2026, 12, 4)..Date.new(2026, 12, 17)).to_a
       expect(dates.count).to eq 14
     end
+
+    it "10:00:00 台の秒未満（10:00:00.999）は、10:00:00 と同じく当日を入れる" do
+      dates = described_class.orderable_dates(Time.zone.local(2026, 12, 3, 10, 0, 0.999))
+
+      expect(dates.first).to eq Date.new(2026, 12, 3)
+    end
+
+    it "日付が変わる直前（日本時間 12/2 23:59:59）は、12/2 を基準にする（締切後なので 12/3〜12/16）" do
+      dates = described_class.orderable_dates(Time.zone.local(2026, 12, 2, 23, 59, 59))
+
+      expect(dates.to_a).to eq (Date.new(2026, 12, 3)..Date.new(2026, 12, 16)).to_a
+    end
+
+    it "日付が変わった直後（日本時間 12/3 0:00:00）は、12/3 を基準にする（12/3〜12/17）" do
+      dates = described_class.orderable_dates(Time.zone.local(2026, 12, 3, 0, 0, 0))
+
+      expect(dates.to_a).to eq (Date.new(2026, 12, 3)..Date.new(2026, 12, 17)).to_a
+    end
+
+    it "UTC の時刻を渡しても、日本時間の日付で決める（UTC 12/2 15:00 は、日本時間 12/3 0:00）" do
+      dates = described_class.orderable_dates(Time.utc(2026, 12, 2, 15, 0, 0))
+
+      expect(dates.to_a).to eq (Date.new(2026, 12, 3)..Date.new(2026, 12, 17)).to_a
+    end
   end
 
   describe "締切の日時" do
