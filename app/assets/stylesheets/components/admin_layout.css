@@ -85,9 +85,11 @@
   margin-bottom: var(--space-4);
 }
 
+/* 空白のない長い文字（利用者の氏名など）でも、ページが横に伸びないように折り返す */
 .admin-title {
   margin: 0;
   font-size: 20px;
+  overflow-wrap: anywhere;
 }
 
 .admin-back {
