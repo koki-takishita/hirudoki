@@ -1,0 +1,8 @@
+<% content_for :title, "配達エリアの登録 | ひるどき" %>
+
+<%= link_to "‹ 配達エリアの一覧へ", admin_delivery_areas_path, class: "admin-back" %>
+<div class="admin-head">
+  <h1 class="admin-title">配達エリアの登録</h1>
+</div>
+
+<%= render "form", delivery_area: @delivery_area %>
