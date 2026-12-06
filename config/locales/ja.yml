@@ -50,6 +50,9 @@ ja:
       failure: メールアドレスかパスワードが違います
     destroy:
       success: ログアウトしました
+  users:
+    create:
+      success: 利用者登録が完了しました
   admin:
     bentos:
       create:

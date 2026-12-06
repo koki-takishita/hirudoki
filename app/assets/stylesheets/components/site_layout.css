@@ -24,6 +24,11 @@
   text-decoration: none;
 }
 
+.site-header-links {
+  display: flex;
+  gap: var(--space-4);
+}
+
 /* リンク（ログイン）とボタン（ログアウト）を同じ見た目にするので、ボタンの標準の枠と背景を消す */
 .site-header-link {
   display: inline-flex;

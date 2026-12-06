@@ -95,6 +95,7 @@
 }
 
 .field:has(.field-error) input[type="text"],
+.field:has(.field-error) input[type="password"],
 .field:has(.field-error) input[type="number"],
 .field:has(.field-error) select,
 .field:has(.field-error) textarea {

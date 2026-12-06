@@ -1,0 +1,39 @@
+<% content_for :title, "新規登録 | ひるどき" %>
+
+<h1 class="page-title">新規登録</h1>
+
+<%= form_with model: @user, class: "form-box" do |form| %>
+  <% if @user.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= @user.errors.count %>件）</p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name, "氏名" %>
+    <%= form.text_field :name, placeholder: "山田 太郎", autocomplete: "name" %>
+    <%= render "field_errors", record: @user, attribute: :name %>
+  </div>
+
+  <div class="field">
+    <%= form.label :email, "メールアドレス" %>
+    <%= form.text_field :email, placeholder: "taro@example.com", inputmode: "email", autocomplete: "email", autocapitalize: "none" %>
+    <%= render "field_errors", record: @user, attribute: :email %>
+  </div>
+
+  <div class="field">
+    <%= form.label :password, "パスワード" %>
+    <%= render "password_field", form: form, autocomplete: "new-password" %>
+    <p class="field-help">8文字以上で入力してください</p>
+    <%= render "field_errors", record: @user, attribute: :password %>
+  </div>
+
+  <div class="field">
+    <%= form.label :phone_number, "電話番号" %>
+    <%= form.text_field :phone_number, placeholder: "09012345678", inputmode: "tel", autocomplete: "tel" %>
+    <p class="field-help">10桁か11桁の半角数字を、ハイフンなしで入力してください</p>
+    <%= render "field_errors", record: @user, attribute: :phone_number %>
+  </div>
+
+  <%= form.submit "登録する", class: "button button--primary button--block" %>
+<% end %>
+
+<p class="form-footer">すでに登録済みの方は <%= link_to "ログイン", new_session_path %></p>
