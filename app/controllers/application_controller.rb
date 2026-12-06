@@ -1,4 +1,7 @@
 class ApplicationController < ActionController::Base
+  # ログインのあとに戻す画面として覚える URL（パスとクエリ）の長さの上限
+  RETURN_TO_MAX_BYTES = 1_000
+
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
@@ -29,8 +32,13 @@ class ApplicationController < ActionController::Base
     # ログインのあとに戻す画面。入れるのはパスとクエリだけで、ホスト名は入れない（外のサイトへ移さない）
     # GET だけにするのは、フォームの送信（POST など）は、ログインのあとに同じ内容で送り直せないため
     # HEAD は GET と同じルートに入るので、同じに扱う
-    session[:return_to] = request.fullpath if request.get? || request.head?
+    session[:return_to] = request.fullpath if (request.get? || request.head?) && returnable_path?
     redirect_to new_session_path, alert: t("sessions.login_required")
+  end
+
+  # セッションは Cookie に入れていて、4KB を超えると例外になる。とても長い URL は覚えない（ログインのあとは献立の画面に移る）
+  def returnable_path?
+    request.fullpath.bytesize <= RETURN_TO_MAX_BYTES
   end
 
   def log_in(user)

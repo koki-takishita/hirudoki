@@ -84,7 +84,63 @@ RSpec.describe "注文詳細" do
     expect(page).to have_text "渋谷区神南1-2-3 ○○ビル 5F"
   end
 
+  it "無い ID の注文は、404 になる" do
+    log_in_as_user
+    visit order_path(0)
+
+    expect(page).to have_text "ActiveRecord::RecordNotFound"
+  end
+
+  it "管理者としてだけログインしているときは開けず、利用者のログインの画面に移る" do
+    order = create(:order, delivery_address: "渋谷区神南1-2-3 ○○ビル 5F")
+    log_in_as_admin
+    visit order_path(order)
+
+    expect(page).to have_css "h1", text: "ログイン"
+    expect(page).to have_current_path new_session_path
+    expect(page).to have_no_text "渋谷区神南1-2-3 ○○ビル 5F"
+  end
+
   describe "ログインしていないとき" do
+    it "とても長い URL（クエリが 2,500 文字）で開いても、エラーの画面にせず、ログインの画面に移る" do
+      order = create(:order)
+      visit order_path(order, x: "a" * 2500)
+
+      expect(page).to have_css "h1", text: "ログイン"
+      expect(page).to have_text "ログインしてください"
+    end
+
+    it "ログインに1回失敗しても、次に成功すると、開こうとしていた注文詳細に戻る" do
+      user = create(:user, email: "taro@example.com", password: "user-password1")
+      order = create(:order, user: user)
+      visit order_path(order)
+      fill_in "メールアドレス", with: "taro@example.com"
+      fill_in "パスワード", with: "wrong-password1"
+      click_button "ログインする"
+
+      expect(page).to have_text "メールアドレスかパスワードが違います"
+
+      fill_in "パスワード", with: "user-password1"
+      click_button "ログインする"
+
+      expect(page).to have_current_path order_path(order)
+    end
+
+    it "ログインが切れたあとに「ログアウト」を押しても、その送信は戻る先に覚えず、ログインすると献立の画面に移る" do
+      log_in_as_user
+      # ログインの状態（セッションの Cookie）だけを消す。画面には「ログアウト」のボタンが残っている
+      page.driver.browser.manage.delete_all_cookies
+      click_button "ログアウト"
+
+      expect(page).to have_css "h1", text: "ログイン"
+
+      fill_in "メールアドレス", with: "taro@example.com"
+      fill_in "パスワード", with: "user-password1"
+      click_button "ログインする"
+
+      expect(page).to have_current_path root_path
+    end
+
     it "注文詳細は開けず、ログインの画面に移る" do
       order = create(:order, delivery_address: "渋谷区神南1-2-3 ○○ビル 5F")
       visit order_path(order)
