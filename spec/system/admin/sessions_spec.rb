@@ -55,14 +55,14 @@ RSpec.describe "管理者のログイン" do
     expect(page).to have_field "パスワード", type: "password", with: "admin-password"
   end
 
-  it "ログインすると弁当の一覧に移り、ログアウトするとログインの画面に戻る" do
+  it "ログインすると注文の一覧に移り、ログアウトするとログインの画面に戻る" do
     visit new_admin_session_path
     fill_in "メールアドレス", with: "admin@example.com"
     fill_in "パスワード", with: "admin-password"
     click_button "ログインする"
 
     expect(page).to have_text "ログインしました"
-    expect(page).to have_css "h1", text: "弁当"
+    expect(page).to have_css "h1", exact_text: "注文"
 
     click_button "ログアウト"
 

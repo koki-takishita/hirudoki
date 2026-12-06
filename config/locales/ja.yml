@@ -41,6 +41,7 @@ ja:
         quantity: 個数
         delivery_area: 配達エリア
         delivery_address: 配達先住所
+        status: ステータス
       review:
         rating: 評価
         comment: コメント
@@ -136,6 +137,9 @@ ja:
               deadline_passed: 受付期限を過ぎたため、注文できません
               served_on_too_far: この提供日の注文は、まだ受け付けていません。注文できるのは%{days}日先までです
               bento_not_for_sale: この弁当は現在販売していないため、注文できません
+              # restore_ で始まる2つは、管理者がキャンセル済から注文済・受取済に戻すときの文
+              restore_exceeds_remaining: 残数が足りないため、キャンセル済から戻せません（残り%{remaining}個、この注文は%{quantity}個）。日別献立の提供数上限を増やしてから、変更してください
+              restore_exceeds_daily_limit: この利用者の同じ提供日の注文が、合計%{limit}個を超えるため、キャンセル済から戻せません（ほかの注文の合計%{others}個、この注文は%{quantity}個）
         review:
           attributes:
             rating:
@@ -239,6 +243,9 @@ ja:
         success: 配達エリアを更新しました
       destroy:
         success: 配達エリアを削除しました
+    orders:
+      update:
+        success: ステータスを変更しました
     sessions:
       login_required: ログインしてください
       create:

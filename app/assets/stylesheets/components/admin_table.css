@@ -52,6 +52,9 @@
 
 .admin-table__link {
   display: flex;
+
+  /* 名前の横に「定期」のバッジを並べるときの間（注文の一覧） */
+  gap: var(--space-2);
   align-items: center;
   min-height: 44px;
   padding: var(--space-3);

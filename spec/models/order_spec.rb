@@ -1212,6 +1212,246 @@ RSpec.describe Order do
     end
   end
 
+  describe "管理者がステータスを変える（change_status）" do
+    describe "締切を見ない" do
+      it "締切のあと（提供日当日の 10:01）でも、注文済 → 受取済に変えられ、true を返す" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "ordered")
+
+        travel_to Time.zone.local(2026, 12, 3, 10, 1, 0) do
+          expect(order.change_status("received")).to be true
+        end
+        expect(order.reload.status).to eq "received"
+      end
+
+      it "締切のあと（提供日当日の 10:01）でも、注文済 → キャンセル済に変えられる" do
+        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "ordered")
+
+        travel_to Time.zone.local(2026, 12, 3, 10, 1, 0) do
+          expect(order.change_status("canceled")).to be true
+        end
+        expect(order.reload.status).to eq "canceled"
+      end
+    end
+
+    describe "残数を増やさない変更" do
+      it "受取済 → 注文済に変えられる" do
+        order = create(:order, status: "received")
+
+        expect(order.change_status("ordered")).to be true
+        expect(order.reload.status).to eq "ordered"
+      end
+
+      it "受取済 → キャンセル済に変えられる" do
+        order = create(:order, status: "received")
+
+        expect(order.change_status("canceled")).to be true
+        expect(order.reload.status).to eq "canceled"
+      end
+
+      it "キャンセル済にしても、合計金額（1,296）は書き換えない" do
+        order = create(:order, quantity: 2, unit_price: 600, total_price: 1_296, status: "ordered")
+
+        order.change_status("canceled")
+
+        expect(order.reload).to have_attributes(status: "canceled", total_price: 1_296)
+      end
+
+      it "提供数上限 1 を超えて注文が入っている献立（注文済 3個）でも、注文済 → 受取済に変えられる" do
+        daily_menu = create(:daily_menu, capacity: 1)
+        order = create(:order, daily_menu: daily_menu, quantity: 3, status: "ordered")
+
+        expect(order.change_status("received")).to be true
+        expect(order.reload.status).to eq "received"
+      end
+
+      it "いまと同じステータス（注文済 → 注文済）でも、true を返す" do
+        order = create(:order, status: "ordered")
+
+        expect(order.change_status("ordered")).to be true
+        expect(order.reload.status).to eq "ordered"
+      end
+
+      it "評価が付いた受取済の注文も、キャンセル済に変えられ、評価は残る" do
+        order = create(:order, status: "received")
+        review = create(:review, order: order)
+
+        expect(order.change_status("canceled")).to be true
+        expect(order.reload.status).to eq "canceled"
+        expect(Review.exists?(review.id)).to be true
+      end
+
+      it "キャンセル済 → キャンセル済は、残数 0 でも通る" do
+        daily_menu = create(:daily_menu, capacity: 1)
+        create(:order, daily_menu: daily_menu, quantity: 1)
+        order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+
+        expect(order.change_status("canceled")).to be true
+        expect(order.errors).to be_empty
+      end
+    end
+
+    describe "キャンセル済から戻すときの残数（手動注文）" do
+      it "残数 1（提供数上限 3・ほかの注文 2個）で、2個の注文は注文済に戻せず、false を返し、キャンセル済のまま" do
+        daily_menu = create(:daily_menu, capacity: 3)
+        create(:order, daily_menu: daily_menu, quantity: 2)
+        order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+
+        expect(order.change_status("ordered")).to be false
+        expect(order.errors.full_messages).to eq [
+          "残数が足りないため、キャンセル済から戻せません（残り1個、この注文は2個）。" \
+          "日別献立の提供数上限を増やしてから、変更してください"
+        ]
+        expect(order.reload.status).to eq "canceled"
+      end
+
+      it "残数 2（提供数上限 4・ほかの注文 2個）で、2個の注文は注文済に戻せる（残数ちょうど）" do
+        daily_menu = create(:daily_menu, capacity: 4)
+        create(:order, daily_menu: daily_menu, quantity: 2)
+        order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+        expect(order.reload.status).to eq "ordered"
+      end
+
+      it "残数 1 で、2個の注文は受取済にも戻せない" do
+        daily_menu = create(:daily_menu, capacity: 3)
+        create(:order, daily_menu: daily_menu, quantity: 2)
+        order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+
+        expect(order.change_status("received")).to be false
+        expect(order.errors).to be_of_kind(:base, :restore_exceeds_remaining)
+        expect(order.reload.status).to eq "canceled"
+      end
+
+      it "ほかのキャンセル済の注文（3個）は、残数に数えない（提供数上限 2 で、2個の注文を戻せる）" do
+        daily_menu = create(:daily_menu, capacity: 2)
+        create(:order, daily_menu: daily_menu, quantity: 3, status: "canceled")
+        order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+      end
+    end
+
+    describe "キャンセル済から戻すときの残数（定期注文由来）" do
+      it "残数 0（提供数上限 1・ほかの注文 1個）でも、注文済に戻せる" do
+        daily_menu = create(:daily_menu, capacity: 1)
+        create(:order, daily_menu: daily_menu, quantity: 1)
+        order = create(:order, daily_menu: daily_menu, subscription: create(:subscription), quantity: 2,
+                               status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+        expect(order.reload.status).to eq "ordered"
+      end
+    end
+
+    describe "キャンセル済から戻すときの、同じ提供日の合計3個まで" do
+      it "同じ提供日に別の弁当の注文が 2個あると、2個の手動注文は戻せない（合計 4個）" do
+        user = create(:user)
+        other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, bento_type: "western"))
+        create(:order, user: user, daily_menu: other_menu, quantity: 2)
+        order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 2, status: "canceled")
+
+        expect(order.change_status("ordered")).to be false
+        expect(order.errors.full_messages).to eq [
+          "この利用者の同じ提供日の注文が、合計3個を超えるため、キャンセル済から戻せません（ほかの注文の合計2個、この注文は2個）"
+        ]
+        expect(order.reload.status).to eq "canceled"
+      end
+
+      it "同じ提供日に別の注文が 2個あっても、1個の手動注文は戻せる（合計 3個ちょうど）" do
+        user = create(:user)
+        other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, bento_type: "western"))
+        create(:order, user: user, daily_menu: other_menu, quantity: 2)
+        order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 1, status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+      end
+
+      it "定期注文由来の注文も、合計が 3個ちょうどなら戻せる" do
+        user = create(:user)
+        other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, bento_type: "western"))
+        create(:order, user: user, daily_menu: other_menu, quantity: 2)
+        order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               subscription: create(:subscription, user: user), quantity: 1, status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+      end
+
+      it "定期注文由来の注文も、合計が 4個になるなら戻せない" do
+        user = create(:user)
+        other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, bento_type: "western"))
+        create(:order, user: user, daily_menu: other_menu, quantity: 2)
+        order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               subscription: create(:subscription, user: user), quantity: 2, status: "canceled")
+
+        expect(order.change_status("ordered")).to be false
+        expect(order.errors).to be_of_kind(:base, :restore_exceeds_daily_limit)
+      end
+
+      it "別の提供日（12/4）の注文 3個と、ほかの利用者の同じ提供日の注文 3個は、合計に数えない" do
+        user = create(:user)
+        create(:order, user: user, quantity: 3,
+                       daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 4)))
+        create(:order, quantity: 3,
+                       daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                                       bento: create(:bento, bento_type: "western")))
+        order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               quantity: 3, status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+      end
+
+      it "残数も合計3個も足りないときは、理由を2つとも返す" do
+        user = create(:user)
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 1)
+        other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, bento_type: "western"))
+        create(:order, user: user, daily_menu: other_menu, quantity: 2)
+        order = create(:order, user: user, daily_menu: daily_menu, quantity: 2, status: "canceled")
+
+        expect(order.change_status("ordered")).to be false
+        expect(order.errors).to be_of_kind(:base, :restore_exceeds_remaining)
+        expect(order.errors).to be_of_kind(:base, :restore_exceeds_daily_limit)
+      end
+    end
+
+    describe "ステータスの値" do
+      it "3つ以外の値（shipped）は断り、false を返し、DB のステータスは変わらない" do
+        order = create(:order, status: "ordered")
+
+        expect(order.change_status("shipped")).to be false
+        expect(order.errors).to be_of_kind(:status, :inclusion)
+        expect(order.reload.status).to eq "ordered"
+      end
+
+      it "キャンセル済の注文に3つ以外の値を渡したときは、残数の理由を足さない" do
+        daily_menu = create(:daily_menu, capacity: 0)
+        order = create(:order, daily_menu: daily_menu, quantity: 1, status: "canceled")
+
+        expect(order.change_status("shipped")).to be false
+        expect(order.errors.attribute_names).to eq [:status]
+      end
+    end
+
+    it "別の画面で利用者がキャンセルしたあと（手元の注文は注文済のまま）に受取済へ変えるときも、残数を確かめる" do
+      daily_menu = create(:daily_menu, capacity: 2)
+      order = create(:order, daily_menu: daily_menu, quantity: 2, status: "ordered")
+      # 管理者が詳細を開いたあとに、利用者がキャンセルし、空いた枠に別の注文が入った
+      described_class.find(order.id).update!(status: "canceled")
+      create(:order, daily_menu: daily_menu, quantity: 2)
+
+      expect(order.change_status("received")).to be false
+      expect(order.errors).to be_of_kind(:base, :restore_exceeds_remaining)
+      expect(order.reload.status).to eq "canceled"
+    end
+  end
+
   describe "提供日がその月の注文（served_in_month）" do
     it "月の最初の日と最後の日の注文は入り、前の月の末日と次の月の1日の注文は入らない" do
       first_day = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))

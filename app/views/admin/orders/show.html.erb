@@ -1,0 +1,74 @@
+<% content_for :title, "注文の詳細 | ひるどき" %>
+
+<%= link_to "‹ 注文の一覧へ", admin_orders_path, class: "admin-back" %>
+<div class="admin-head">
+  <h1 class="admin-title">注文の詳細</h1>
+</div>
+
+<% delivery_area = @order.delivery_area %>
+<dl class="detail-list admin-detail">
+  <div class="detail-list__row">
+    <dt class="detail-list__term">ステータス</dt>
+    <dd class="detail-list__value"><%= render "order_status_badge", order: @order %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">利用者</dt>
+    <dd class="detail-list__value"><%= @order.user.name %>（<%= @order.user.phone_number %>）</dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">種類</dt>
+    <dd class="detail-list__value"><%= @order.subscription_id? ? "定期注文" : "手動注文" %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">弁当</dt>
+    <dd class="detail-list__value"><%= @order.daily_menu.bento.name %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">提供日</dt>
+    <dd class="detail-list__value"><%= l(@order.daily_menu.served_on, format: :with_weekday) %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">個数</dt>
+    <dd class="detail-list__value"><%= @order.quantity %>個</dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">配達エリア</dt>
+    <dd class="detail-list__value"><%= delivery_area.name %>（<%= postal_code_with_hyphen(delivery_area.postal_code) %>）</dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">配達先住所</dt>
+    <dd class="detail-list__value"><%= @order.delivery_address %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">単価（税抜）</dt>
+    <dd class="detail-list__value"><%= yen(@order.unit_price) %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">割引額（1個あたり）</dt>
+    <%# 割引があるときだけ、引く額だと分かるように「−」を付ける（利用者の注文詳細と同じ） %>
+    <dd class="detail-list__value"><%= "−" if @order.unit_discount.positive? %><%= yen(@order.unit_discount) %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">小計</dt>
+    <dd class="detail-list__value"><%= yen(@order.subtotal_for(@order.quantity)) %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">消費税</dt>
+    <dd class="detail-list__value"><%= yen(@order.included_tax) %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">合計（税込）</dt>
+    <dd class="detail-list__value"><%= yen(@order.total_price) %></dd>
+  </div>
+</dl>
+
+<h2 class="admin-subtitle">ステータスを変更する</h2>
+<%# 請求金額と残数が変わる操作なので、押し間違えても変わらないように、確認ダイアログを出す %>
+<%= form_with model: [:admin, @order], class: "admin-form",
+              data: { turbo_confirm: "ステータスを変更します。よろしいですか？" } do |form| %>
+  <div class="field">
+    <%= form.label :status, "ステータス" %>
+    <%= form.select :status, order_status_options %>
+  </div>
+  <%= form.submit "変更する", class: "admin-button admin-button--primary admin-form__submit" %>
+<% end %>

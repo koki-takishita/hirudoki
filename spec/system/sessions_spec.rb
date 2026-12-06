@@ -87,7 +87,7 @@ RSpec.describe "利用者のログイン" do
       log_in_as_user
       visit admin_root_path
 
-      expect(page).to have_css "h1", text: "弁当"
+      expect(page).to have_css "h1", exact_text: "注文"
     end
 
     it "管理者がログアウトしても、利用者のログインは外れない" do
@@ -112,7 +112,7 @@ RSpec.describe "利用者のログイン" do
 
       visit admin_root_path
 
-      expect(page).to have_css "h1", text: "弁当"
+      expect(page).to have_css "h1", exact_text: "注文"
     end
   end
 end
