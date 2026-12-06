@@ -174,6 +174,117 @@ RSpec.describe DailyMenu do
     end
   end
 
+  describe "残数" do
+    it "提供数上限から、キャンセル済みを除く注文の個数の合計を引く（上限 10 − 注文済 3 − 受取済 2 ＝ 5。キャンセル済 3 は引かない）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, status: "ordered", quantity: 3)
+      create(:order, daily_menu: daily_menu, status: "received", quantity: 2)
+      create(:order, daily_menu: daily_menu, status: "canceled", quantity: 3)
+
+      expect(daily_menu.ordered_quantity).to eq 5
+      expect(daily_menu.remaining_quantity).to eq 5
+    end
+
+    it "定期注文由来の注文も数え、上限を超えていたら 0 にする（上限 5 に 3個＋3個＋1個 → −2 ではなく 0）" do
+      daily_menu = create(:daily_menu, capacity: 5)
+      create(:order, daily_menu: daily_menu, subscription: create(:subscription), quantity: 3)
+      create(:order, daily_menu: daily_menu, subscription: create(:subscription), quantity: 3)
+      create(:order, daily_menu: daily_menu, subscription: create(:subscription), quantity: 1)
+
+      expect(daily_menu.ordered_quantity).to eq 7
+      expect(daily_menu.remaining_quantity).to eq 0
+    end
+
+    it "注文が無ければ、提供数上限と同じ" do
+      daily_menu = create(:daily_menu, capacity: 10)
+
+      expect(daily_menu.remaining_quantity).to eq 10
+    end
+
+    it "ほかの日別献立の注文は数えない" do
+      daily_menu = create(:daily_menu, capacity: 10, served_on: Date.new(2026, 12, 7))
+      other_menu = create(:daily_menu, capacity: 10, served_on: Date.new(2026, 12, 8))
+      create(:order, daily_menu: daily_menu, quantity: 1)
+      create(:order, daily_menu: other_menu, quantity: 3)
+
+      expect(daily_menu.remaining_quantity).to eq 9
+    end
+
+    it "キャンセル済みを除く注文を先読みした献立でも、同じ値になる（上限 10 − 注文済 3 ＝ 7）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, status: "ordered", quantity: 3)
+      create(:order, daily_menu: daily_menu, status: "canceled", quantity: 2)
+
+      preloaded = described_class.preload(:not_canceled_orders).find(daily_menu.id)
+
+      expect(preloaded.remaining_quantity).to eq 7
+    end
+  end
+
+  describe "売り切れ" do
+    it "残数が 0 なら売り切れ（上限 3 に 3個）" do
+      daily_menu = create(:daily_menu, capacity: 3)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      expect(daily_menu).to be_sold_out
+    end
+
+    it "残数が 1 なら売り切れではない（上限 3 に 2個）" do
+      daily_menu = create(:daily_menu, capacity: 3)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+
+      expect(daily_menu).not_to be_sold_out
+    end
+  end
+
+  describe "注文を受け付ける提供日" do
+    it "当日の 10:00:00 ちょうどは、当日〜14日先の15日（12/3〜12/17）" do
+      dates = described_class.orderable_dates(Time.zone.local(2026, 12, 3, 10, 0, 0))
+
+      expect(dates.to_a).to eq (Date.new(2026, 12, 3)..Date.new(2026, 12, 17)).to_a
+      expect(dates.count).to eq 15
+    end
+
+    it "当日の 10:00:01 は、当日を外した翌日〜14日先の14日（12/4〜12/17）" do
+      dates = described_class.orderable_dates(Time.zone.local(2026, 12, 3, 10, 0, 1))
+
+      expect(dates.to_a).to eq (Date.new(2026, 12, 4)..Date.new(2026, 12, 17)).to_a
+      expect(dates.count).to eq 14
+    end
+  end
+
+  describe "利用者の画面に出す献立" do
+    it "当日（10:00:00 ちょうど）と14日先の献立は入り、昨日と15日先の献立は入らない" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 2))
+      today = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      last_day = create(:daily_menu, served_on: Date.new(2026, 12, 17))
+      create(:daily_menu, served_on: Date.new(2026, 12, 18))
+
+      listed = described_class.listed(Time.zone.local(2026, 12, 3, 10, 0, 0))
+
+      expect(listed).to contain_exactly(today, last_day)
+    end
+
+    it "10:00:01 を過ぎた当日の献立は入らない（翌日の献立は入る）" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      tomorrow = create(:daily_menu, served_on: Date.new(2026, 12, 4))
+
+      listed = described_class.listed(Time.zone.local(2026, 12, 3, 10, 0, 1))
+
+      expect(listed).to contain_exactly(tomorrow)
+    end
+
+    it "非販売の弁当の献立は入らない（販売中の弁当の献立は入る）" do
+      for_sale = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, bento_type: "japanese"))
+      create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                          bento: create(:bento, bento_type: "western", for_sale: false))
+
+      listed = described_class.listed(Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(listed).to contain_exactly(for_sale)
+    end
+  end
+
   # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "同じ提供日・同じ弁当の日別献立は保存できない" do
