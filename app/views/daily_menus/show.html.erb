@@ -32,24 +32,7 @@
   </div>
 
   <div class="order-reception">
-    <dl class="order-reception__list">
-      <div>
-        <dt>提供日</dt>
-        <dd><%= l(@daily_menu.served_on, format: :with_weekday) %></dd>
-      </div>
-      <div>
-        <dt>注文受付</dt>
-        <% if @daily_menu.sold_out? %>
-          <dd class="order-reception__closed">受付終了（売り切れ）</dd>
-        <% else %>
-          <dd>受付中（残り <%= @daily_menu.remaining_quantity %> 個）</dd>
-        <% end %>
-      </div>
-      <div>
-        <dt>受付期限</dt>
-        <dd class="order-reception__deadline"><%= l(@daily_menu.order_deadline.to_date, format: :with_weekday) %><%= DailyMenu::ORDER_DEADLINE_HOUR %>:00 まで</dd>
-      </div>
-    </dl>
+    <%= render "order_reception_list", daily_menu: @daily_menu %>
   </div>
 
   <section class="review-list">

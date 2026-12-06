@@ -135,6 +135,10 @@ ja:
       with_weekday: "%Y年%-m月%-d日（%a）"
       # 「2026年11月20日」の形
       year_month_day: "%Y年%-m月%-d日"
+  time:
+    formats:
+      # 「2026年12月3日（木）10:00」の形
+      with_weekday: "%Y年%-m月%-d日（%a）%-H:%M"
   sessions:
     login_required: ログインしてください
     create:
