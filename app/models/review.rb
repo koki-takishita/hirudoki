@@ -15,16 +15,25 @@ class Review < ApplicationRecord
   validates :rating, numericality: { only_integer: true, in: RATINGS, message: :inclusion }
   validates :comment, length: { maximum: COMMENT_MAX_LENGTH }
   # 評価は、注文1件につき1回だけ（課題の 1-4、4章）
-  # 同じ瞬間に2つの投稿が来ると、どちらもこの検証を通ることがある。そのときは DB の一意の index が2件目を止める（例外になる）
-  # まれなので、注文の行のロックまではしていない
   validates :order, uniqueness: true
   # 受取済であることは、作るときだけ確かめる。どの保存でも確かめる形にすると、
   # 評価を付けたあとにステータスが変わった注文の評価が、検証に通らなくなる
   validate :order_must_be_received, on: :create
 
+  # 保存したら true、条件に合わなければ保存せずに false を返す（理由は errors に入る）
+  # 注文は必ず入っている前提（注文の無い評価で呼ぶと、with_lock で例外になる）
+  def save_with_order_lock
+    # 検証の前に、注文の行をロックして読み直す。ロックしないと、同じ注文への2つの投稿が、どちらも「評価はまだ無い」と
+    # 判定して保存に進み、あとの保存が DB の一意の index で例外になる
+    # 管理者が同時にステータスを変えることもあるので、いまのステータスで確かめる
+    order.with_lock do
+      save
+    end
+  end
+
   private
 
-  # 注文の無い評価は、belongs_to の必須の検証が理由を出すので、ここでは何もしない
+  # 注文の無い評価を valid?・save で確かめたときは、belongs_to の必須の検証が理由を出すので、ここでは何もしない
   def order_must_be_received
     return if order.nil? || order.received?
 
