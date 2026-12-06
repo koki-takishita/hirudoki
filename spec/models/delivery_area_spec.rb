@@ -107,6 +107,19 @@ RSpec.describe DeliveryArea do
       expect(delivery_area.reload.postal_code).to eq "1500041"
     end
 
+    it "前後の全角の空白も、取り除いて保存される" do
+      delivery_area = create(:delivery_area, postal_code: "　1500041　")
+
+      expect(delivery_area.reload.postal_code).to eq "1500041"
+    end
+
+    it "途中に空白があると保存できない" do
+      delivery_area = build(:delivery_area, postal_code: "150 0041")
+
+      expect(delivery_area).not_to be_valid
+      expect(delivery_area.errors.full_messages).to eq ["郵便番号は7桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
     it "全角の数字は保存できない" do
       delivery_area = build(:delivery_area, postal_code: "１５０００４１")
 
