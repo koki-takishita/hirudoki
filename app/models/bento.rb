@@ -1,6 +1,14 @@
 class Bento < ApplicationRecord
+  IMAGE_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
+  IMAGE_MAX_BYTES = 5.megabytes
+
   # validate: true が無いと、4つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
   enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: true
+
+  # thumb は、管理画面の一覧（40×40）と編集（96×72）に出す縮小した画像。画素の細かい画面でもぼやけないように、2倍の大きさで作る
+  has_one_attached :image do |attachable|
+    attachable.variant :thumb, resize_to_fill: [192, 144]
+  end
 
   validates :name, presence: true, length: { maximum: 50 }
   validates :description, length: { maximum: 500 }
@@ -12,4 +20,15 @@ class Bento < ApplicationRecord
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 9_999 },
                        allow_blank: true
   validates :for_sale, inclusion: { in: [true, false] }
+  validate :image_must_be_acceptable
+
+  private
+
+  # content_type は、ファイルの名前や送られてきた種類ではなく、Active Storage が中身の先頭を見て決めた値
+  def image_must_be_acceptable
+    return unless image.attached?
+
+    errors.add(:image, :content_type) unless IMAGE_CONTENT_TYPES.include?(image.content_type)
+    errors.add(:image, :too_large) if image.byte_size > IMAGE_MAX_BYTES
+  end
 end
