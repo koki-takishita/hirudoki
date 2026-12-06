@@ -209,19 +209,16 @@ RSpec.describe Bento do
       expect(bento.errors.full_messages).to eq ["画像は JPEG・PNG・WebP のファイルを選んでください"]
     end
 
-    # identify: false を付けないと、中身（a の並び）から種類をテキストと判定して、種類の検証でも落ちる
     it "5MB ちょうどの画像は保存できる" do
       bento = build(:bento)
-      bento.image.attach(io: StringIO.new("a" * 5_242_880), filename: "big.jpg", content_type: "image/jpeg",
-                         identify: false)
+      bento.image.attach(io: StringIO.new("a" * 5_242_880), filename: "big.jpg", content_type: "image/jpeg")
 
       expect(bento).to be_valid
     end
 
     it "5MB を1バイトでも超える画像は保存できない" do
       bento = build(:bento)
-      bento.image.attach(io: StringIO.new("a" * 5_242_881), filename: "big.jpg", content_type: "image/jpeg",
-                         identify: false)
+      bento.image.attach(io: StringIO.new("a" * 5_242_881), filename: "big.jpg", content_type: "image/jpeg")
 
       expect(bento).not_to be_valid
       expect(bento.errors.full_messages).to eq ["画像は 5MB 以下のファイルを選んでください"]
