@@ -1,0 +1,44 @@
+<% content_for :title, "配達エリア | ひるどき" %>
+
+<div class="admin-head">
+  <h1 class="admin-title">配達エリア</h1>
+  <%= link_to "＋ 配達エリアを登録する", new_admin_delivery_area_path, class: "admin-button admin-button--primary" %>
+</div>
+
+<% if @delivery_areas.present? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">エリア名</th>
+          <th scope="col">郵便番号</th>
+          <th scope="col">状態</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @delivery_areas.each do |delivery_area| %>
+          <tr>
+            <td><%= delivery_area.name %></td>
+            <td><%= postal_code_with_hyphen(delivery_area.postal_code) %></td>
+            <td>
+              <% if delivery_area.active? %>
+                <span class="status-badge status-badge--active">有効</span>
+              <% else %>
+                <span class="status-badge status-badge--inactive">無効</span>
+              <% end %>
+            </td>
+            <td class="admin-table__actions">
+              <%= link_to "編集", edit_admin_delivery_area_path(delivery_area), class: "admin-table__edit", aria: { label: "#{delivery_area.name}を編集" } %>
+              <%= button_to "削除", admin_delivery_area_path(delivery_area), method: :delete, class: "admin-table__delete", form_class: "admin-table__delete-form",
+                            aria: { label: "#{delivery_area.name}を削除" },
+                            form: { data: { turbo_confirm: "「#{delivery_area.name}」を削除します。よろしいですか？" } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="admin-empty">配達エリアはまだ登録されていません</p>
+<% end %>
