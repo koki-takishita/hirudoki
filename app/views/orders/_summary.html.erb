@@ -1,0 +1,16 @@
+<%# 注文した弁当の要約（画像・弁当名・提供日） %>
+<%# locals: (order:) %>
+<% bento = order.daily_menu.bento %>
+<div class="order-summary">
+  <div class="order-summary__image">
+    <% if bento.image_attachment %>
+      <%= image_tag bento.image_attachment.variant(:thumb), alt: "#{bento.name}の画像", class: "bento-image" %>
+    <% else %>
+      <span class="bento-image bento-image--empty">画像なし</span>
+    <% end %>
+  </div>
+  <div class="order-summary__body">
+    <p class="order-summary__name"><%= bento.name %></p>
+    <p class="order-summary__served-on"><%= l(order.daily_menu.served_on, format: :with_weekday) %></p>
+  </div>
+</div>
