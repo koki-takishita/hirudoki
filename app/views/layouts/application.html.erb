@@ -7,6 +7,10 @@
       <div class="site-header-inner">
         <%= link_to "ひるどき", root_path, class: "site-logo" %>
         <% if current_user %>
+          <nav class="tab-bar" aria-label="メニュー">
+            <%= link_to "献立", root_path, class: "tab-bar__link", aria: { current: ("page" if controller_name == "daily_menus") } %>
+            <%= link_to "定期注文", subscriptions_path, class: "tab-bar__link", aria: { current: ("page" if controller_name == "subscriptions") } %>
+          </nav>
           <%= button_to "ログアウト", session_path, method: :delete, class: "site-header-link" %>
         <% else %>
           <%= link_to "ログイン", new_session_path, class: "site-header-link" %>

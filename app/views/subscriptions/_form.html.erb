@@ -1,0 +1,86 @@
+<%# locals: (subscription:) %>
+<%= form_with model: subscription, class: "form-box subscription-form" do |form| %>
+  <% if subscription.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= subscription.errors.count %>件）</p>
+  <% end %>
+
+  <%# 曜日は一覧で選んだ行のもので固定する（フォームで選び直さない）。曜日には欄が無いので、理由はフォームの先頭に出す %>
+  <%= form.hidden_field :day_of_week %>
+  <% if subscription.errors.include?(:day_of_week) %>
+    <div class="field">
+      <%= render "field_errors", record: subscription, attribute: :day_of_week %>
+    </div>
+  <% end %>
+
+  <fieldset class="field">
+    <legend>定期注文の利用</legend>
+    <div class="choice choice--large">
+      <label><%= form.radio_button :active, true %><span>利用する<small>自動で注文が入る</small></span></label>
+      <label><%= form.radio_button :active, false, class: "subscription-form__stop" %><span>停止する<small>注文は入らない</small></span></label>
+    </div>
+    <p class="field-help">停止しても、設定の内容は残ります。いつでも再開できます</p>
+    <%= render "field_errors", record: subscription, attribute: :active %>
+  </fieldset>
+
+  <hr class="subscription-form__divider">
+
+  <fieldset class="field">
+    <legend>弁当タイプ</legend>
+    <div class="choice">
+      <% bento_type_options.each do |name, bento_type| %>
+        <label><%= form.radio_button :bento_type, bento_type %><span><%= name %></span></label>
+      <% end %>
+    </div>
+    <%= render "field_errors", record: subscription, attribute: :bento_type %>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend>個数</legend>
+    <div class="choice choice--three">
+      <% Subscription::QUANTITIES.each do |quantity| %>
+        <label><%= form.radio_button :quantity, quantity %><span><%= quantity %>個</span></label>
+      <% end %>
+    </div>
+    <%= render "field_errors", record: subscription, attribute: :quantity %>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :delivery_area_id, "配達エリア" %>
+    <%= form.select :delivery_area_id, delivery_area_options, include_blank: "選択してください" %>
+    <%= render "field_errors", record: subscription, attribute: :delivery_area %>
+  </div>
+
+  <div class="field">
+    <%= form.label :delivery_address, "配達先住所" %>
+    <%= form.text_field :delivery_address, placeholder: "渋谷区神南1-2-3 ○○ビル 5F", autocomplete: "street-address" %>
+    <%= render "field_errors", record: subscription, attribute: :delivery_address %>
+  </div>
+
+  <div class="subscription-form__active-notice">
+    <p class="notice-title">「利用する」で保存すると</p>
+    <ul class="notice-list">
+      <li>設定した曜日の注文が、自動で入ります。お客様の操作は要りません。</li>
+      <li>届く弁当は、設定した弁当タイプのものです。</li>
+      <li>次の場合、注文は入りません。
+        <ul>
+          <li>提供日に、設定した弁当タイプの献立がないとき</li>
+          <li>配達エリアが配達の対象外になったとき</li>
+          <li>同じ提供日のほかの注文と合わせて、3個を超えるとき</li>
+        </ul>
+      </li>
+      <li>代金は月末締めの請求に含まれます。定期注文は1個あたり 50円引きです。</li>
+      <li>自動で入った注文は、マイページに表示されます。提供日の 10:00 まで、キャンセル・個数の変更ができます。</li>
+    </ul>
+  </div>
+
+  <div class="subscription-form__stopped-notice">
+    <p class="notice-title">「停止する」で保存すると</p>
+    <ul class="notice-list">
+      <li>今後、この曜日の注文は自動で入りません。</li>
+      <li>すでに入った注文は、キャンセルされずにそのまま届きます。不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください。</li>
+    </ul>
+  </div>
+
+  <%= form.submit "この内容で保存する", class: "button button--primary button--block",
+                                        data: { turbo_confirm: "この内容で保存します。よろしいですか？" } %>
+<% end %>

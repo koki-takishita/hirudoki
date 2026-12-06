@@ -99,6 +99,10 @@ ja:
       failure: メールアドレスかパスワードが違います
     destroy:
       success: ログアウトしました
+  subscriptions:
+    saved:
+      active: "%{day_of_week_name}の定期注文を保存しました"
+      stopped: "%{day_of_week_name}の定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください"
   admin:
     daily_menus:
       create:
