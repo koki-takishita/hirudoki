@@ -24,7 +24,8 @@ class Bento < ApplicationRecord
 
   private
 
-  # content_type は、ファイルの名前や送られてきた種類ではなく、Active Storage が中身の先頭を見て決めた値
+  # content_type は、Active Storage が中身の先頭を見て決めた値（名前を .jpg にした PDF は PDF と判定される）
+  # 先頭を見ても種類が分からないファイル（テキストなど）は、名前と送られてきた種類で決まるので、.jpg なら通る
   def image_must_be_acceptable
     return unless image.attached?
 
