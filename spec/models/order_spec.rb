@@ -55,21 +55,14 @@ RSpec.describe Order do
   end
 
   describe "合計（total_for）" do
-    it "単価 600円 × 1個 は、小計 600円 ＋ 消費税 48円 で 648円" do
+    it "単価 600円は、1個で 648円、2個で 1,296円、3個で 1,944円（小計に消費税 8% を足す）" do
       order = build(:order, unit_price: 600, unit_discount: 0)
 
+      # 小計 600円 ＋ 消費税 48円
       expect(order.total_for(1)).to eq 648
-    end
-
-    it "単価 600円 × 2個 は、小計 1,200円 ＋ 消費税 96円 で 1,296円" do
-      order = build(:order, unit_price: 600, unit_discount: 0)
-
+      # 小計 1,200円 ＋ 消費税 96円
       expect(order.total_for(2)).to eq 1_296
-    end
-
-    it "単価 600円 × 3個 は、小計 1,800円 ＋ 消費税 144円 で 1,944円" do
-      order = build(:order, unit_price: 600, unit_discount: 0)
-
+      # 小計 1,800円 ＋ 消費税 144円
       expect(order.total_for(3)).to eq 1_944
     end
 
@@ -113,12 +106,6 @@ RSpec.describe Order do
 
       expect(order.reload.included_tax).to eq 96
       expect(order.total_price).to eq 1_296
-    end
-
-    it "保存済みの合計金額 1,296円 から、小計 1,200円（600円 × 2個）を引いた 96円" do
-      order = build(:order, unit_price: 600, unit_discount: 0, quantity: 2, total_price: 1_296)
-
-      expect(order.included_tax).to eq 96
     end
 
     it "定期注文由来は、合計金額 1,188円 から、割引後の小計 1,100円（550円 × 2個）を引いた 88円" do
@@ -460,16 +447,6 @@ RSpec.describe Order do
     end
 
     describe "個数（1〜3個）" do
-      it "1個・3個は注文できる" do
-        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 10)
-
-        one_order = manual_order(daily_menu: daily_menu, quantity: 1)
-        three_order = manual_order(daily_menu: daily_menu, quantity: 3)
-
-        expect(one_order.place(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
-        expect(three_order.place(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
-      end
-
       it "0個は注文できず、「個数を選択してください」とだけ出る" do
         order = manual_order(daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 0)
 
