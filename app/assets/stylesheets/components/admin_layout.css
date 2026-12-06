@@ -27,6 +27,29 @@
   opacity: 0.7;
 }
 
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-left: 3px solid transparent;
+  color: var(--color-admin-side-link);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.admin-nav-link[aria-current="page"] {
+  border-left-color: var(--color-accent);
+  background: var(--color-admin-side-current);
+  color: var(--color-admin-side-text);
+  font-weight: bold;
+}
+
 .admin-logout-form {
   margin-top: auto;
 }
@@ -53,9 +76,36 @@
   margin-bottom: var(--space-4);
 }
 
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
 .admin-title {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   font-size: 20px;
+}
+
+.admin-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.admin-empty {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  color: var(--color-muted);
+  font-size: 14px;
+  text-align: center;
 }
 
 @media (width < 768px) {
@@ -74,6 +124,25 @@
   .admin-logo {
     padding: var(--space-3) var(--space-4);
     font-size: 16px;
+  }
+
+  /* ロゴとログアウトを1行目に、ナビを2行目に置く。ナビが増えたら、ナビの中だけ横にスクロールする */
+  .admin-nav {
+    flex: 0 0 100%;
+    flex-direction: row;
+    order: 1;
+    overflow-x: auto;
+  }
+
+  .admin-nav-link {
+    flex: 0 0 auto;
+    border-bottom: 3px solid transparent;
+    border-left: 0;
+    white-space: nowrap;
+  }
+
+  .admin-nav-link[aria-current="page"] {
+    border-bottom-color: var(--color-accent);
   }
 
   .admin-logout-form {
