@@ -24,10 +24,13 @@ class DailyMenu < ApplicationRecord
   validate :bento_type_must_be_unique_on_served_on
 
   # 注文を受け付ける提供日の範囲。当日の締切を過ぎていたら、翌日から
+  # 締切は「10:00:00 ちょうどは受け付け、10:00:01 から締切後」なので、秒未満を切り捨ててから比べる
   def self.orderable_dates(at = Time.current)
-    today = at.to_date
+    # UTC の時刻を渡されても、日本時間の日付で決める
+    now = at.in_time_zone.change(usec: 0)
+    today = now.to_date
     deadline = today.in_time_zone.change(hour: ORDER_DEADLINE_HOUR)
-    first_date = at > deadline ? today.next_day : today
+    first_date = now > deadline ? today.next_day : today
 
     first_date..(today + ORDERABLE_DAYS_AHEAD)
   end
