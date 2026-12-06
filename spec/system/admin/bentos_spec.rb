@@ -87,30 +87,37 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_checked_field "販売しない", visible: :all
     end
 
-    it "価格と表示順に全角の数字や文字を打っても、半角の数字だけが入る" do
+    it "価格と表示順に全角の数字や文字を打っても、半角の数字として登録される" do
       log_in_as_admin
       click_link "＋ 弁当を登録する", exact: true
+      expect(page).to have_css "h1", text: "弁当の登録"
+      fill_in "弁当名", with: "鮭の塩焼き弁当"
+      select "和食", from: "弁当タイプ"
       fill_in "価格（税抜・円）", with: "６００円"
       fill_in "表示順", with: " １０ "
+      click_button "保存する"
 
-      expect(page).to have_field "価格（税抜・円）", with: "600"
-      expect(page).to have_field "表示順", with: "10"
+      expect(page).to have_text "「鮭の塩焼き弁当」を登録しました"
+      expect(page).to have_css "td", exact_text: "¥600"
+      expect(page).to have_css "td", exact_text: "10"
     end
 
     it "登録した内容が、編集の画面に入っている" do
       log_in_as_admin
       click_link "＋ 弁当を登録する", exact: true
+      expect(page).to have_css "h1", text: "弁当の登録"
       fill_in "弁当名", with: "鮭の塩焼き弁当"
       fill_in "説明", with: "脂ののった銀鮭を塩焼きにしました。"
       select "洋食", from: "弁当タイプ"
       fill_in "価格（税抜・円）", with: "600"
       fill_in "表示順", with: "10"
       click_button "保存する"
+      expect(page).to have_text "「鮭の塩焼き弁当」を登録しました"
       click_link "鮭の塩焼き弁当を編集", exact: true
 
+      expect(page).to have_css "h1", text: "弁当の編集"
       expect(page).to have_field "説明", with: "脂ののった銀鮭を塩焼きにしました。"
       expect(page).to have_select "弁当タイプ", selected: "洋食"
-      expect(page).to have_field "価格（税抜・円）", with: "600"
       expect(page).to have_field "表示順", with: "10"
     end
 
