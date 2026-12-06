@@ -43,6 +43,10 @@ class Order < ApplicationRecord
   # 検証ではなく述語（changeable_by_user?）にする
   validate :changed_quantity_must_be_within_limits, on: :quantity_change
 
+  # 管理者がステータスを変えるとき（change_status）だけ確かめる条件
+  # キャンセル済から注文済・受取済に戻すと、この注文の個数が、残数と同じ提供日の合計に数え直される。そのときだけ確かめる
+  validate :restored_quantity_must_be_within_limits, on: :status_change
+
   # 入力を渡さないときは、1個を選んだ状態にする
   def self.build_manual(user:, daily_menu:, attributes: { quantity: QUANTITIES.first })
     new(attributes) do |order|
@@ -102,7 +106,7 @@ class Order < ApplicationRecord
   # changeable_by_user? が false で断ったときは、個数の条件を判定せず、errors にも何も入れない
   def change_quantity(new_quantity, at:)
     transaction do
-      lock_for_quantity_change
+      lock_with_user_and_daily_menu
       changeable_by_user?(at) && save_quantity(new_quantity)
     end
   end
@@ -113,6 +117,17 @@ class Order < ApplicationRecord
     # 管理者が同時にステータスを変えることがあるので、この注文の行をロックして読み直してから、いまのステータスを確かめる
     with_lock do
       changeable_by_user?(at) && update!(status: :canceled)
+    end
+  end
+
+  # 管理者は締切のあとでも変えられる（課題の 2-5 に時刻の条件が無い）ので、時刻を受け取らない
+  # 変えたら true、断ったら false を返す（理由は errors に入る）。合計金額は書き換えない
+  def change_status(new_status)
+    transaction do
+      # キャンセル済から戻す変更かどうかは、ロックして読み直したあとのステータスで決まるので、どの変更でも同じロックを取る
+      lock_with_user_and_daily_menu
+      self.status = new_status
+      save(context: :status_change)
     end
   end
 
@@ -202,17 +217,18 @@ class Order < ApplicationRecord
     end
   end
 
-  def lock_for_quantity_change
+  # 個数の変更と、管理者のステータスの変更で使う
+  def lock_with_user_and_daily_menu
     # ロックの順番と理由は place と同じ（利用者 → 日別献立）
     user.lock!
     daily_menu.lock!
-    # 管理者が同時にステータスを変えることがあるので、この注文の行もロックして読み直してから、いまのステータスを確かめる
+    # 利用者と管理者が同時に同じ注文を変えることがあるので、この注文の行もロックして読み直してから、いまのステータスを確かめる
     lock!
   end
 
   # 金額は、注文のときに控えた単価・割引単価で計算し直す。弁当の現在の価格は使わない（課題の 1-4）
   def save_quantity(new_quantity)
-    # lock! は、保存していない変更があると例外になるので、個数はロック（lock_for_quantity_change）のあとに代入する
+    # lock! は、保存していない変更があると例外になるので、個数はロック（lock_with_user_and_daily_menu）のあとに代入する
     self.quantity = new_quantity
     self.total_price = total_for(quantity) if quantity_selectable?
     save(context: :quantity_change)
@@ -252,5 +268,32 @@ class Order < ApplicationRecord
     else
       errors.add(:quantity, :change_daily_limit_reached, limit: DAILY_QUANTITY_LIMIT, others: others)
     end
+  end
+
+  def restored_quantity_must_be_within_limits
+    # 3つ以外の値を渡されたときは、どちらにも当たらない（enum の検証が理由を出す）
+    return unless status_in_database == "canceled" && (ordered? || received?)
+
+    restored_quantity_must_be_within_remaining
+    restored_quantity_must_be_within_daily_limit
+  end
+
+  def restored_quantity_must_be_within_remaining
+    # 定期注文由来の注文は、生成のときと同じく、残数を見ない（課題の 3-3）
+    return if subscription_id?
+
+    remaining = daily_menu.remaining_quantity
+    return if quantity <= remaining
+
+    errors.add(:base, :restore_exceeds_remaining, remaining: remaining, quantity: quantity)
+  end
+
+  # 合計3個までは、定期注文由来の注文にも当てる（生成のときも、3個を超える設定はスキップする。課題の 3-3・3-5）
+  def restored_quantity_must_be_within_daily_limit
+    # この注文は DB ではキャンセル済なので、合計には入っていない
+    others = user.ordered_quantity_on(daily_menu.served_on)
+    return if others + quantity <= DAILY_QUANTITY_LIMIT
+
+    errors.add(:base, :restore_exceeds_daily_limit, limit: DAILY_QUANTITY_LIMIT, others: others, quantity: quantity)
   end
 end
