@@ -125,7 +125,8 @@ PostPresenter.new(post).display_caption
 - 原則：`params.expect(post: [:caption, :photo])` と書く
 - 理由：形の違うパラメータが来たら 400 になり、想定外の値で例外にならない
 - 代わりにどうするか：`params.require(:post).permit(...)` は新しく書かない
-- 許可していない値が来たら：開発・テストでは例外にする（`action_on_unpermitted_parameters`。4.14）。本番は Rails の既定のままで、許可していない値は使われずに捨てられる
+- 許可していない値が来たら：どの環境でも、使われずに捨てられる（Rails の既定）。例外にする設定（`action_on_unpermitted_parameters = :raise`）は `params.permit` にだけ効き、`params.expect` には効かないので入れない（Rails 8.1 で確かめた）
+- 許可リストの抜けに気づくには：保存した値を、画面で確かめるテストを書く（例：登録のあとに編集の画面を開き、入力した値が入っていることを確かめる）
 
 ### 2-4. その他の Controller のルール
 | ルール | 代わりにどうするか | 番号 |

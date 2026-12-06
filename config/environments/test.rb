@@ -51,9 +51,6 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 
-  # 許可し忘れたパラメータは、既定では黙って捨てられて気づけないので、例外にする
-  config.action_controller.action_on_unpermitted_parameters = :raise
-
   # N+1 があればテストを落とす
   config.after_initialize do
     Bullet.enable = true
