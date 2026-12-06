@@ -23,6 +23,7 @@ class DailyMenu < ApplicationRecord
                        allow_blank: true
   validate :bento_type_must_be_unique_on_served_on
   validate :served_on_and_bento_must_be_unchanged_when_orders_exist, on: :update
+  validate :capacity_must_cover_manual_orders, on: :update, if: :capacity_changed?
 
   # 注文を受け付ける提供日の範囲。当日の締切を過ぎていたら、翌日から
   # 締切は「10:00:00 ちょうどは受け付け、10:00:01 から締切後」なので、秒未満を切り捨ててから比べる
@@ -50,6 +51,11 @@ class DailyMenu < ApplicationRecord
   def ordered_quantity
     # 先読みした注文をそのまま使えるように、SQL の sum(:quantity) ではなく、読み込んだ注文を足す
     not_canceled_orders.sum(&:quantity)
+  end
+
+  # 提供数上限は手動注文の受付枠なので、上限と比べるのは手動注文だけ。定期注文由来の注文（subscription_id がある）は足さない
+  def manual_ordered_quantity
+    not_canceled_orders.reject(&:subscription_id).sum(&:quantity)
   end
 
   def remaining_quantity
@@ -97,5 +103,15 @@ class DailyMenu < ApplicationRecord
 
     errors.add(:served_on, :fixed_by_orders) if served_on_changed?
     errors.add(:bento, :fixed_by_orders) if bento_id_changed?
+  end
+
+  # 受け付けた手動注文の分は、提供数上限の中に残す。合計とちょうど同じ値にはできる
+  # 定期注文由来の注文まで比べると、上限を超えて生成された献立（課題の 3-3）の提供数上限を変えられなくなる
+  def capacity_must_cover_manual_orders
+    # 空・小数・範囲の外は、提供数上限の検証が理由を出す
+    return if capacity.nil? || errors.include?(:capacity)
+
+    quantity = manual_ordered_quantity
+    errors.add(:capacity, :below_manual_orders, quantity: quantity) if capacity < quantity
   end
 end

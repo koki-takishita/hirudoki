@@ -220,6 +220,114 @@ RSpec.describe DailyMenu do
     end
   end
 
+  describe "手動注文の個数の合計（manual_ordered_quantity）" do
+    it "キャンセル済みと定期注文由来を除いて足す（注文済 2 ＋ 受取済 1 ＝ 3。キャンセル済 3 と定期注文由来 2 は足さない）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, status: "ordered", quantity: 2)
+      create(:order, daily_menu: daily_menu, status: "received", quantity: 1)
+      create(:order, daily_menu: daily_menu, status: "canceled", quantity: 3)
+      create(:order, daily_menu: daily_menu, subscription: create(:subscription), quantity: 2)
+
+      expect(daily_menu.manual_ordered_quantity).to eq 3
+    end
+  end
+
+  describe "提供数上限の変更と、受け付けた手動注文" do
+    it "手動注文の合計（2個＋3個＝5個）とちょうど同じ 5 にはできる" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      daily_menu.capacity = 5
+
+      expect(daily_menu).to be_valid
+    end
+
+    it "手動注文の合計（2個＋3個＝5個）より1つ小さい 4 にはできない" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      daily_menu.capacity = 4
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq ["提供数上限は、受け付けた手動注文の合計（5個）以上にしてください"]
+    end
+
+    it "キャンセル済みの手動注文は数えない（注文済 2個とキャンセル済 3個なら、2 にできて、1 にはできない）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3, status: "canceled")
+
+      daily_menu.capacity = 2
+      expect(daily_menu).to be_valid
+
+      daily_menu.capacity = 1
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq ["提供数上限は、受け付けた手動注文の合計（2個）以上にしてください"]
+    end
+
+    it "受取済の手動注文は数える（受取済 2個なら、1 にはできない）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2, status: "received")
+
+      daily_menu.capacity = 1
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq ["提供数上限は、受け付けた手動注文の合計（2個）以上にしてください"]
+    end
+
+    it "定期注文由来の注文は数えない（手動 2個と定期注文由来 3個なら、2 にできて、1 にはできない）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3, subscription: create(:subscription))
+
+      daily_menu.capacity = 2
+      expect(daily_menu).to be_valid
+
+      daily_menu.capacity = 1
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq ["提供数上限は、受け付けた手動注文の合計（2個）以上にしてください"]
+    end
+
+    it "定期注文由来の注文が上限を超えている献立（上限 2 に定期注文由来 3個）でも、提供数上限を変えられる" do
+      daily_menu = create(:daily_menu, capacity: 2)
+      create(:order, daily_menu: daily_menu, quantity: 3, subscription: create(:subscription))
+
+      daily_menu.capacity = 0
+
+      expect(daily_menu).to be_valid
+    end
+
+    it "ほかの献立の手動注文は数えない" do
+      daily_menu = create(:daily_menu, capacity: 10, served_on: Date.new(2026, 12, 8))
+      other_menu = create(:daily_menu, capacity: 10, served_on: Date.new(2026, 12, 9))
+      create(:order, daily_menu: other_menu, quantity: 3)
+
+      daily_menu.capacity = 0
+
+      expect(daily_menu).to be_valid
+    end
+
+    # 比べるのは、提供数上限を変えるときだけ。もう下回っている献立（同時の操作で起こりうる）の保存までは止めない
+    it "提供数上限を変えなければ、手動注文の合計（3個）を下回っている献立（上限 1）も検証を通る" do
+      daily_menu = create(:daily_menu, capacity: 1)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+
+      expect(daily_menu).to be_valid
+    end
+
+    it "提供数上限が空のときは、必須の理由だけを出す" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+
+      daily_menu.capacity = ""
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq ["提供数上限を入力してください"]
+    end
+  end
+
   describe "削除" do
     it "注文がある日別献立は削除できない（キャンセル済みの注文でも）" do
       daily_menu = create(:daily_menu)

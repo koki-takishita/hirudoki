@@ -67,6 +67,8 @@ ja:
               required: 弁当を選択してください
               bento_type_taken: 同じ弁当タイプの献立が、この提供日にすでに登録されています
               fixed_by_orders: 注文があるため、弁当は変更できません
+            capacity:
+              below_manual_orders: は、受け付けた手動注文の合計（%{quantity}個）以上にしてください
             base:
               restrict_dependent_destroy:
                 has_many: 注文があるため、削除できません
