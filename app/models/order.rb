@@ -70,6 +70,35 @@ class Order < ApplicationRecord
     end
   end
 
+  # 利用者が個数の変更・キャンセルをできるのは、注文済の注文の、締切まで（課題の 1-4・3-1）
+  # 非販売の弁当・無効な配達エリア・提供日の範囲は見ない（新しく注文を受け付けるときだけの条件）
+  def changeable_by_user?(at)
+    ordered? && !deadline_passed?(at)
+  end
+
+  # changeable_by_user? が false になる理由を、errors に入れる（true のときは、何も入れない）
+  # 検証（validate）にしないのは、検証は引数を取れず、判定に使う時刻を渡せないため
+  def add_unchangeable_error(at)
+    if !ordered?
+      errors.add(:base, :not_ordered)
+    elsif deadline_passed?(at)
+      errors.add(:base, :change_deadline_passed)
+    end
+  end
+
+  # キャンセルしたら true、断ったら false を返す（理由は errors に入る）。合計金額は書き換えない（請求から外すのは billed_amount）
+  def cancel(at:)
+    # 管理者が同時にステータスを変えることがあるので、この注文の行をロックして読み直してから、いまのステータスを確かめる
+    with_lock do
+      if changeable_by_user?(at)
+        update!(status: :canceled)
+      else
+        add_unchangeable_error(at)
+        false
+      end
+    end
+  end
+
   def subtotal_for(quantity)
     # 割引単価が単価より大きくても、マイナスの金額にしない（課題の 3-4）
     [unit_price - unit_discount, 0].max * quantity
@@ -97,13 +126,16 @@ class Order < ApplicationRecord
     QUANTITIES.cover?(quantity)
   end
 
-  # 締切（提供日当日の 10:00。課題の 3-1）と、当日〜14日先（3-5）。境目は、献立一覧と同じ DailyMenu.orderable_dates で決める
-  def served_on_must_be_orderable
-    orderable_dates = DailyMenu.orderable_dates(@placed_at)
+  # 締切は、提供日当日の 10:00（課題の 3-1）。境目（10:00:00 ちょうどは締切の前）は、献立一覧と同じ DailyMenu.orderable_dates で決める
+  def deadline_passed?(at)
+    daily_menu.served_on < DailyMenu.orderable_dates(at).first
+  end
 
-    if daily_menu.served_on < orderable_dates.first
+  # 締切（課題の 3-1）と、当日〜14日先（3-5）
+  def served_on_must_be_orderable
+    if deadline_passed?(@placed_at)
       errors.add(:base, :deadline_passed)
-    elsif daily_menu.served_on > orderable_dates.last
+    elsif daily_menu.served_on > DailyMenu.orderable_dates(@placed_at).last
       errors.add(:base, :served_on_too_far, days: DailyMenu::ORDERABLE_DAYS_AHEAD)
     end
   end

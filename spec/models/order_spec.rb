@@ -712,6 +712,182 @@ RSpec.describe Order do
     end
   end
 
+  # 提供日は 2026/12/03（木）。締切は、その日の 10:00
+  describe "利用者が個数の変更・キャンセルをできるか（changeable_by_user?）" do
+    it "注文済の注文は、提供日の前日と、当日の 10:00:00 ちょうどまでは、できる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 2, 23, 59, 59))).to be true
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 59, 59))).to be true
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 10, 0, 0))).to be true
+    end
+
+    it "秒未満は切り捨てて比べるので、当日の 10:00:00.9 は、できる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 10, 0, 0.9))).to be true
+    end
+
+    it "注文済の注文でも、当日の 10:00:01 と、提供日の翌日は、できない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+      expect(order.changeable_by_user?(Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
+    end
+
+    it "受取済・キャンセル済の注文は、締切の前でも、できない" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      received_order = create(:order, daily_menu: daily_menu, status: "received")
+      canceled_order = create(:order, daily_menu: daily_menu, status: "canceled")
+
+      expect(received_order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+      expect(canceled_order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+    end
+
+    # 注文を受け付ける提供日（当日〜14日先）は、新しい注文だけの条件（課題の 1-4 は、条件を 3-2 と 3-5 の個数に限っている）
+    it "提供日が15日より先の注文（定期注文の生成より前に作られたものなど）でも、できる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.changeable_by_user?(Time.zone.local(2026, 11, 1, 9, 0, 0))).to be true
+    end
+  end
+
+  describe "利用者が個数の変更・キャンセルをできない理由を入れる（add_unchangeable_error）" do
+    it "できるとき（注文済で、当日の 10:00:00 ちょうど）は、何も入らない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      order.add_unchangeable_error(Time.zone.local(2026, 12, 3, 10, 0, 0))
+
+      expect(order.errors).to be_empty
+    end
+
+    it "締切を過ぎていると、「受付期限を過ぎたため、個数の変更・キャンセルはできません」と入る" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      order.add_unchangeable_error(Time.zone.local(2026, 12, 3, 10, 0, 1))
+
+      expect(order.errors.full_messages).to eq ["受付期限を過ぎたため、個数の変更・キャンセルはできません"]
+    end
+
+    it "受取済の注文は、受取済かキャンセル済のためと入る（締切も過ぎているときも、こちらだけ）" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "received")
+
+      order.add_unchangeable_error(Time.zone.local(2026, 12, 3, 10, 0, 1))
+
+      expect(order.errors.full_messages).to eq ["すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"]
+    end
+  end
+
+  describe "利用者がキャンセルする（cancel）" do
+    it "注文済の注文を締切の前にキャンセルすると、キャンセル済になり、true を返す" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "当日の 10:00:00 ちょうどは、キャンセルできる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 10, 0, 0))).to be true
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "当日の 10:00:01 は、キャンセルできず、理由が入り、注文済のまま" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+      expect(order.errors.full_messages).to eq ["受付期限を過ぎたため、個数の変更・キャンセルはできません"]
+      expect(order.reload.status).to eq "ordered"
+    end
+
+    it "提供日の前日はキャンセルでき、提供日の翌日はキャンセルできない" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      day_before_order = create(:order, daily_menu: daily_menu)
+      day_after_order = create(:order, daily_menu: daily_menu)
+
+      expect(day_before_order.cancel(at: Time.zone.local(2026, 12, 2, 15, 0, 0))).to be true
+      expect(day_after_order.cancel(at: Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
+    end
+
+    it "受取済の注文は、締切の前でもキャンセルできず、理由が入り、受取済のまま" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "received")
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+      expect(order.errors.full_messages).to eq ["すでに受取済かキャンセル済の注文のため、個数の変更・キャンセルはできません"]
+      expect(order.reload.status).to eq "received"
+    end
+
+    it "キャンセル済の注文は、もう一度キャンセルできない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), status: "canceled")
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+    end
+
+    # 画面を開いたあとに、管理者が受取済に変えたとき。手元の注文は「注文済」のままなので、行をロックして読み直してから確かめる
+    it "読み込んだあとに、別の操作で受取済に変わっていた注文は、キャンセルできず、受取済のまま" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      described_class.find(order.id).update!(status: "received")
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+      expect(order.reload.status).to eq "received"
+    end
+
+    it "キャンセルしても、合計金額（1,296円）と個数（2個）は変わらない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                             quantity: 2, unit_price: 600, total_price: 1_296)
+
+      order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(order.reload).to have_attributes(status: "canceled", quantity: 2, total_price: 1_296)
+    end
+
+    it "キャンセルすると、その個数は残数に戻る（上限 5 に 2個の献立は、残数 3 → 5）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 5)
+      order = create(:order, daily_menu: daily_menu, quantity: 2)
+
+      order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(described_class.find(order.id).daily_menu.remaining_quantity).to eq 5
+    end
+
+    it "キャンセルすると、その個数は、同じ提供日の合計にも数えない（3個 → 0個）" do
+      user = create(:user)
+      order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 3)
+
+      order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+
+      expect(user.ordered_quantity_on(Date.new(2026, 12, 3))).to eq 0
+    end
+
+    it "非販売になった弁当・無効になった配達エリアの注文でも、キャンセルできる" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, for_sale: false))
+      order = create(:order, daily_menu: daily_menu, delivery_area: create(:delivery_area, active: false))
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "定期注文由来の注文も、キャンセルできる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                             subscription: create(:subscription), unit_discount: 50)
+
+      expect(order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+    end
+
+    it "この注文の行だけをロックする（利用者・日別献立の行はロックしない）" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      sqls = []
+      record_sql = ->(*, payload) { sqls << payload[:sql] }
+
+      ActiveSupport::Notifications.subscribed(record_sql, "sql.active_record") do
+        order.cancel(at: Time.zone.local(2026, 12, 3, 9, 0, 0))
+      end
+
+      expect(sqls.grep(/FOR UPDATE/).map { |sql| sql[/FROM "(\w+)"/, 1] }).to eq %w[orders]
+    end
+  end
+
   describe "提供日がその月の注文（served_in_month）" do
     it "月の最初の日と最後の日の注文は入り、前の月の末日と次の月の1日の注文は入らない" do
       first_day = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))
