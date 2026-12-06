@@ -18,6 +18,27 @@ class Subscription < ApplicationRecord
   validates :active, inclusion: { in: [true, false] }
   validate :delivery_area_must_be_active
 
+  # 定期注文の生成の対象になる設定。有効で、曜日が対象日と同じもの（課題の 3-3）
+  scope :to_generate_on, ->(date) { where(active: true, day_of_week: date.wday) }
+
+  # 生成で割り当てる日別献立。その日の、同じ弁当タイプで、販売中の弁当の献立。無ければ nil
+  # 同じ提供日に同じ弁当タイプの献立は1件まで（日別献立と弁当の検証）なので、1件に決まる
+  def daily_menu_on(date)
+    DailyMenu.for_sale.where(served_on: date, bentos: { bento_type: bento_type }).order(:id).first
+  end
+
+  # その日の生成でスキップする理由。生成できるなら nil。当たった理由のうち、最初の1つを返す
+  # 生成済みを最初に確かめる。あとにすると、2回目の実行で、1回目に生成した注文を合計に数えて「3個を超える」になる
+  def skip_reason_on(date)
+    # キャンセル済みの注文も「ある」と数える（作り直さない）
+    return :already_generated if orders.served_on(date).exists?
+    return :no_daily_menu if daily_menu_on(date).nil?
+    return :delivery_area_inactive unless delivery_area.active?
+
+    # 合計には、キャンセル済みを数えない（手動注文の「同じ提供日は合計3個まで」と同じ数え方）
+    :exceeds_daily_limit if user.ordered_quantity_on(date) + quantity > Order::DAILY_QUANTITY_LIMIT
+  end
+
   private
 
   # 登録のあとで配達エリアが無効になった設定も、有効なエリアを選び直すまで保存できない

@@ -63,6 +63,11 @@ Metrics/AbcSize:
   Exclude:
     - "db/migrate/*.rb"
 
+# 注文のモデル（Order）が既定の100行を超えるため、150行まで認める
+# 受け付けの条件を別のファイルに分けるかどうかは、個数の変更を作るときに判断する
+Metrics/ClassLength:
+  Max: 150
+
 # 入力値・期待値をベタ書きにし、準備・実行・検証を1つの例に書くため（docs/style.md 4-2）、例の長さは少し緩める
 RSpec/ExampleLength:
   Max: 15

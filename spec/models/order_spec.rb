@@ -233,6 +233,47 @@ RSpec.describe Order do
     end
   end
 
+  describe "定期注文設定から注文を組み立てる（build_from_subscription）" do
+    it "利用者・個数・配達エリア・配達先住所は設定の値で、生成元の設定を持つ" do
+      delivery_area = create(:delivery_area)
+      subscription = create(:subscription, quantity: 2, delivery_area: delivery_area, delivery_address: "渋谷区神南1-2-3")
+      daily_menu = create(:daily_menu)
+
+      order = described_class.build_from_subscription(subscription, daily_menu)
+
+      expect(order).to have_attributes(user: subscription.user, subscription: subscription, daily_menu: daily_menu,
+                                       quantity: 2, delivery_area: delivery_area, delivery_address: "渋谷区神南1-2-3")
+      expect(order).to be_new_record
+    end
+
+    it "単価に弁当の価格（600円）、割引単価に 50 を入れ、合計金額は (600 − 50) × 2 ＋ 消費税 88 ＝ 1,188円" do
+      subscription = create(:subscription, quantity: 2)
+      daily_menu = create(:daily_menu, bento: create(:bento, price: 600))
+
+      order = described_class.build_from_subscription(subscription, daily_menu)
+
+      expect(order).to have_attributes(unit_price: 600, unit_discount: 50, total_price: 1188, status: "ordered")
+    end
+
+    it "弁当の価格が割引額より安い（30円）ときは、合計金額は 0円" do
+      subscription = create(:subscription, quantity: 3)
+      daily_menu = create(:daily_menu, bento: create(:bento, price: 30))
+
+      order = described_class.build_from_subscription(subscription, daily_menu)
+
+      expect(order).to have_attributes(unit_price: 30, unit_discount: 50, total_price: 0)
+    end
+
+    it "締切のあとや残数 0 でも、そのまま保存できる（受け付けるときだけの条件は確かめない）" do
+      subscription = create(:subscription, quantity: 2)
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7), capacity: 0)
+
+      order = described_class.build_from_subscription(subscription, daily_menu)
+
+      expect(order.save).to be true
+    end
+  end
+
   describe "直近の注文の配達エリアと配達先住所を入れる（use_latest_delivery）" do
     it "作成日時がいちばん新しい注文の値が入る。古い注文の値は入らない" do
       user = create(:user)
