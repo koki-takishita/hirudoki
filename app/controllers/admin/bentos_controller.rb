@@ -17,7 +17,7 @@ class Admin
       @bento = Bento.new(bento_params)
 
       if @bento.save
-        redirect_to admin_bentos_path, notice: t("admin.bentos.create.success", name: @bento.name)
+        redirect_to admin_bentos_path, notice: t("admin.bentos.create.success")
       else
         render :new, status: :unprocessable_content
       end
@@ -25,7 +25,7 @@ class Admin
 
     def update
       if @bento.update(bento_params)
-        redirect_to admin_bentos_path, notice: t("admin.bentos.update.success", name: @bento.name)
+        redirect_to admin_bentos_path, notice: t("admin.bentos.update.success")
       else
         render :edit, status: :unprocessable_content
       end
@@ -34,7 +34,7 @@ class Admin
     # 削除できない弁当は destroy が false を返すので、結果で出し分ける（destroy! だと例外になり、エラーの画面になる）
     def destroy
       if @bento.destroy
-        redirect_to admin_bentos_path, notice: t("admin.bentos.destroy.success", name: @bento.name), status: :see_other
+        redirect_to admin_bentos_path, notice: t("admin.bentos.destroy.success"), status: :see_other
       else
         redirect_to admin_bentos_path, alert: @bento.errors.full_messages.to_sentence, status: :see_other
       end

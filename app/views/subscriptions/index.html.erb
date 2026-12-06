@@ -1,9 +1,8 @@
 <% content_for :title, "定期注文 | ひるどき" %>
 
-<% if flash[:stopped_day_of_week] %>
+<% if flash[:subscription_stopped] %>
   <p class="flash" role="status">
-    <%= t("subscriptions.saved.stopped_html", day_of_week_name: day_of_week_name(flash[:stopped_day_of_week]),
-                                              mypage_link: link_to("マイページ", mypage_path)) %>
+    <%= t("subscriptions.saved.stopped_html", mypage_link: link_to("マイページ", mypage_path)) %>
   </p>
 <% end %>
 

@@ -58,7 +58,7 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "20"
       click_button "保存する"
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を登録しました"
+      expect(page).to have_text "日別献立を登録しました"
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "2026年12月8日（火）"
         expect(page).to have_css "td", exact_text: "和食"
@@ -117,7 +117,7 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "30"
       click_button "保存する"
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を更新しました"
+      expect(page).to have_text "日別献立を更新しました"
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "30"
       end
@@ -135,7 +135,7 @@ RSpec.describe "日別献立の管理" do
         click_button "2026年12月8日（火）の鮭の塩焼き弁当を削除"
       end
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を削除しました"
+      expect(page).to have_text "日別献立を削除しました"
       expect(page).to have_text "日別献立はまだ登録されていません"
     end
 
@@ -165,7 +165,7 @@ RSpec.describe "日別献立の管理" do
       select "デミグラスハンバーグ弁当（洋食）", from: "弁当"
       fill_in "提供数上限", with: "20"
       click_button "保存する"
-      expect(page).to have_text "2026年12月8日（火）の「デミグラスハンバーグ弁当」を登録しました"
+      expect(page).to have_text "日別献立を登録しました"
       click_link "2026年12月8日（火）のデミグラスハンバーグ弁当を編集", exact: true
 
       expect(page).to have_css "h1", text: "日別献立の編集"

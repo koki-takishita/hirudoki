@@ -57,7 +57,7 @@ RSpec.describe "定期注文設定" do
       fill_in "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
       accept_confirm("この内容で保存します。よろしいですか？") { click_button "この内容で保存する" }
 
-      expect(page).to have_text "月曜日の定期注文を保存しました"
+      expect(page).to have_css "[role='status']", exact_text: "定期注文を保存しました"
       within "li", text: "月" do
         expect(page).to have_text "ヘルシー 2個"
         expect(page).to have_text "利用中"
@@ -140,8 +140,9 @@ RSpec.describe "定期注文設定" do
       fill_in "配達先住所", with: "渋谷区神南1-2-3"
       accept_confirm { click_button "この内容で保存する" }
 
-      expect(page).to have_text "金曜日の定期注文を停止しました。すでに入った注文は、そのまま届きます。" \
-                                "不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください"
+      expect(page).to have_css "[role='status']",
+                               exact_text: "定期注文を停止しました。すでに入った注文は、そのまま届きます。" \
+                                           "不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください"
       within "li", text: "金" do
         expect(page).to have_text "和食 1個"
         expect(page).to have_text "停止中"
@@ -255,7 +256,7 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_text "「停止する」で保存すると"
       accept_confirm("この内容で保存します。よろしいですか？") { click_button "この内容で保存する" }
 
-      expect(page).to have_text "月曜日の定期注文を停止しました。すでに入った注文は、そのまま届きます。"
+      expect(page).to have_text "定期注文を停止しました。すでに入った注文は、そのまま届きます。"
       within("li", text: "月") { expect(page).to have_text "ヘルシー 2個 停止中" }
     end
 
@@ -267,7 +268,7 @@ RSpec.describe "定期注文設定" do
       accept_confirm { click_button "この内容で保存する" }
 
       # タブバーにも「マイページ」があるので、案内の中のリンクを押す
-      within("[role='status']", text: "月曜日の定期注文を停止しました") { click_link "マイページ", exact: true }
+      within("[role='status']", text: "定期注文を停止しました") { click_link "マイページ", exact: true }
 
       expect(page).to have_css "h1", text: "マイページ"
       expect(page).to have_current_path mypage_path
@@ -279,7 +280,7 @@ RSpec.describe "定期注文設定" do
       visit edit_subscription_path(subscription)
       accept_confirm { click_button "この内容で保存する" }
 
-      expect(page).to have_css "[role='status']", text: "月曜日の定期注文を保存しました"
+      expect(page).to have_css "[role='status']", exact_text: "定期注文を保存しました"
       expect(page).to have_link "マイページ", count: 1
     end
 
@@ -297,7 +298,7 @@ RSpec.describe "定期注文設定" do
       fill_in "配達先住所", with: "渋谷区神南4-5-6"
       accept_confirm { click_button "この内容で保存する" }
 
-      expect(page).to have_text "水曜日の定期注文を保存しました"
+      expect(page).to have_text "定期注文を保存しました"
       within("li", text: "水") { expect(page).to have_text(/中華 3個 利用中\s+渋谷区神南一丁目・渋谷区神南4-5-6/) }
     end
 
@@ -334,7 +335,7 @@ RSpec.describe "定期注文設定" do
 
       select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
       accept_confirm { click_button "この内容で保存する" }
-      expect(page).to have_text "月曜日の定期注文を停止しました"
+      expect(page).to have_text "定期注文を停止しました"
     end
 
     it "フォームに曜日の項目を足して送っても、曜日は変わらない" do
@@ -349,7 +350,7 @@ RSpec.describe "定期注文設定" do
       JS
       accept_confirm { click_button "この内容で保存する" }
 
-      expect(page).to have_text "月曜日の定期注文を保存しました"
+      expect(page).to have_text "定期注文を保存しました"
       expect(subscription.reload.day_of_week).to eq 1
     end
 

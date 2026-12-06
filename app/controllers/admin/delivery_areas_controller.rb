@@ -16,8 +16,7 @@ class Admin
       @delivery_area = DeliveryArea.new(delivery_area_params)
 
       if @delivery_area.save
-        redirect_to admin_delivery_areas_path,
-                    notice: t("admin.delivery_areas.create.success", name: @delivery_area.name)
+        redirect_to admin_delivery_areas_path, notice: t("admin.delivery_areas.create.success")
       else
         render :new, status: :unprocessable_content
       end
@@ -25,8 +24,7 @@ class Admin
 
     def update
       if @delivery_area.update(delivery_area_params)
-        redirect_to admin_delivery_areas_path,
-                    notice: t("admin.delivery_areas.update.success", name: @delivery_area.name)
+        redirect_to admin_delivery_areas_path, notice: t("admin.delivery_areas.update.success")
       else
         render :edit, status: :unprocessable_content
       end
@@ -35,8 +33,7 @@ class Admin
     # 注文か定期注文設定から参照されている配達エリアは、モデルが削除を止めて理由を返す（課題の 3-7）
     def destroy
       if @delivery_area.destroy
-        redirect_to admin_delivery_areas_path,
-                    notice: t("admin.delivery_areas.destroy.success", name: @delivery_area.name), status: :see_other
+        redirect_to admin_delivery_areas_path, notice: t("admin.delivery_areas.destroy.success"), status: :see_other
       else
         redirect_to admin_delivery_areas_path, alert: @delivery_area.errors.full_messages.to_sentence,
                                                status: :see_other
