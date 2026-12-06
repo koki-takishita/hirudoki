@@ -73,12 +73,34 @@ RSpec.describe "利用者のログイン" do
       expect(page).to have_text "ログインしてください"
     end
 
+    it "利用者としてログイン中に管理者としてログインしても、利用者のログインは外れない" do
+      log_in_as_user
+      log_in_as_admin
+      visit root_path
+
+      expect(page).to have_css "h1", text: "献立"
+      expect(page).to have_button "ログアウト"
+    end
+
     it "管理者としてログイン中に利用者としてログインしても、管理者のログインは外れない" do
       log_in_as_admin
       log_in_as_user
       visit admin_root_path
 
       expect(page).to have_css "h1", text: "弁当"
+    end
+
+    it "管理者がログアウトしても、利用者のログインは外れない" do
+      log_in_as_user
+      log_in_as_admin
+      click_button "ログアウト"
+
+      expect(page).to have_text "ログアウトしました"
+
+      visit root_path
+
+      expect(page).to have_css "h1", text: "献立"
+      expect(page).to have_button "ログアウト"
     end
 
     it "利用者がログアウトしても、管理画面を開ける" do
