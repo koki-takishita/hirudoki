@@ -120,6 +120,7 @@ RSpec.describe "利用者の一覧・詳細" do
                      daily_menu: create(:daily_menu, served_on: Date.new(2026, 11, 30), bento: salmon))
       log_in_as_admin
       click_link "利用者", exact: true
+      expect(page).to have_css "h1", text: "利用者"
       click_link "山田 太郎", exact: true
 
       expect(page).to have_text "2026年12月の請求金額：¥1,296"
@@ -180,6 +181,20 @@ RSpec.describe "利用者の一覧・詳細" do
       expect(page).to have_text(/12月3日（木） 鮭の塩焼き弁当.*12月7日（月） 十六穀米と蒸し鶏のヘルシー弁当 定期 2 注文済 ¥1,231/m)
     end
 
+    it "同じ提供日の注文は、注文した順に並ぶ" do
+      user = create(:user)
+      hamburg_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western"))
+      salmon_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                        bento: create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese"))
+      create(:order, user: user, total_price: 648, daily_menu: salmon_menu)
+      create(:order, user: user, total_price: 734, daily_menu: hamburg_menu)
+      log_in_as_admin
+      visit admin_user_path(user)
+
+      expect(page).to have_text(/鮭の塩焼き弁当 1 注文済 ¥648.*デミグラスハンバーグ弁当 1 注文済 ¥734/m)
+    end
+
     it "その月の注文が無いと、請求金額は ¥0 で、「この月の注文はありません」と出る" do
       user = create(:user)
       create(:order, user: create(:user, email: "hanako@example.com"), total_price: 648,
@@ -196,7 +211,7 @@ RSpec.describe "利用者の一覧・詳細" do
       user = create(:user)
       log_in_as_admin
 
-      %w[abc 2026-13 2026-11abc 99999-01].each do |month|
+      %w[abc 2026-13 2026-00 2026-11abc 99999-01].each do |month|
         visit admin_user_path(user, month: month)
 
         expect(page).to have_text "2026年12月の請求金額：¥0"

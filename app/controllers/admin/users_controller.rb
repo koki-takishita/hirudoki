@@ -14,14 +14,13 @@ class Admin
 
     private
 
-    # 対象月は「2026-12」の形で受け取る。形が違う値・存在しない月が送られたら、エラーにせず今月にする
+    # 対象月は「2026-12」の形（年4桁と、01〜12 の月）で受け取る。ほかの値が送られたら、エラーにせず今月にする
+    # 形を先に確かめるのは、Date.strptime が「2026-11abc」「99999-01」も日付として読むため
     def selected_month
       month = params[:month].to_s
-      return Date.current unless month.match?(/\A\d{4}-\d{2}\z/)
+      return Date.current unless month.match?(/\A\d{4}-(0[1-9]|1[0-2])\z/)
 
       Date.strptime(month, "%Y-%m")
-    rescue Date::Error
-      Date.current
     end
   end
 end
