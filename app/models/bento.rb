@@ -24,8 +24,16 @@ class Bento < ApplicationRecord
                        allow_blank: true
   validates :for_sale, inclusion: { in: [true, false] }
   validate :image_must_be_acceptable
+  validate :bento_type_must_stay_unique_in_daily_menus, if: :bento_type_changed?
 
   private
+
+  # 同じ提供日に、同じ弁当タイプの献立は1件まで（課題の 2-3）。弁当タイプを変えると、日別献立の検証を通らずに重なりができる
+  def bento_type_must_stay_unique_in_daily_menus
+    served_dates = daily_menus.select(:served_on)
+    same_type_menus = DailyMenu.joins(:bento).where(served_on: served_dates, bentos: { bento_type: bento_type })
+    errors.add(:bento_type, :taken_in_daily_menus) if same_type_menus.where.not(bento_id: id).exists?
+  end
 
   # content_type は、Active Storage が中身の先頭を見て決めた値（名前を .jpg にした PDF は PDF と判定される）
   # 先頭を見ても種類が分からないファイル（テキストなど）は、名前と送られてきた種類で決まるので、.jpg なら通る
