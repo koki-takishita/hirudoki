@@ -35,6 +35,11 @@ class DailyMenu < ApplicationRecord
     first_date..(today + ORDERABLE_DAYS_AHEAD)
   end
 
+  # 提供日当日の 10:00:00（日本時間）。この時刻ちょうどまでは受け付ける
+  def order_deadline
+    served_on.in_time_zone.change(hour: ORDER_DEADLINE_HOUR)
+  end
+
   # 手動注文も、定期注文由来の注文も数える
   def ordered_quantity
     # 先読みした注文をそのまま使えるように、SQL の sum(:quantity) ではなく、読み込んだ注文を足す

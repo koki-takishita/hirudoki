@@ -24,6 +24,7 @@
   --color-admin-side-link: #ddd;
   --color-admin-side-muted: #bbb;
   --color-admin-side-current: rgb(255 255 255 / 12%);
+  --color-rating: #b35c00;
 
   /* 余白（4px 刻み） */
   --space-1: 4px;

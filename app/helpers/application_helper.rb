@@ -24,6 +24,12 @@ module ApplicationHelper
     dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
   end
 
+  # 5つのうち、点数の分を「★」、残りを「☆」にする。平均（4.5 など）は、四捨五入した数にする
+  def rating_stars(rating)
+    filled = rating.round
+    ("★" * filled) + ("☆" * (5 - filled))
+  end
+
   # 曜日の数字は Date#wday と同じ（日=0〜土=6）なので、rails-i18n の曜日の名前の並びをそのまま引ける
   def day_of_week_name(day_of_week)
     t("date.day_names")[day_of_week]
