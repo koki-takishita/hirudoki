@@ -327,6 +327,23 @@ RSpec.describe Subscription do
       expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to be_nil
     end
 
+    it "献立が無く、配達エリアも無効なら、理由は :no_daily_menu（献立を先に確かめる）" do
+      create(:daily_menu, served_on: Date.new(2026, 12, 7), bento: create(:bento, bento_type: "western"))
+      subscription = create(:subscription, bento_type: "japanese")
+      subscription.delivery_area.update!(active: false)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :no_daily_menu
+    end
+
+    it "配達エリアが無効で、合計も3個を超えるなら、理由は :delivery_area_inactive（配達エリアを先に確かめる）" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
+      subscription = create(:subscription, quantity: 1)
+      create(:order, user: subscription.user, daily_menu: daily_menu, quantity: 3)
+      subscription.delivery_area.update!(active: false)
+
+      expect(subscription.skip_reason_on(Date.new(2026, 12, 7))).to eq :delivery_area_inactive
+    end
+
     it "生成済みで、献立も無く、配達エリアも無効なら、理由は :already_generated（先に確かめる）" do
       subscription = create(:subscription, quantity: 3)
       create(:order, user: subscription.user, subscription: subscription, quantity: 3,

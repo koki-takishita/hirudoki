@@ -92,7 +92,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 1つの画面の中の、まとまりごとの見出し（請求金額、製造・配達） */
+/* 1つの画面の中の、まとまりごとの見出し（請求金額、製造・配達、定期注文の生成結果） */
 .admin-subtitle {
   margin: var(--space-6) 0 var(--space-2);
   font-size: 16px;
