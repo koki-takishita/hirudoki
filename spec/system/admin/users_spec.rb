@@ -58,14 +58,19 @@ RSpec.describe "利用者の一覧・詳細" do
       expect(page).to have_text(/あとから登録した人.*先に登録した人/m)
     end
 
-    it "登録日は日本時間の日付で出る" do
-      # 日本時間の 12/1 8:59 は、UTC では 11/30 23:59
-      create(:user, name: "山田 太郎", created_at: Time.zone.local(2026, 12, 1, 8, 59))
+    it "登録日は、一覧でも詳細でも、日本時間の日付で、月と日を 0 で埋めずに出る" do
+      # 日本時間の 2027/1/1 8:59 は、UTC では 2026/12/31 23:59
+      create(:user, name: "山田 太郎", created_at: Time.zone.local(2027, 1, 1, 8, 59))
       log_in_as_admin
       click_link "利用者", exact: true
 
       expect(page).to have_css "h1", text: "利用者"
-      expect(page).to have_css "td", exact_text: "2026年12月1日"
+      expect(page).to have_css "td", exact_text: "2027年1月1日"
+
+      click_link "山田 太郎", exact: true
+
+      expect(page).to have_css "h1", text: "山田 太郎"
+      expect(page).to have_css "dd", exact_text: "2027年1月1日"
     end
 
     it "一覧の氏名を押すと、その利用者の登録情報が出て、一覧へ戻れる" do
