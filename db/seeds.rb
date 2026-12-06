@@ -1,9 +1,7 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# 何回流しても同じ結果になるように書く（本番では、シードを変えたときだけ手で流す）
+
+# 管理者。画面からは作らないので、ここで用意する。メールアドレスとパスワードは README の「テストアカウント」と同じ
+Admin.find_or_create_by!(email: "admin@example.com") do |admin|
+  admin.name = "管理者"
+  admin.password = "meV>4Eg~v490pddb=CQZ"
+end

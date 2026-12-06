@@ -1,0 +1,17 @@
+ja:
+  activerecord:
+    models:
+      admin: 管理者
+    attributes:
+      admin:
+        name: 氏名
+        email: メールアドレス
+        password: パスワード
+  admin:
+    sessions:
+      login_required: ログインしてください
+      create:
+        success: ログインしました
+        failure: メールアドレスかパスワードが違います
+      destroy:
+        success: ログアウトしました

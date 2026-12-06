@@ -1,0 +1,35 @@
+/* 管理者ログインの画面。サイドバーを出さず、カードを画面の中央に置く */
+.admin-login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--space-4);
+  background: var(--color-bg-sub);
+}
+
+.admin-login {
+  width: 100%;
+  max-width: 360px;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.admin-login-logo {
+  margin: 0 0 var(--space-4);
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.admin-login-logo small {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.admin-login .flash {
+  margin-bottom: var(--space-4);
+}

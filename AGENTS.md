@@ -48,7 +48,7 @@ Rails 8.1（ERB＋Hotwire）、PostgreSQL。本番は Render。弁当の画像�
 - 理由：参考書の第4章をそのままルールにするため
 
 ### 権限は Controller の構造で守る
-- 全画面ログイン必須にし、見るだけの画面を `allow_unauthenticated_access only: %i[index show]` で開ける。ログインはメールアドレスとパスワード（作り方はログインを作るときに決める）
+- 全画面ログイン必須にし、見るだけの画面を `allow_unauthenticated_access only: %i[index show]` で開ける。ログインはメールアドレスとパスワード。仕組みは自分で書く（`has_secure_password` でパスワードをハッシュ化し、Cookie のセッションに ID だけを入れる。`sessions` テーブルは作らない）
 - 運営の画面は `Admin::` の下に置く。Controller の中で `if admin?` と分岐しない
 - 本人のものは `current_user.posts.find(params[:id])` のように取る。他人のものは 404
 - 理由：役割が少なく、テーブルと名前空間で分かれているため

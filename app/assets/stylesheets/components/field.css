@@ -1,0 +1,55 @@
+/* フォームの1項目（ラベルと入力欄） */
+.field {
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* 文字の大きさを 16px より小さくすると、iOS の Safari が入力のときに画面を拡大する */
+.field input[type="text"],
+.field input[type="password"] {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-input);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* パスワードの入力欄。右端に、表示を切り替える目のボタンを重ねる */
+.password-field {
+  position: relative;
+}
+
+.password-field input[type="text"],
+.password-field input[type="password"] {
+  padding-right: var(--space-12);
+}
+
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.password-toggle[aria-pressed="true"] {
+  color: var(--color-accent);
+}
