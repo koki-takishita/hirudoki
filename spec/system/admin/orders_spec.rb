@@ -21,6 +21,16 @@ RSpec.describe "注文の管理" do
   end
 
   context "管理者ではなく、利用者としてログインしているとき" do
+    it "注文の一覧を開けず、管理者ログインの画面に移る" do
+      user = log_in_as_user
+      create(:order, user: user, delivery_address: "渋谷区神南1-2-3")
+
+      visit admin_orders_path
+
+      expect(page).to have_current_path new_admin_session_path
+      expect(page).to have_text "ログインしてください"
+    end
+
     it "自分の注文でも、管理画面の注文の詳細は開けず、管理者ログインの画面に移る" do
       user = log_in_as_user
       order = create(:order, user: user, delivery_address: "渋谷区神南1-2-3")
@@ -122,6 +132,17 @@ RSpec.describe "注文の管理" do
       expect(page).to have_no_link "絞り込みを解除"
     end
 
+    it "提供日のうしろに余分な文字が付いた値（2026-12-04abc）のときも、絞り込まずに全部を出す" do
+      create(:order, user: create(:user, name: "山田 太郎"),
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      log_in_as_admin
+      visit admin_orders_path(served_on: "2026-12-04abc")
+
+      # 12/4 で絞り込まれていれば、12/3 の注文は出ない
+      expect(page).to have_text "山田 太郎"
+      expect(page).to have_no_link "絞り込みを解除"
+    end
+
     it "注文が1件も無いと「注文はまだありません」と出る" do
       log_in_as_admin
 
@@ -184,13 +205,13 @@ RSpec.describe "注文の管理" do
       click_link "鮭の塩焼き弁当", exact: true
 
       expect(page).to have_css "h1", exact_text: "注文の詳細"
-      expect(page).to have_css ".detail-list__row", text: "利用者\n山田 太郎（09012345678）"
-      expect(page).to have_css ".detail-list__row", text: "種類\n手動注文"
-      expect(page).to have_css ".detail-list__row", text: "弁当\n鮭の塩焼き弁当"
-      expect(page).to have_css ".detail-list__row", text: "提供日\n2026年12月3日（木）"
-      expect(page).to have_css ".detail-list__row", text: "個数\n2個"
-      expect(page).to have_css ".detail-list__row", text: "配達エリア\n渋谷区神南一丁目（150-0041）"
-      expect(page).to have_css ".detail-list__row", text: "配達先住所\n渋谷区神南1-2-3 ○○ビル 5F"
+      expect(page).to have_css "dl div", text: "利用者\n山田 太郎（09012345678）"
+      expect(page).to have_css "dl div", text: "種類\n手動注文"
+      expect(page).to have_css "dl div", text: "弁当\n鮭の塩焼き弁当"
+      expect(page).to have_css "dl div", text: "提供日\n2026年12月3日（木）"
+      expect(page).to have_css "dl div", text: "個数\n2個"
+      expect(page).to have_css "dl div", text: "配達エリア\n渋谷区神南一丁目（150-0041）"
+      expect(page).to have_css "dl div", text: "配達先住所\n渋谷区神南1-2-3 ○○ビル 5F"
 
       click_link "‹ 注文の一覧へ", exact: true
 
@@ -202,12 +223,12 @@ RSpec.describe "注文の管理" do
       log_in_as_admin
       visit admin_order_path(order)
 
-      expect(page).to have_css ".detail-list__row", text: "ステータス\n注文済"
-      expect(page).to have_css ".detail-list__row", text: "単価（税抜）\n¥600"
-      expect(page).to have_css ".detail-list__row", text: "割引額（1個あたり）\n¥0"
-      expect(page).to have_css ".detail-list__row", text: "小計\n¥1,200"
-      expect(page).to have_css ".detail-list__row", text: "消費税\n¥96"
-      expect(page).to have_css ".detail-list__row", text: "合計（税込）\n¥1,296"
+      expect(page).to have_css "dl div", text: "ステータス\n注文済"
+      expect(page).to have_css "dl div", text: "単価（税抜）\n¥600"
+      expect(page).to have_css "dl div", text: "割引額（1個あたり）\n¥0"
+      expect(page).to have_css "dl div", text: "小計\n¥1,200"
+      expect(page).to have_css "dl div", text: "消費税\n¥96"
+      expect(page).to have_css "dl div", text: "合計（税込）\n¥1,296"
     end
 
     it "定期注文由来の注文は、種類が「定期注文」で、割引額が「−¥50」と出る" do
@@ -217,11 +238,11 @@ RSpec.describe "注文の管理" do
       log_in_as_admin
       visit admin_order_path(order)
 
-      expect(page).to have_css ".detail-list__row", text: "種類\n定期注文"
-      expect(page).to have_css ".detail-list__row", text: "割引額（1個あたり）\n−¥50"
-      expect(page).to have_css ".detail-list__row", text: "小計\n¥1,100"
-      expect(page).to have_css ".detail-list__row", text: "消費税\n¥88"
-      expect(page).to have_css ".detail-list__row", text: "合計（税込）\n¥1,188"
+      expect(page).to have_css "dl div", text: "種類\n定期注文"
+      expect(page).to have_css "dl div", text: "割引額（1個あたり）\n−¥50"
+      expect(page).to have_css "dl div", text: "小計\n¥1,100"
+      expect(page).to have_css "dl div", text: "消費税\n¥88"
+      expect(page).to have_css "dl div", text: "合計（税込）\n¥1,188"
     end
 
     it "配達エリアが無効になり、弁当が非販売になっても、注文に控えた内容のまま出る" do
@@ -232,8 +253,8 @@ RSpec.describe "注文の管理" do
       log_in_as_admin
       visit admin_order_path(order)
 
-      expect(page).to have_css ".detail-list__row", text: "弁当\n鮭の塩焼き弁当"
-      expect(page).to have_css ".detail-list__row", text: "配達エリア\n渋谷区神南一丁目（150-0041）"
+      expect(page).to have_css "dl div", text: "弁当\n鮭の塩焼き弁当"
+      expect(page).to have_css "dl div", text: "配達エリア\n渋谷区神南一丁目（150-0041）"
     end
   end
 
@@ -251,7 +272,7 @@ RSpec.describe "注文の管理" do
 
       expect(page).to have_text "ステータスを変更しました"
       expect(page).to have_css "h1", exact_text: "注文の詳細"
-      expect(page).to have_css ".detail-list__row", text: "ステータス\n受取済"
+      expect(page).to have_css "dl div", text: "ステータス\n受取済"
       expect(page).to have_select "ステータス", selected: "受取済"
       expect(order.reload.status).to eq "received"
     end
@@ -263,7 +284,7 @@ RSpec.describe "注文の管理" do
       select "キャンセル済", from: "ステータス"
       dismiss_confirm("ステータスを変更します。よろしいですか？") { click_button "変更する" }
 
-      expect(page).to have_css ".detail-list__row", text: "ステータス\n注文済"
+      expect(page).to have_css "dl div", text: "ステータス\n注文済"
       expect(page).to have_no_text "ステータスを変更しました"
       expect(order.reload.status).to eq "ordered"
     end
@@ -295,7 +316,7 @@ RSpec.describe "注文の管理" do
 
       expect(page).to have_text "残数が足りないため、キャンセル済から戻せません（残り1個、この注文は2個）。" \
                                 "日別献立の提供数上限を増やしてから、変更してください"
-      expect(page).to have_css ".detail-list__row", text: "ステータス\nキャンセル済"
+      expect(page).to have_css "dl div", text: "ステータス\nキャンセル済"
       expect(page).to have_select "ステータス", selected: "キャンセル済"
       expect(order.reload.status).to eq "canceled"
     end
@@ -314,7 +335,7 @@ RSpec.describe "注文の管理" do
 
       expect(page).to have_text "この利用者の同じ提供日の注文が、合計3個を超えるため、キャンセル済から戻せません" \
                                 "（ほかの注文の合計2個、この注文は2個）"
-      expect(page).to have_css ".detail-list__row", text: "ステータス\nキャンセル済"
+      expect(page).to have_css "dl div", text: "ステータス\nキャンセル済"
       expect(order.reload.status).to eq "canceled"
     end
   end

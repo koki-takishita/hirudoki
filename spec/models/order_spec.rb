@@ -1234,6 +1234,22 @@ RSpec.describe Order do
         expect(order.reload.status).to eq "received"
       end
 
+      it "いまと同じステータス（注文済 → 注文済）でも、true を返す" do
+        order = create(:order, status: "ordered")
+
+        expect(order.change_status("ordered")).to be true
+        expect(order.reload.status).to eq "ordered"
+      end
+
+      it "評価が付いた受取済の注文も、キャンセル済に変えられ、評価は残る" do
+        order = create(:order, status: "received")
+        review = create(:review, order: order)
+
+        expect(order.change_status("canceled")).to be true
+        expect(order.reload.status).to eq "canceled"
+        expect(Review.exists?(review.id)).to be true
+      end
+
       it "キャンセル済 → キャンセル済は、残数 0 でも通る" do
         daily_menu = create(:daily_menu, capacity: 1)
         create(:order, daily_menu: daily_menu, quantity: 1)
@@ -1321,6 +1337,17 @@ RSpec.describe Order do
         create(:order, user: user, daily_menu: other_menu, quantity: 2)
         order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
                                quantity: 1, status: "canceled")
+
+        expect(order.change_status("ordered")).to be true
+      end
+
+      it "定期注文由来の注文も、合計が 3個ちょうどなら戻せる" do
+        user = create(:user)
+        other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                         bento: create(:bento, bento_type: "western"))
+        create(:order, user: user, daily_menu: other_menu, quantity: 2)
+        order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                               subscription: create(:subscription, user: user), quantity: 1, status: "canceled")
 
         expect(order.change_status("ordered")).to be true
       end
