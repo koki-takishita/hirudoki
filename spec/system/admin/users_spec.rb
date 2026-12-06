@@ -205,6 +205,8 @@ RSpec.describe "利用者の一覧・詳細" do
       expect(page).to have_text "2026年12月の請求金額：¥0"
       expect(page).to have_text "この月の注文はありません"
       expect(page).to have_no_css "tbody tr"
+      expect(page).to have_text "月を選べないときは、「2026-12」の形で入力してください"
+      expect(page).to have_text "提供日が対象月の注文のうち、キャンセル済みを除いた合計金額の合算です"
     end
 
     it "対象月が「2026-12」の形でない値・存在しない月のときは、エラーの画面にならず、今月を出す" do
