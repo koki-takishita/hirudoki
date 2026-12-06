@@ -13,8 +13,7 @@ https://hirudoki-yj6u.onrender.com
 | 役割 | メールアドレス | パスワード | ログインの画面 |
 |---|---|---|---|
 | 管理者 | `admin@example.com` | `meV>4Eg~v490pddb=CQZ` | https://hirudoki-yj6u.onrender.com/admin/session/new |
-
-利用者のテストアカウントは準備中。利用者のログインを作るときに足す。
+| 利用者 | `user@example.com` | `aQkjBkjpXKn8` | https://hirudoki-yj6u.onrender.com/session/new |
 
 ## 技術スタック
 
