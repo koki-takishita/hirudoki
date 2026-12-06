@@ -8,6 +8,16 @@ RSpec.describe "利用者の一覧・詳細" do
       expect(page).to have_current_path new_admin_session_path
       expect(page).to have_text "ログインしてください"
     end
+
+    it "利用者の詳細を開けず、ログインの画面に移る" do
+      user = create(:user, name: "山田 太郎")
+
+      visit admin_user_path(user)
+
+      expect(page).to have_current_path new_admin_session_path
+      expect(page).to have_text "ログインしてください"
+      expect(page).to have_no_text "山田 太郎"
+    end
   end
 
   context "ログインしているとき" do
@@ -56,6 +66,28 @@ RSpec.describe "利用者の一覧・詳細" do
 
       expect(page).to have_css "h1", text: "利用者"
       expect(page).to have_css "td", exact_text: "2026年12月1日"
+    end
+
+    it "一覧の氏名を押すと、その利用者の登録情報が出て、一覧へ戻れる" do
+      create(:user, name: "佐藤 花子", email: "hanako@example.com", phone_number: "08098765432",
+                    created_at: Time.zone.local(2026, 11, 21, 12, 0))
+      create(:user, name: "山田 太郎", email: "taro@example.com", phone_number: "09012345678",
+                    created_at: Time.zone.local(2026, 11, 20, 12, 0))
+      log_in_as_admin
+      click_link "利用者", exact: true
+      expect(page).to have_css "h1", text: "利用者"
+      click_link "山田 太郎", exact: true
+
+      expect(page).to have_css "h1", text: "山田 太郎"
+      expect(page).to have_css "dd", exact_text: "taro@example.com"
+      expect(page).to have_css "dd", exact_text: "09012345678"
+      expect(page).to have_css "dd", exact_text: "2026年11月20日"
+      expect(page).to have_no_text "hanako@example.com"
+
+      click_link "‹ 利用者の一覧へ", exact: true
+
+      expect(page).to have_css "h1", exact_text: "利用者"
+      expect(page).to have_text "佐藤 花子"
     end
   end
 end

@@ -17,6 +17,6 @@ Rails.application.routes.draw do
     resource :session, only: %i[new create destroy]
     resources :bentos, except: :show
     resources :delivery_areas, except: :show
-    resources :users, only: :index
+    resources :users, only: %i[index show]
   end
 end

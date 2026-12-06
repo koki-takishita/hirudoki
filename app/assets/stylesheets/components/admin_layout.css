@@ -98,6 +98,11 @@
   font-size: 13px;
 }
 
+/* 詳細の画面の項目の一覧は、PC の幅で横に広がりすぎないようにする */
+.admin-detail {
+  max-width: 640px;
+}
+
 .admin-empty {
   margin: 0;
   padding: var(--space-8) var(--space-4);

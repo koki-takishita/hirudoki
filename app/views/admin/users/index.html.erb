@@ -18,7 +18,7 @@
       <tbody>
         <% @users.each do |user| %>
           <tr>
-            <td><%= user.name %></td>
+            <td class="admin-table__link-cell"><%= link_to user.name, admin_user_path(user), class: "admin-table__link" %></td>
             <td><%= user.email %></td>
             <td><%= user.phone_number %></td>
             <td><%= l(user.created_at.to_date, format: :year_month_day) %></td>
