@@ -66,3 +66,14 @@
     <dd><%= yen(@order.total_price) %></dd>
   </div>
 </dl>
+
+<% if @changeable %>
+  <div class="order-actions">
+    <p class="order-actions__deadline"><%= l(@order.daily_menu.order_deadline, format: :with_weekday) %> までは、個数の変更・キャンセルができます</p>
+    <%= link_to "個数を変更する", edit_order_path(@order), class: "button button--block" %>
+  </div>
+<% elsif @order.ordered? %>
+  <div class="order-actions">
+    <p class="order-actions__closed">受付期限を過ぎたため、個数の変更・キャンセルはできません</p>
+  </div>
+<% end %>

@@ -152,6 +152,9 @@ ja:
     orders:
       create:
         success: 注文を受け付けました
+  orders:
+    update:
+      success: 個数を変更しました
   sessions:
     login_required: ログインしてください
     create:

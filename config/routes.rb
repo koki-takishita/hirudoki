@@ -17,7 +17,7 @@ Rails.application.routes.draw do
   end
   resource :session, only: %i[new create destroy]
   resources :users, only: %i[new create]
-  resources :orders, only: :show
+  resources :orders, only: %i[show edit update]
   resources :subscriptions, only: %i[index new create edit update]
 
   namespace :admin do
