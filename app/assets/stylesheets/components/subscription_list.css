@@ -1,4 +1,3 @@
-/* 定期注文設定の一覧。月〜金の5行を1つの枠に入れ、行の間を線で区切る */
 .subscription-list {
   margin: 0 var(--space-4) var(--space-6);
   padding: 0;

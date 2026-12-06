@@ -1,8 +1,7 @@
 class Subscription < ApplicationRecord
-  # 個数（QUANTITIES）と配達先住所の決まりは、注文と共通
   include DeliveryDetails
 
-  # 設定できる曜日。数字は Date#wday と同じ（月=1〜金=5）。土曜・日曜は設定できない
+  # 数字は Date#wday と同じ（月=1〜金=5）
   DAYS_OF_WEEK = (1..5)
 
   belongs_to :user
@@ -10,7 +9,7 @@ class Subscription < ApplicationRecord
   # 設定を消す画面は作らない。コンソールなどで消そうとしても、生成済みの注文を残すために止める
   has_many :orders, dependent: :restrict_with_error
 
-  # 弁当と同じ4つ。validate: true が無いと、4つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
+  # validate: true が無いと、4つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
   enum :bento_type, Bento.bento_types, validate: true
 
   validates :day_of_week, inclusion: { in: DAYS_OF_WEEK }
@@ -18,16 +17,13 @@ class Subscription < ApplicationRecord
   validates :active, inclusion: { in: [true, false] }
   validate :delivery_area_must_be_active
 
-  # 定期注文の生成の対象になる設定。有効で、曜日が対象日と同じもの（課題の 3-3）
   scope :to_generate_on, ->(date) { where(active: true, day_of_week: date.wday) }
 
-  # 生成で割り当てる日別献立。その日の、同じ弁当タイプで、販売中の弁当の献立。無ければ nil
   # 同じ提供日に同じ弁当タイプの献立は1件まで（日別献立と弁当の検証）なので、1件に決まる
   def daily_menu_on(date)
     DailyMenu.for_sale.where(served_on: date, bentos: { bento_type: bento_type }).order(:id).first
   end
 
-  # その日の生成でスキップする理由。生成できるなら nil。当たった理由のうち、最初の1つを返す
   # 生成済みを最初に確かめる。あとにすると、2回目の実行で、1回目に生成した注文を合計に数えて「3個を超える」になる
   # daily_menu は、割り当てる日別献立。生成では、ここで確かめた献立と同じものに注文を作るので、呼ぶ側が読んで渡す
   # （判定と注文の組み立てで別々に読むと、その間に献立が消えたとき、献立なしで組み立てることになる）

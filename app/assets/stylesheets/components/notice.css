@@ -1,4 +1,3 @@
-/* 保存のボタンのすぐ上に置く注意書き（見出しと箇条書き） */
 .notice-title {
   margin: 0 0 var(--space-2);
   font-size: 13px;

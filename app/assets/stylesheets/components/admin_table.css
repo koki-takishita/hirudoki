@@ -1,4 +1,4 @@
-/* 管理画面の一覧の表。スマホ幅では、画面ではなく表の中だけを横にスクロールさせる */
+/* スマホ幅では、画面ではなく表の中だけを横にスクロールさせる */
 .table-scroll {
   overflow-x: auto;
   border: 1px solid var(--color-border);
@@ -45,15 +45,13 @@
   white-space: nowrap;
 }
 
-/* 行の名前（利用者の氏名など）を詳細へのリンクにする。セルの余白ごと押せるように、余白をセルではなくリンクに付ける */
+/* セルの余白ごと押せるように、余白をセルではなくリンクに付ける */
 .admin-table .admin-table__link-cell {
   padding: 0;
 }
 
 .admin-table__link {
   display: flex;
-
-  /* 名前の横に「定期」のバッジを並べるときの間（注文の一覧） */
   gap: var(--space-2);
   align-items: center;
   min-height: 44px;

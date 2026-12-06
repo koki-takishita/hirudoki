@@ -17,7 +17,6 @@
   color: var(--color-muted);
 }
 
-/* 注文のステータス */
 .status-badge--ordered {
   background: var(--color-accent-bg);
   color: var(--color-accent);

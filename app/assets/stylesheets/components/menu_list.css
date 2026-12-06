@@ -1,4 +1,3 @@
-/* 献立一覧。スマホでは画像が左の行を縦に並べ、広い画面では画像が上のカードを4つ横に並べる（1日の献立は、弁当タイプごとに1件で最大4件） */
 .menu-list {
   margin: 0;
   padding: 0 var(--space-4) var(--space-4);
@@ -9,7 +8,7 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* 行の全体が、献立の詳細へのリンク。押せる範囲を行いっぱいにするので、余白はリンクの内側に取る */
+/* 押せる範囲を行いっぱいにするので、余白はリンクの内側に取る */
 .menu-row__link {
   display: flex;
   gap: var(--space-3);
@@ -80,6 +79,8 @@
 @media (width >= 768px) {
   .menu-list {
     display: grid;
+
+    /* 4つ横に並べるのは、1日の献立が、弁当タイプごとに1件で最大4件のため */
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
   }

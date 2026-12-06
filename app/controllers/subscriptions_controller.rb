@@ -58,7 +58,6 @@ class SubscriptionsController < ApplicationController
                 alert: t("activerecord.errors.models.subscription.attributes.day_of_week.inclusion")
   end
 
-  # redirect_to に渡す、保存したあとの案内
   def saved_flash
     if @subscription.active?
       { notice: t("subscriptions.saved.active") }

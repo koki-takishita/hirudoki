@@ -1,4 +1,3 @@
-/* 注文詳細の下に置く、その注文に投稿した評価（星とコメント） */
 .order-review {
   margin: 0 var(--space-4) var(--space-6);
   padding: var(--space-3);

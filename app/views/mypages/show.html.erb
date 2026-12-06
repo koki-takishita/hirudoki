@@ -23,7 +23,6 @@
   <ul class="order-history">
     <% @orders.each do |order| %>
       <%= tag.li class: ["order-history__row", { "order-history__row--canceled": order.canceled? }] do %>
-        <%# 「詳細」のリンクは作らず、カードの全体を注文詳細へのリンクにする %>
         <%= link_to order_path(order), class: "order-history__link" do %>
           <p class="order-history__date"><%= l(order.daily_menu.served_on, format: :with_weekday) %></p>
           <p class="order-history__name"><%= order.daily_menu.bento.name %></p>

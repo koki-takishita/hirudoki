@@ -1,7 +1,7 @@
 {
   "name": "hirudoki-lint",
   "private": true,
-  "description": "CSS のチェック（stylelint）だけに使う。アプリのビルドと Docker イメージには Node を入れない（docs/style.md 3-3）",
+  "description": "CSS のチェック（stylelint）だけに使う。アプリのビルドと Docker イメージには Node を入れない",
   "scripts": {
     "lint:css": "stylelint \"app/assets/stylesheets/**/*.css\""
   },

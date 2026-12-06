@@ -16,7 +16,6 @@ class DailyMenusController < ApplicationController
   end
 
   def show
-    # 一覧に出さない献立（非販売・締切後・範囲外）は、URL で直接開いても 404 にする
     @daily_menu = DailyMenu.listed(Time.current).find(params.expect(:id))
     @bento = @daily_menu.bento
     @pagy, @reviews = pagy(:offset, @bento.reviews.order(created_at: :desc, id: :desc), limit: REVIEWS_PER_PAGE)
@@ -24,12 +23,10 @@ class DailyMenusController < ApplicationController
 
   private
 
-  # 選択肢に無い提供日（範囲の外・日付として読めない値）が送られたら、先頭の日にする
   def selected_served_on
     @served_dates.find { |date| date.iso8601 == params[:served_on] } || @served_dates.first
   end
 
-  # 4つ以外の弁当タイプが送られたら、絞り込まない（「すべて」）
   def selected_bento_type
     Bento.bento_types.keys.find { |bento_type| bento_type == params[:bento_type] }
   end

@@ -1,5 +1,5 @@
 <%# locals: (pagy:, fragment: nil) %>
-<%# 全部で1ページのときは出さない。前・次のページの URL は、いまの URL のクエリ（日付など）を残したまま pagy が作る %>
+<%# 前・次のページの URL は、いまの URL のクエリ（日付など）を残したまま pagy が作る %>
 <%# fragment は、ページを移ったあとに見せたい場所の id %>
 <% if pagy.last > 1 %>
   <nav class="pagination" aria-label="ページ">

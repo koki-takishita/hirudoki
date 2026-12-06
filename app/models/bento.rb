@@ -5,14 +5,12 @@ class Bento < ApplicationRecord
   # validate: true が無いと、4つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
   enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: true
 
-  # thumb は、縮小した画像。画素の細かい画面でもぼやけないように、いちばん大きく出す枠（96×72）の2倍の大きさで作る
-  # large は、利用者の画面の献立一覧と献立の詳細に出す画像。スマホの幅（390px）いっぱいに出すので、2倍の大きさで作る
+  # 画素の細かい画面でもぼやけないように、出す枠（thumb は 96×72、large はスマホの幅 390px）の2倍の大きさで作る
   has_one_attached :image do |attachable|
     attachable.variant :thumb, resize_to_fill: [192, 144]
     attachable.variant :large, resize_to_fill: [800, 600]
   end
 
-  # 日別献立から参照されている弁当は削除できない（課題の 3-7）
   has_many :daily_menus, dependent: :restrict_with_error
   # 評価は、その日の献立ではなく弁当ごとに集める（全提供日の注文に付いた評価）
   has_many :orders, through: :daily_menus
@@ -31,7 +29,6 @@ class Bento < ApplicationRecord
   validate :image_must_be_acceptable
   validate :bento_type_must_stay_unique_in_daily_menus, if: :bento_type_changed?
 
-  # 画面に出す平均（小数第1位まで）。評価が1件も無いときは nil
   # 星の数も、この丸めた数から決める（丸める前の平均から決めると、同じ「4.5」で星の数が変わる）
   def average_rating
     reviews.average(:rating)&.round(1)
@@ -43,8 +40,7 @@ class Bento < ApplicationRecord
 
   private
 
-  # 同じ提供日に、同じ弁当タイプの献立は1件まで（課題の 2-3）。弁当タイプを変えると、日別献立の検証を通らずに重なりができる
-  # DB のこの弁当は、まだ変える前のタイプなので、新しいタイプで探しても自分の献立は当たらない
+  # 弁当タイプを変えると、日別献立の検証を通らずに、同じ提供日に同じ弁当タイプの献立が重なる
   def bento_type_must_stay_unique_in_daily_menus
     served_dates = daily_menus.select(:served_on)
     same_type_menus = DailyMenu.joins(:bento).where(served_on: served_dates, bentos: { bento_type: bento_type })

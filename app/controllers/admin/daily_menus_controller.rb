@@ -3,7 +3,6 @@ class Admin
     before_action :set_daily_menu, only: %i[edit update destroy]
 
     def index
-      # 弁当の表示順で並べるので、弁当を JOIN して一緒に読み込む（eager_load）
       # 献立1件に弁当は1件なので、JOIN しても行は増えず、件数もページの区切りも献立の数のまま
       @pagy, @daily_menus = pagy(:offset, DailyMenu.eager_load(:bento).order(served_on: :desc)
                                                    .merge(Bento.order(:position)).order(:id))
@@ -33,7 +32,6 @@ class Admin
       end
     end
 
-    # 注文がある日別献立は、モデルが削除を止めて理由を返す（課題の 3-7）
     def destroy
       if @daily_menu.destroy
         redirect_to admin_daily_menus_path, notice: t("admin.daily_menus.destroy.success"), status: :see_other
