@@ -277,6 +277,30 @@ RSpec.describe DailyMenu do
     end
   end
 
+  describe "注文を受け付けるかどうか（orderable?）" do
+    it "提供日 12/3 の献立は、当日の 10:00:00 ちょうどは受け付け、10:00:01 は受け付けない" do
+      daily_menu = build(:daily_menu, served_on: Date.new(2026, 12, 3))
+
+      expect(daily_menu.orderable?(Time.zone.local(2026, 12, 3, 10, 0, 0))).to be true
+      expect(daily_menu.orderable?(Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
+    end
+
+    it "12/3 の 9:00 には、14日先（12/17）の献立は受け付け、15日先（12/18）と昨日（12/2）の献立は受け付けない" do
+      at = Time.zone.local(2026, 12, 3, 9, 0, 0)
+
+      expect(build(:daily_menu, served_on: Date.new(2026, 12, 17)).orderable?(at)).to be true
+      expect(build(:daily_menu, served_on: Date.new(2026, 12, 18)).orderable?(at)).to be false
+      expect(build(:daily_menu, served_on: Date.new(2026, 12, 2)).orderable?(at)).to be false
+    end
+
+    # 売り切れは、キャンセルが出れば注文できるので、受け付ける献立のまま
+    it "売り切れ（提供数上限 0）でも、提供日が範囲の中なら受け付ける" do
+      daily_menu = build(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 0)
+
+      expect(daily_menu.orderable?(Time.zone.local(2026, 12, 3, 9, 0, 0))).to be true
+    end
+  end
+
   describe "締切の日時" do
     it "提供日 12/8 の献立は、2026/12/08 10:00:00（日本時間）" do
       daily_menu = build(:daily_menu, served_on: Date.new(2026, 12, 8))

@@ -35,6 +35,11 @@ class DailyMenu < ApplicationRecord
     first_date..(today + ORDERABLE_DAYS_AHEAD)
   end
 
+  # 提供日だけで決める。売り切れは見ない（キャンセルが出れば注文できるため。売り切れは sold_out?）
+  def orderable?(at)
+    self.class.orderable_dates(at).cover?(served_on)
+  end
+
   # 提供日当日の 10:00:00（日本時間）。この時刻ちょうどまでは受け付ける
   def order_deadline
     served_on.in_time_zone.change(hour: ORDER_DEADLINE_HOUR)

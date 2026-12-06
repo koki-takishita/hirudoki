@@ -1,7 +1,12 @@
 <% content_for :title, "注文の入力 | ひるどき" %>
 <% bento = @daily_menu.bento %>
 
-<%= link_to "‹ 献立の詳細へ", daily_menu_path(@daily_menu), class: "back-link" %>
+<% if @orderable %>
+  <%= link_to "‹ 献立の詳細へ", daily_menu_path(@daily_menu), class: "back-link" %>
+<% else %>
+  <%# 締切後・範囲外の献立の詳細は 404 になるので、献立一覧へ戻す %>
+  <%= link_to "‹ 献立一覧へ", root_path, class: "back-link" %>
+<% end %>
 <h1 class="page-title">注文の入力</h1>
 
 <div class="order-summary">
@@ -30,7 +35,7 @@
     </div>
   <% end %>
 
-  <%= render "daily_menus/order_reception_list", daily_menu: @daily_menu %>
+  <%= render "daily_menus/order_reception_list", daily_menu: @daily_menu, orderable: @orderable %>
 
   <fieldset class="field">
     <legend>個数</legend>

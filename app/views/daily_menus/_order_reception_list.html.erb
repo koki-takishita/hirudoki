@@ -1,4 +1,5 @@
-<%# locals: (daily_menu:) %>
+<%# orderable は、締切後・範囲外の献立を出すことがある画面（注文を断ったあとの、注文の入力）だけが渡す %>
+<%# locals: (daily_menu:, orderable: true) %>
 <dl class="order-reception__list">
   <div>
     <dt>提供日</dt>
@@ -6,7 +7,9 @@
   </div>
   <div>
     <dt>注文受付</dt>
-    <% if daily_menu.sold_out? %>
+    <% if !orderable %>
+      <dd class="order-reception__closed">受付終了</dd>
+    <% elsif daily_menu.sold_out? %>
       <dd class="order-reception__closed">受付終了（売り切れ）</dd>
     <% else %>
       <dd>受付中（残り <%= daily_menu.remaining_quantity %> 個）</dd>

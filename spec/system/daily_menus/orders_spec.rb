@@ -222,9 +222,11 @@ RSpec.describe "注文の入力" do
       expect(user.orders.count).to eq 0
     end
 
-    it "画面を開いたまま 10:00 を過ぎてから注文すると、「受付期限を過ぎたため、注文できません」と出て、注文されない" do
+    it "注文の入力を 9:59 に開き、10:00:01 に注文すると、理由と「受付終了」が出て、入力した値は残り、注文されない" do
+      travel_to Time.zone.local(2026, 12, 3, 9, 59, 0)
       log_in_as_user
       visit new_daily_menu_order_path(salmon_menu)
+      choose "2個"
       select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
       fill_in "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
       travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
@@ -232,23 +234,29 @@ RSpec.describe "注文の入力" do
 
       expect(page).to have_text "入力内容を確認してください（1件）"
       expect(page).to have_text "受付期限を過ぎたため、注文できません"
+      expect(find("dt", text: "注文受付").sibling("dd")).to have_text "受付終了", exact: true
+      expect(page).to have_checked_field "2個", visible: :all
+      expect(page).to have_select "配達エリア", selected: "渋谷区神南一丁目（150-0041）"
       expect(page).to have_field "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
       expect(Order.count).to eq 0
     end
 
-    it "10:00 を過ぎた当日の献立の注文の入力を URL で開くと、画面は出るが、注文すると受付期限を過ぎたと出て、注文されない" do
+    # 締切を過ぎた献立の詳細は 404 になるので、献立一覧へ戻す
+    it "締切を過ぎて断られたあとの画面は、「‹ 献立の詳細へ」の代わりに「‹ 献立一覧へ」が出て、押すと献立一覧に移る" do
+      travel_to Time.zone.local(2026, 12, 3, 9, 59, 0)
       log_in_as_user
-      travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
       visit new_daily_menu_order_path(salmon_menu)
-
-      expect(page).to have_css "h1", text: "注文の入力"
-
-      select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
-      fill_in "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
+      travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
       accept_confirm { click_button "注文する" }
 
       expect(page).to have_text "受付期限を過ぎたため、注文できません"
-      expect(Order.count).to eq 0
+      expect(page).to have_no_link "‹ 献立の詳細へ"
+
+      click_link "‹ 献立一覧へ", exact: true
+
+      # 当日（12/3）の締切を過ぎているので、献立一覧の先頭は翌日
+      expect(page).to have_css "h1", text: "2026年12月4日（金）の献立"
+      expect(page).to have_current_path root_path
     end
 
     it "10:00:00 ちょうどに注文すると、受け付ける" do
@@ -262,19 +270,6 @@ RSpec.describe "注文の入力" do
       expect(page).to have_css "h1", text: "注文詳細"
       expect(page).to have_text "注文を受け付けました"
       expect(Order.count).to eq 1
-    end
-
-    it "15日先（12/18）の献立の注文の入力を URL で開いて注文すると、14日先までと出て、注文されない" do
-      log_in_as_user
-      far_menu = create(:daily_menu, bento: salmon_menu.bento, served_on: Date.new(2026, 12, 18))
-      visit new_daily_menu_order_path(far_menu)
-      select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
-      fill_in "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
-      accept_confirm { click_button "注文する" }
-
-      expect(page).to have_text "入力内容を確認してください（1件）"
-      expect(page).to have_text "この提供日の注文は、まだ受け付けていません。注文できるのは14日先までです"
-      expect(Order.count).to eq 0
     end
 
     it "無効な配達エリアは、配達エリアの選択肢に出ない" do
@@ -319,6 +314,34 @@ RSpec.describe "注文の入力" do
       visit new_daily_menu_order_path(salmon_menu)
 
       expect(page).to have_css "h1", text: "注文の入力"
+    end
+
+    it "当日の献立の注文の入力は、10:00:00 ちょうどは開けて、10:00:01 は 404 になる" do
+      log_in_as_user
+      travel_to Time.zone.local(2026, 12, 3, 10, 0, 0)
+      visit new_daily_menu_order_path(salmon_menu)
+
+      expect(page).to have_css "h1", text: "注文の入力"
+
+      travel_to Time.zone.local(2026, 12, 3, 10, 0, 1)
+      visit new_daily_menu_order_path(salmon_menu)
+
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(page).to have_no_css "h1", text: "注文の入力"
+    end
+
+    it "14日先（12/17）の献立の注文の入力は開けて、15日先（12/18）の献立は 404 になる" do
+      log_in_as_user
+      last_day_menu = create(:daily_menu, bento: salmon_menu.bento, served_on: Date.new(2026, 12, 17))
+      far_menu = create(:daily_menu, bento: salmon_menu.bento, served_on: Date.new(2026, 12, 18))
+      visit new_daily_menu_order_path(last_day_menu)
+
+      expect(page).to have_css "h1", text: "注文の入力"
+
+      visit new_daily_menu_order_path(far_menu)
+
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(page).to have_no_css "h1", text: "注文の入力"
     end
 
     it "無い ID の献立の注文の入力は、404 になる" do
