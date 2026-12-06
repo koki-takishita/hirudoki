@@ -31,11 +31,13 @@
   <p class="field-help admin-filter__help" id="month_help">月を選べないときは、「2026-12」の形で入力してください</p>
 <% end %>
 
-<p class="admin-bill"><%= l(@month, format: :year_month) %>の請求金額：<b class="admin-bill__amount"><%= yen(@billed_amount) %></b></p>
-<p class="field-help">提供日が対象月の注文のうち、キャンセル済みを除いた合計金額の合算です</p>
+<div class="admin-bill">
+  <p class="admin-bill__total"><%= l(@month, format: :year_month) %>の請求金額：<b class="admin-bill__amount"><%= yen(@billed_amount) %></b></p>
+  <p class="field-help">提供日が対象月の注文のうち、キャンセル済みを除いた合計金額の合算です</p>
+</div>
 
 <% if @orders.present? %>
-  <div class="table-scroll admin-bill-table">
+  <div class="table-scroll">
     <table class="admin-table">
       <thead>
         <tr>
@@ -65,5 +67,5 @@
     </table>
   </div>
 <% else %>
-  <p class="admin-empty admin-bill-table">この月の注文はありません</p>
+  <p class="admin-empty">この月の注文はありません</p>
 <% end %>

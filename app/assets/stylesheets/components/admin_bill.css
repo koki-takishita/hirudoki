@@ -20,20 +20,20 @@
 
 .admin-filter__help {
   flex: 1 1 100%;
-  margin: 0;
 }
 
+/* 請求金額の行と説明の文。下の内訳（表か、注文が無いときの文）との間を空ける */
 .admin-bill {
+  margin-bottom: var(--space-3);
+}
+
+.admin-bill__total {
   margin: 0;
   font-size: 15px;
 }
 
 .admin-bill__amount {
   font-size: 20px;
-}
-
-.admin-bill-table {
-  margin-top: var(--space-3);
 }
 
 @media (width < 768px) {
