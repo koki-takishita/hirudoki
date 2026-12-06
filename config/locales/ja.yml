@@ -109,8 +109,17 @@ ja:
               # 個数の欄のエラー文は、項目名（個数）を頭に付けず、文だけを出す（残数・合計3個までの理由は、文の頭が「個数」にならない）
               format: "%{message}"
               inclusion: 個数を選択してください
+              sold_out: 売り切れのため、注文できません
+              exceeds_remaining: 残りが足りないため、%{quantity}個は注文できません。あと%{remaining}個まで注文できます
+              exceeds_daily_limit: 同じ提供日の注文は、合わせて%{limit}個までです。この日はすでに%{ordered}個注文しているため、あと%{orderable}個まで注文できます
+              daily_limit_reached: 同じ提供日の注文は、合わせて%{limit}個までです。この日はすでに%{ordered}個注文しているため、これ以上注文できません
             delivery_area:
               required: を選択してください
+              inactive: は、現在配達できるエリアから選んでください
+            base:
+              deadline_passed: 受付期限を過ぎたため、注文できません
+              served_on_too_far: この提供日の注文は、まだ受け付けていません。注文できるのは%{days}日先までです
+              bento_not_for_sale: この弁当は現在販売していないため、注文できません
   bento_types:
     japanese: 和食
     western: 洋食
