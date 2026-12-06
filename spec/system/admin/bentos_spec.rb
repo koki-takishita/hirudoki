@@ -87,6 +87,23 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_checked_field "販売しない", visible: :all
     end
 
+    it "登録した内容が、編集の画面に入っている" do
+      log_in_as_admin
+      click_link "＋ 弁当を登録する", exact: true
+      fill_in "弁当名", with: "鮭の塩焼き弁当"
+      fill_in "説明", with: "脂ののった銀鮭を塩焼きにしました。"
+      select "洋食", from: "弁当タイプ"
+      fill_in "価格（税抜・円）", with: "600"
+      fill_in "表示順", with: "10"
+      click_button "保存する"
+      click_link "鮭の塩焼き弁当を編集", exact: true
+
+      expect(page).to have_field "説明", with: "脂ののった銀鮭を塩焼きにしました。"
+      expect(page).to have_select "弁当タイプ", selected: "洋食"
+      expect(page).to have_field "価格（税抜・円）", with: "600"
+      expect(page).to have_field "表示順", with: "10"
+    end
+
     it "編集で「販売しない」に切り替えると、一覧で非販売になる" do
       create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese", price: 600, position: 10)
       log_in_as_admin
@@ -145,6 +162,23 @@ RSpec.describe "弁当の管理" do
       log_in_as_admin
 
       expect(page).to have_text(/鮭弁当.*ハンバーグ弁当.*中華弁当/m)
+    end
+
+    it "表示順が同じ弁当は、登録の古い順に並ぶ" do
+      salmon = create(:bento, name: "鮭弁当", position: 10)
+      create(:bento, name: "唐揚げ弁当", position: 10)
+      # 更新を挟まないと、並び順に id を指定しなくても登録の順に返ってきて、違いを確かめられない
+      salmon.update!(for_sale: false)
+      log_in_as_admin
+
+      expect(page).to have_text(/鮭弁当.*唐揚げ弁当/m)
+    end
+
+    it "価格は、3桁ごとにカンマで区切って出る" do
+      create(:bento, name: "うな重弁当", price: 1200)
+      log_in_as_admin
+
+      expect(page).to have_css "td", exact_text: "¥1,200"
     end
   end
 end
