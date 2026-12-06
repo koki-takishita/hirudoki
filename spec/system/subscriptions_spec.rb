@@ -177,7 +177,7 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_text "曜日は月曜日から金曜日の中から選んでください"
     end
 
-    it "フォームの見えない項目の曜日を土曜（6）に書き換えて保存すると、登録されず、一覧に戻って理由が出る" do
+    it "フォームの見えない項目の曜日を土曜（6）に書き換えて保存すると、登録されず、同じ画面に理由が出る" do
       create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_user
       visit new_subscription_path(day_of_week: 1)
@@ -189,9 +189,22 @@ RSpec.describe "定期注文設定" do
       fill_in "配達先住所", with: "渋谷区神南1-2-3"
       accept_confirm { click_button "この内容で保存する" }
 
+      expect(page).to have_text "入力内容を確認してください（1件）"
       expect(page).to have_text "曜日は月曜日から金曜日の中から選んでください"
-      expect(page).to have_current_path subscriptions_path
+      expect(page).to have_css "h1", text: "土曜日の定期注文"
       expect(Subscription.count).to eq 0
+    end
+
+    it "フォームの見えない項目の曜日を空に書き換えて保存しても、エラーの画面にならず、同じ画面に理由が出る" do
+      log_in_as_user
+      visit new_subscription_path(day_of_week: 1)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      page.execute_script(%(document.querySelector("input[name='subscription[day_of_week]']").value = ""))
+      accept_confirm { click_button "この内容で保存する" }
+
+      expect(page).to have_text "入力内容を確認してください（5件）"
+      expect(page).to have_text "曜日は月曜日から金曜日の中から選んでください"
+      expect(page).to have_css "h1", exact_text: "定期注文"
     end
 
     it "ほかの利用者の設定は、自分の一覧に出ない" do

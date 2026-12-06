@@ -17,8 +17,9 @@ module ApplicationHelper
   end
 
   # 曜日の数字は Date#wday と同じ（日=0〜土=6）なので、rails-i18n の曜日の名前の並びをそのまま引ける
+  # 0〜6 でない値（空を含む）は nil を返す。書き換えられた曜日で保存に失敗した画面でも、見出しを出せるようにするため
   def day_of_week_name(day_of_week)
-    t("date.day_names")[day_of_week]
+    t("date.day_names")[day_of_week] if (0..6).cover?(day_of_week)
   end
 
   def day_of_week_abbr(day_of_week)
