@@ -14,6 +14,8 @@ class Order < ApplicationRecord
 
   # 1人あたりの、同じ提供日の注文の個数の合計の上限（課題の 3-5）
   DAILY_QUANTITY_LIMIT = 3
+  # 定期注文由来の注文の、1個あたりの割引額（課題の 3-4）
+  SUBSCRIPTION_DISCOUNT = 50
 
   # 請求は、注文した日ではなく、提供日がその月の注文が対象（課題の 3-6）。date は、その月の中の日付
   scope :served_in_month, ->(date) { joins(:daily_menu).where(daily_menus: { served_on: date.all_month }) }
@@ -49,6 +51,17 @@ class Order < ApplicationRecord
       order.unit_price = daily_menu.bento.price
       # 割引は定期注文由来の注文だけ（課題の 3-4）
       order.unit_discount = 0
+    end
+  end
+
+  # 定期注文の生成で作る注文。個数・配達エリア・配達先住所は設定の値を写し、単価と割引単価は、この時点の値を控える
+  # （生成のあとで設定や弁当の価格が変わっても、注文は変わらない。課題の 3-3）
+  def self.build_from_subscription(subscription, daily_menu)
+    new(user: subscription.user, subscription: subscription, daily_menu: daily_menu,
+        quantity: subscription.quantity, delivery_area: subscription.delivery_area,
+        delivery_address: subscription.delivery_address,
+        unit_price: daily_menu.bento.price, unit_discount: SUBSCRIPTION_DISCOUNT) do |order|
+      order.total_price = order.total_for(order.quantity)
     end
   end
 

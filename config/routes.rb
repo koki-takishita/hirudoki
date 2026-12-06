@@ -28,6 +28,7 @@ Rails.application.routes.draw do
     root "bentos#index"
     resource :session, only: %i[new create destroy]
     resource :production_delivery_list, only: :show
+    resources :subscription_order_generations, only: %i[new create]
     resources :bentos, except: :show
     resources :daily_menus, except: :show
     resources :delivery_areas, except: :show
