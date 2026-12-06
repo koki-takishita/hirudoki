@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
   resource :session, only: %i[new create destroy]
   resources :users, only: %i[new create]
+  resource :mypage, only: :show
   resources :orders, only: %i[show edit update] do
     resource :cancellation, only: :create, module: :orders
   end

@@ -1,9 +1,9 @@
-/* 管理画面に出す弁当の画像。一覧では 40×40、フォーム（.admin-image の中）では 96×72 */
+/* 管理画面に出す弁当の画像。一覧では 56×42、フォーム（.admin-image の中）では 96×72。どちらも thumb と同じ 4:3 にして、画像が切れないようにする */
 .admin-thumb {
   display: inline-block;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 42px;
   border-radius: var(--radius-input);
   object-fit: cover;
   vertical-align: middle;

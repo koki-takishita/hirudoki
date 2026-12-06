@@ -1,0 +1,74 @@
+/* マイページの注文履歴。注文1件ごとのカードを縦に並べる */
+.order-history {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 var(--space-4) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.order-history__row {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* カードの全体が、注文詳細へのリンク。押せる範囲をカードいっぱいにするので、余白はリンクの内側に取る */
+.order-history__link {
+  display: block;
+  padding: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.order-history__date {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.order-history__name {
+  margin: 0 0 var(--space-1);
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.order-history__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+}
+
+.order-history__badges {
+  font-size: 13px;
+}
+
+.order-history__price {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* キャンセル済みの注文は届かないので、弁当名と金額を薄い色にする */
+.order-history__row--canceled .order-history__name,
+.order-history__row--canceled .order-history__price {
+  color: var(--color-muted);
+}
+
+.order-history + .pagination {
+  margin: 0 var(--space-4) var(--space-6);
+}
+
+/* 注文が1件も無いとき */
+.order-history-empty {
+  margin: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.order-history-empty__text {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: 14px;
+}

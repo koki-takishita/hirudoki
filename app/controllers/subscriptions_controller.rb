@@ -21,7 +21,7 @@ class SubscriptionsController < ApplicationController
     return reject_day_of_week unless day_of_week_selectable?
 
     if @subscription.save
-      redirect_to subscriptions_path, notice: saved_notice
+      redirect_to subscriptions_path, **saved_flash
     else
       render :new, status: :unprocessable_content
     end
@@ -31,7 +31,7 @@ class SubscriptionsController < ApplicationController
     @subscription = current_user.subscriptions.find(params.expect(:id))
 
     if @subscription.update(update_params)
-      redirect_to subscriptions_path, notice: saved_notice
+      redirect_to subscriptions_path, **saved_flash
     else
       render :edit, status: :unprocessable_content
     end
@@ -58,13 +58,13 @@ class SubscriptionsController < ApplicationController
                 alert: t("activerecord.errors.models.subscription.attributes.day_of_week.inclusion")
   end
 
-  def saved_notice
-    day_of_week_name = helpers.day_of_week_name(@subscription.day_of_week)
-
+  # redirect_to に渡す、保存したあとの案内
+  def saved_flash
     if @subscription.active?
-      t("subscriptions.saved.active", day_of_week_name: day_of_week_name)
+      { notice: t("subscriptions.saved.active", day_of_week_name: helpers.day_of_week_name(@subscription.day_of_week)) }
     else
-      t("subscriptions.saved.stopped", day_of_week_name: day_of_week_name)
+      # 停止の案内には、マイページへのリンクが入る。flash に HTML を入れないよう、曜日だけを渡し、文は一覧の画面で組み立てる
+      { flash: { stopped_day_of_week: @subscription.day_of_week } }
     end
   end
 end
