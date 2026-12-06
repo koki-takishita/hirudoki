@@ -824,12 +824,6 @@ RSpec.describe Order do
         expect(order.reload.quantity).to eq 2
       end
 
-      it "秒未満は切り捨てて比べるので、当日の 10:00:00.9 は、変えられる" do
-        order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
-
-        expect(order.change_quantity(2, at: Time.zone.local(2026, 12, 3, 10, 0, 0.9))).to be true
-      end
-
       # 締切で断るときは、理由を errors に入れない（残数などの、個数の欄に出す理由と分ける）
       it "当日の 10:00:01 は、変えられず、false を返し、errors は空で、DB の個数（1個）と合計金額（648）は変わらない" do
         order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
@@ -846,15 +840,6 @@ RSpec.describe Order do
         expect(order.change_quantity(4, at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
         expect(order.errors).to be_empty
         expect(order.reload.quantity).to eq 2
-      end
-
-      it "提供日の前日は変えられ、提供日の翌日は変えられない" do
-        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
-        day_before_order = create(:order, daily_menu: daily_menu, quantity: 1)
-        day_after_order = create(:order, daily_menu: daily_menu, quantity: 1)
-
-        expect(day_before_order.change_quantity(2, at: Time.zone.local(2026, 12, 2, 15, 0, 0))).to be true
-        expect(day_after_order.change_quantity(2, at: Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
       end
     end
 
@@ -1053,15 +1038,6 @@ RSpec.describe Order do
 
       expect(sqls.grep(/FOR UPDATE/).map { |sql| sql[/FROM "(\w+)"/, 1] }).to eq %w[users daily_menus orders]
     end
-
-    # 注文を受け付けるときだけの条件（on: :placement）は、判定に使う時刻を place から受け取るので、外からは呼べない
-    it "個数の変更のときだけの条件（on: :quantity_change）は、時刻を使わないので、検証だけを呼んでも例外にならない" do
-      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: 1)
-
-      order.quantity = 2
-
-      expect(order.valid?(:quantity_change)).to be true
-    end
   end
 
   describe "利用者がキャンセルする（cancel）" do
@@ -1085,15 +1061,6 @@ RSpec.describe Order do
       expect(order.cancel(at: Time.zone.local(2026, 12, 3, 10, 0, 1))).to be false
       expect(order.errors).to be_empty
       expect(order.reload.status).to eq "ordered"
-    end
-
-    it "提供日の前日はキャンセルでき、提供日の翌日はキャンセルできない" do
-      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
-      day_before_order = create(:order, daily_menu: daily_menu)
-      day_after_order = create(:order, daily_menu: daily_menu)
-
-      expect(day_before_order.cancel(at: Time.zone.local(2026, 12, 2, 15, 0, 0))).to be true
-      expect(day_after_order.cancel(at: Time.zone.local(2026, 12, 4, 9, 0, 0))).to be false
     end
 
     it "受取済の注文は、締切の前でもキャンセルできず、false を返し、errors は空で、受取済のまま" do

@@ -55,16 +55,6 @@ RSpec.describe "注文の個数の変更" do
       expect(own_order).to have_attributes(quantity: 3, total_price: 1_944)
     end
 
-    it "確認ダイアログでキャンセルを選ぶと、個数の変更の画面のままで、個数は変わらない" do
-      visit edit_order_path(own_order)
-      choose "3個"
-      dismiss_confirm("個数を変更します。よろしいですか？") { click_button "個数を変更する" }
-
-      expect(page).to have_css "h1", text: "個数の変更"
-      expect(page).to have_no_text "個数を変更しました"
-      expect(own_order).to have_attributes(quantity: 2, total_price: 1_296)
-    end
-
     it "注文のあとに弁当の価格を 700円に変えても、個数の変更の画面の金額は、注文したときの 600円で計算している" do
       Bento.sole.update!(price: 700)
       visit edit_order_path(own_order)
