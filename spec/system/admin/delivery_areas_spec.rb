@@ -180,5 +180,33 @@ RSpec.describe "配達エリアの管理" do
 
       expect(page).to have_text(/渋谷区神南一丁目.*渋谷区宇田川町.*渋谷区道玄坂二丁目/m)
     end
+
+    it "21件あると、1ページ目に20件が出て、「次へ」で残りの1件が出る" do
+      # 郵便番号の小さい順に並ぶので、01 番が先頭、21 番が最後
+      (1..21).each do |number|
+        create(:delivery_area, name: format("配達エリア%02d", number), postal_code: format("15000%02d", number))
+      end
+      log_in_as_admin
+      click_link "配達エリア", exact: true
+      expect(page).to have_text "1 / 2 ページ"
+      expect(page).to have_text "配達エリア20"
+      expect(page).to have_no_text "配達エリア21"
+      click_link "次へ ›", exact: true
+
+      expect(page).to have_text "2 / 2 ページ"
+      expect(page).to have_text "配達エリア21"
+      expect(page).to have_no_text "配達エリア20"
+    end
+
+    it "20件ちょうどのときは、ページ送りが出ない" do
+      (1..20).each do |number|
+        create(:delivery_area, name: format("配達エリア%02d", number), postal_code: format("15000%02d", number))
+      end
+      log_in_as_admin
+      click_link "配達エリア", exact: true
+
+      expect(page).to have_text "配達エリア20"
+      expect(page).to have_no_text "ページ"
+    end
   end
 end
