@@ -1,5 +1,5 @@
 class MypagesController < ApplicationController
-  # スマホの画面で、カードを何度も送らずに次のページへ進める件数
+  # 注文履歴はスマホで見るカードで、1件が高い。管理画面の表と同じ20件だと画面が長くなるので、10件にする
   ORDERS_PER_PAGE = 10
 
   def show
