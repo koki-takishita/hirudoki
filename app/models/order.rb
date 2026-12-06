@@ -31,7 +31,7 @@ class Order < ApplicationRecord
     validate :quantity_must_be_within_limits
   end
 
-  # 入力を渡さないとき（入力の画面を初めて開いたとき）は、1個を選んだ状態にする
+  # 入力を渡さないときは、1個を選んだ状態にする
   def self.build_manual(user:, daily_menu:, attributes: { quantity: QUANTITIES.first })
     new(attributes) do |order|
       order.user = user
@@ -61,7 +61,7 @@ class Order < ApplicationRecord
       # 順番は、どの処理でも「利用者 → 日別献立」にそろえる。逆の順で取り合うと、互いを待って止まる
       user.lock!
       daily_menu.lock!
-      # 画面を開いたあとに弁当の価格が変わっていたら、保存の時点の価格を控える（lock! は弁当も読み直す）
+      # 組み立てたあとに弁当の価格が変わっていたら、保存の時点の価格を控える（lock! は弁当も読み直す）
       self.unit_price = daily_menu.bento.price
       self.total_price = total_for(quantity) if quantity_selectable?
       save(context: :placement)
@@ -134,7 +134,6 @@ class Order < ApplicationRecord
     end
   end
 
-  # 定期注文由来の注文も、別の弁当の注文も数える。キャンセル済みは数えない（課題の 3-5）
   def quantity_must_be_within_daily_limit
     ordered = user.ordered_quantity_on(daily_menu.served_on)
     orderable = DAILY_QUANTITY_LIMIT - ordered

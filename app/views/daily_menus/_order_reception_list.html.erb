@@ -1,4 +1,4 @@
-<%# orderable は、締切後・範囲外の献立を出すことがある画面（注文を断ったあとの、注文の入力）だけが渡す %>
+<%# orderable：提供日が、注文を受け付ける範囲（締切の前で、14日先まで）にあるかどうか。売り切れは含めず、sold_out? で別に見る %>
 <%# locals: (daily_menu:, orderable: true) %>
 <dl class="order-reception__list">
   <div>
