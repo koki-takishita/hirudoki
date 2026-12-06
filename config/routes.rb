@@ -21,5 +21,6 @@ Rails.application.routes.draw do
     resources :bentos, except: :show
     resources :daily_menus, except: :show
     resources :delivery_areas, except: :show
+    resources :users, only: %i[index show]
   end
 end

@@ -1,0 +1,32 @@
+<% content_for :title, "利用者 | ひるどき" %>
+
+<div class="admin-head">
+  <h1 class="admin-title">利用者</h1>
+</div>
+
+<% if @users.present? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">氏名</th>
+          <th scope="col">メールアドレス</th>
+          <th scope="col">電話番号</th>
+          <th scope="col">登録日</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td class="admin-table__link-cell"><%= link_to user.name, admin_user_path(user), class: "admin-table__link" %></td>
+            <td><%= user.email %></td>
+            <td><%= user.phone_number %></td>
+            <td><%= l(user.created_at.to_date, format: :year_month_day) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="admin-empty">利用者はまだ登録されていません</p>
+<% end %>

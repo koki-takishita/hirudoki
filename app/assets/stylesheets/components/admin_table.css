@@ -40,6 +40,20 @@
   white-space: nowrap;
 }
 
+/* 行の名前（利用者の氏名など）を詳細へのリンクにする。セルの余白ごと押せるように、余白をセルではなくリンクに付ける */
+.admin-table .admin-table__link-cell {
+  padding: 0;
+}
+
+.admin-table__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-3);
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
 .admin-table__edit,
 .admin-table__delete {
   display: inline-flex;
