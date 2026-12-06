@@ -33,7 +33,12 @@ module Hirudoki
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # 注文の締切（提供日当日の 10:00）を日本時間で判定する。DB に保存する時刻は UTC のまま
+    config.time_zone = "Tokyo"
+
+    config.i18n.default_locale = :ja
+    # rails-i18n は、ここに書いた言語の翻訳だけを読み込む（書かないと、100を超える言語をすべて読み込む）
+    config.i18n.available_locales = %i[ja en]
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
