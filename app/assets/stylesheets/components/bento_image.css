@@ -1,0 +1,19 @@
+/* 利用者の画面に出す弁当の画像（4:3）。幅は、置く側が決める */
+.bento-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-input);
+  object-fit: cover;
+}
+
+/* 画像がまだ無いときの「画像なし」。画像と同じ大きさの枠にする */
+.bento-image--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+  font-size: 12px;
+}

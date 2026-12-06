@@ -16,6 +16,10 @@ module ApplicationHelper
     Bento.bento_types.keys.map { |bento_type| [bento_type_name(bento_type), bento_type] }
   end
 
+  def served_on_options(dates)
+    dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
+  end
+
   # 非販売の弁当も日別献立に登録できるので、選択肢に入れて「非販売」と付ける
   def bento_options
     Bento.order(:position, :id).map do |bento|

@@ -6,8 +6,10 @@ class Bento < ApplicationRecord
   enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: true
 
   # thumb は、管理画面の一覧（40×40）と編集（96×72）に出す縮小した画像。画素の細かい画面でもぼやけないように、2倍の大きさで作る
+  # large は、利用者の画面の献立一覧と献立の詳細に出す画像。スマホの幅（390px）いっぱいに出すので、2倍の大きさで作る
   has_one_attached :image do |attachable|
     attachable.variant :thumb, resize_to_fill: [192, 144]
+    attachable.variant :large, resize_to_fill: [800, 600]
   end
 
   # 日別献立から参照されている弁当は削除できない（課題の 3-7）

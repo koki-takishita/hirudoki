@@ -1,0 +1,7 @@
+/* 一覧に出すものが無いときの文 */
+.empty-note {
+  margin: var(--space-8) var(--space-4);
+  color: var(--color-muted);
+  font-size: 14px;
+  text-align: center;
+}
