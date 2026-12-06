@@ -107,21 +107,28 @@ RSpec.describe "定期注文の生成" do
       expect(page).to have_no_text "生成結果"
     end
 
-    it "15日先・昨日を指定すると、エラーが出て、何も生成されない" do
+    it "15日先を指定すると、エラーが出て、何も生成されない。対象日の欄には、指定した日付が残る" do
       create(:daily_menu, served_on: Date.new(2026, 12, 22), bento: create(:bento, bento_type: "japanese"))
       create(:subscription, day_of_week: 2)
       log_in_as_admin
       visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 22)
       click_button "生成する"
+
       expect(page).to have_css ".field-error", text: "対象日は、当日〜14日先の日付を指定してください"
       expect(page).to have_field "対象日", with: "2026-12-22"
+      expect(Order.count).to eq 0
+    end
 
+    # 15日先の例と分けている。同じ画面で続けて送ると、エラーの文が同じなので、前の画面の文を見て先へ進んでしまう
+    it "昨日を指定すると、エラーが出る" do
+      log_in_as_admin
+      visit new_admin_subscription_order_generation_path
       fill_in "対象日", with: Date.new(2026, 12, 6)
       click_button "生成する"
 
       expect(page).to have_css ".field-error", text: "対象日は、当日〜14日先の日付を指定してください"
-      expect(Order.count).to eq 0
+      expect(page).to have_no_text "生成結果"
     end
 
     it "10:00 を過ぎたあとに当日を指定すると、エラーが出て、何も生成されない" do
