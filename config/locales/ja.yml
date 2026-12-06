@@ -159,6 +159,26 @@ ja:
     saved:
       active: "%{day_of_week_name}の定期注文を保存しました"
       stopped: "%{day_of_week_name}の定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までにマイページからキャンセルしてください"
+  activemodel:
+    attributes:
+      order_generation:
+        target_date: 対象日
+    errors:
+      models:
+        order_generation:
+          attributes:
+            target_date:
+              # 文の頭が「対象日」にならない理由があるので、項目名を頭に付けず、文だけを出す
+              format: "%{message}"
+              blank: 対象日を入力してください
+              deadline_passed: 本日分は 10:00 を過ぎたため、指定できません
+              out_of_range: 対象日は、当日〜%{days}日先の日付を指定してください
+  order_generation:
+    skip_reasons:
+      already_generated: すでに生成済みです
+      no_daily_menu: 設定した弁当タイプの献立がありません
+      delivery_area_inactive: 配達エリアが無効です
+      exceeds_daily_limit: 生成すると、対象日の注文の合計個数が3個を超えます
   admin:
     daily_menus:
       create:
