@@ -25,7 +25,7 @@ class Order < ApplicationRecord
   # 最後の id は、同じ提供日の中で、あとから注文したものを先にするため
   scope :in_history_order, -> { joins(:daily_menu).merge(DailyMenu.order(served_on: :desc)).order(id: :desc) }
 
-  # どの保存でも確かめる形にすると、締切のあとのステータスの変更や、残数を見ない定期注文の生成まで止めてしまう
+  # 受け付けるときだけ確かめる。どの保存でも確かめる形にすると、締切のあとのステータスの変更や、残数を見ない定期注文の生成まで止めてしまう
   with_options on: :placement do
     validate :served_on_must_be_orderable
     validate :bento_must_be_for_sale
@@ -33,6 +33,7 @@ class Order < ApplicationRecord
     validate :quantity_must_be_within_limits
   end
 
+  # 個数の変更の条件のうち、検証にするのは残数と合計3個までだけ
   # 締切とステータスは、保存しない場面とキャンセルでも使う判定なので、検証ではなく述語（changeable_by_user?）にする
   validate :changed_quantity_must_be_within_limits, on: :quantity_change
 
@@ -139,6 +140,7 @@ class Order < ApplicationRecord
 
   private
 
+  # 個数が 1〜3 でないときは、個数の検証が理由を出すので、金額は計算しない
   def quantity_selectable?
     QUANTITIES.cover?(quantity)
   end

@@ -56,7 +56,7 @@ class DailyMenu < ApplicationRecord
     remaining_after(ordered_quantity)
   end
 
-  # 戻してから 0 未満を 0 にするので、提供数上限を超えている献立では、戻しても 0 のままのことがある
+  # 渡された注文の個数を戻してから 0 未満を 0 にするので、提供数上限を超えている献立では、戻しても 0 のままのことがある
   def remaining_quantity_without(order)
     # 渡された注文の個数（保存の前に変えていることがある）は使わず、DB にある、この注文のほかの注文を足す
     others_quantity = not_canceled_orders.reject { |other| other == order }.sum(&:quantity)
