@@ -317,6 +317,17 @@ RSpec.describe DailyMenu do
       expect(daily_menu).to be_valid
     end
 
+    it "提供数上限が範囲の外（-1）のときは、範囲の理由だけを出す（手動注文の合計 2個とは比べない）" do
+      daily_menu = create(:daily_menu, capacity: 10)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+
+      daily_menu.capacity = -1
+
+      expect(daily_menu).not_to be_valid
+      expect(daily_menu.errors.full_messages).to eq ["提供数上限は0以上の値にしてください"]
+      expect(daily_menu.errors.count).to eq 1
+    end
+
     it "提供数上限が空のときは、必須の理由だけを出す" do
       daily_menu = create(:daily_menu, capacity: 10)
       create(:order, daily_menu: daily_menu, quantity: 2)
