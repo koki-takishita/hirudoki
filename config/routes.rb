@@ -24,8 +24,9 @@ Rails.application.routes.draw do
   resources :subscriptions, only: %i[index new create edit update]
 
   namespace :admin do
-    root "bentos#index"
+    root "orders#index"
     resource :session, only: %i[new create destroy]
+    resources :orders, only: %i[index show]
     resource :production_delivery_list, only: :show
     resources :subscription_order_generations, only: %i[new create]
     resources :bentos, except: :show
