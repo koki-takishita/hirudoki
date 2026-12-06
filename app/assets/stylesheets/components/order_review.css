@@ -13,7 +13,9 @@
   font-size: 13px;
 }
 
+/* コメントの改行を、改行として出す（pre-line）。続く空白はまとめ、枠の幅では折り返す */
 .order-review__comment {
   margin: var(--space-1) 0 0;
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }

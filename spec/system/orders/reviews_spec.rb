@@ -74,6 +74,19 @@ RSpec.describe "評価の投稿" do
       end
     end
 
+    it "コメントの改行は、注文詳細でも、献立の詳細の評価の一覧でも、改行して出る" do
+      create(:review, order: own_order, rating: 4, comment: "鮭が大きくて満足でした。\nまた頼みます。")
+      visit order_path(own_order)
+
+      expect(page).to have_css "section", text: "あなたの評価\n★★★★☆\n鮭が大きくて満足でした。\nまた頼みます。", exact_text: true
+
+      visit daily_menu_path(DailyMenu.find_by!(served_on: Date.new(2026, 12, 4)))
+
+      within "section", text: "みんなの評価（1件）" do
+        expect(all("li").map(&:text)).to eq ["★★★★☆\n鮭が大きくて満足でした。\nまた頼みます。"]
+      end
+    end
+
     it "コメントを入れずに、評価（5）だけで投稿できる" do
       visit new_order_review_path(own_order)
       choose "★★★★★ 5"
