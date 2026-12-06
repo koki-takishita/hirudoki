@@ -104,6 +104,10 @@ ja:
     western: 洋食
     chinese: 中華
     healthy: ヘルシー
+  order_statuses:
+    ordered: 注文済
+    received: 受取済
+    canceled: キャンセル済
   date:
     formats:
       # 「2026年12月8日（火）」の形

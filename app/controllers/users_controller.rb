@@ -10,7 +10,7 @@ class UsersController < ApplicationController
 
     if @user.save
       log_in(@user)
-      redirect_to root_path, notice: t("users.create.success")
+      redirect_to after_login_path, notice: t("users.create.success")
     else
       render :new, status: :unprocessable_content
     end

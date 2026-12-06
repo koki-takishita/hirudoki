@@ -1,0 +1,10 @@
+/* 定期注文由来の注文に付ける「定期」の印 */
+.subscription-badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-small);
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  font-size: 11px;
+  white-space: nowrap;
+}

@@ -16,3 +16,19 @@
   background: var(--color-neutral-bg);
   color: var(--color-muted);
 }
+
+/* 注文のステータス */
+.status-badge--ordered {
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+}
+
+.status-badge--received {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status-badge--canceled {
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+}

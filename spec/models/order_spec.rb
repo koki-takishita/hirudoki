@@ -27,6 +27,54 @@ RSpec.describe Order do
     end
   end
 
+  describe "小計（subtotal_for）" do
+    it "手動注文（割引単価 0）は、単価 600円 × 2個 で 1,200円" do
+      order = build(:order, unit_price: 600, unit_discount: 0)
+
+      expect(order.subtotal_for(2)).to eq 1_200
+    end
+
+    it "定期注文由来（割引単価 50）は、（600円 − 50円）× 2個 で 1,100円" do
+      order = build(:order, unit_price: 600, unit_discount: 50)
+
+      expect(order.subtotal_for(2)).to eq 1_100
+    end
+
+    it "割引単価（50円）が単価（30円）より大きいときは、マイナスにせず 0円" do
+      order = build(:order, unit_price: 30, unit_discount: 50)
+
+      expect(order.subtotal_for(3)).to eq 0
+    end
+
+    it "注文の個数（2個）ではなく、引数の個数（3個）で計算する" do
+      order = build(:order, unit_price: 600, unit_discount: 0, quantity: 2)
+
+      # 600円 × 3個
+      expect(order.subtotal_for(3)).to eq 1_800
+    end
+  end
+
+  describe "合計金額に含まれる消費税（included_tax）" do
+    it "保存済みの合計金額 1,296円 から、小計 1,200円（600円 × 2個）を引いた 96円" do
+      order = build(:order, unit_price: 600, unit_discount: 0, quantity: 2, total_price: 1_296)
+
+      expect(order.included_tax).to eq 96
+    end
+
+    it "定期注文由来は、合計金額 1,188円 から、割引後の小計 1,100円（550円 × 2個）を引いた 88円" do
+      order = build(:order, unit_price: 600, unit_discount: 50, quantity: 2, total_price: 1_188)
+
+      expect(order.included_tax).to eq 88
+    end
+
+    # 税率 10% のときに作られた注文（小計 1,200円・合計金額 1,320円）は、税率が変わったあとも 120円のまま
+    it "税率からは計算せず、保存済みの合計金額が 1,320円なら、同じ小計 1,200円でも 120円になる" do
+      order = build(:order, unit_price: 600, unit_discount: 0, quantity: 2, total_price: 1_320)
+
+      expect(order.included_tax).to eq 120
+    end
+  end
+
   # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "ステータスは、指定しなければ注文済（ordered）になる" do

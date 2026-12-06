@@ -16,6 +16,10 @@ module ApplicationHelper
     Bento.bento_types.keys.map { |bento_type| [bento_type_name(bento_type), bento_type] }
   end
 
+  def order_status_name(status)
+    t("order_statuses.#{status}")
+  end
+
   def served_on_options(dates)
     dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
   end

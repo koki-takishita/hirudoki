@@ -1,0 +1,74 @@
+<% content_for :title, "注文詳細 | ひるどき" %>
+
+<h1 class="page-title">注文詳細</h1>
+
+<% bento = @order.daily_menu.bento %>
+<% delivery_area = @order.delivery_area %>
+<dl class="order-detail">
+  <div class="order-detail__row">
+    <dt>ステータス</dt>
+    <dd>
+      <% if @order.ordered? %>
+        <span class="status-badge status-badge--ordered"><%= order_status_name(@order.status) %></span>
+      <% elsif @order.received? %>
+        <span class="status-badge status-badge--received"><%= order_status_name(@order.status) %></span>
+      <% else %>
+        <span class="status-badge status-badge--canceled"><%= order_status_name(@order.status) %></span>
+      <% end %>
+      <% if @order.subscription_id? %>
+        <span class="subscription-badge">定期</span>
+      <% end %>
+    </dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>弁当</dt>
+    <dd><%= bento.name %></dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>弁当タイプ</dt>
+    <dd><%= bento_type_name(bento.bento_type) %></dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>提供日</dt>
+    <dd><%= l(@order.daily_menu.served_on, format: :with_weekday) %></dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>個数</dt>
+    <dd><%= @order.quantity %>個</dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>配達エリア</dt>
+    <dd><%= delivery_area.name %>（<%= postal_code_with_hyphen(delivery_area.postal_code) %>）</dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>配達先住所</dt>
+    <dd><%= @order.delivery_address %></dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>単価（税抜）</dt>
+    <dd><%= yen(@order.unit_price) %></dd>
+  </div>
+  <% if @order.unit_discount.positive? %>
+    <div class="order-detail__row order-detail__row--discount">
+      <dt>割引額（1個あたり）</dt>
+      <dd>−<%= yen(@order.unit_discount) %></dd>
+    </div>
+  <% else %>
+    <div class="order-detail__row">
+      <dt>割引額（1個あたり）</dt>
+      <dd><%= yen(@order.unit_discount) %></dd>
+    </div>
+  <% end %>
+  <div class="order-detail__row">
+    <dt>小計</dt>
+    <dd><%= yen(@order.subtotal_for(@order.quantity)) %></dd>
+  </div>
+  <div class="order-detail__row">
+    <dt>消費税</dt>
+    <dd><%= yen(@order.included_tax) %></dd>
+  </div>
+  <div class="order-detail__row order-detail__row--total">
+    <dt>合計（税込）</dt>
+    <dd><%= yen(@order.total_price) %></dd>
+  </div>
+</dl>

@@ -9,7 +9,7 @@ class SessionsController < ApplicationController
 
     if user
       log_in(user)
-      redirect_to root_path, notice: t("sessions.create.success")
+      redirect_to after_login_path, notice: t("sessions.create.success")
     else
       @email = credentials[:email]
       flash.now[:alert] = t("sessions.create.failure")

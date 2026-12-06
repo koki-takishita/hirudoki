@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   resources :daily_menus, only: :show
   resource :session, only: %i[new create destroy]
   resources :users, only: %i[new create]
+  resources :orders, only: :show
   resources :subscriptions, only: %i[index new create edit update]
 
   namespace :admin do
