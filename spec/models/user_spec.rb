@@ -195,35 +195,64 @@ RSpec.describe User do
       user = build(:user, phone_number: "031234567")
 
       expect(user).not_to be_valid
-      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
     end
 
     it "12桁は保存できない" do
       user = build(:user, phone_number: "090123456789")
 
       expect(user).not_to be_valid
-      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
     end
 
-    it "ハイフン入りは保存できない" do
-      user = build(:user, phone_number: "090-1234-5678")
+    it "半角のハイフン入り（携帯電話の11桁・固定電話の10桁）は、ハイフンを取り除いて保存する" do
+      mobile = create(:user, phone_number: "090-1234-5678")
+      landline = create(:user, phone_number: "03-1234-5678")
+
+      expect(mobile.phone_number).to eq "09012345678"
+      expect(landline.phone_number).to eq "0312345678"
+    end
+
+    it "半角のハイフンを取り除いたあとが9桁だと保存できない" do
+      user = build(:user, phone_number: "03-1234-567")
 
       expect(user).not_to be_valid
-      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
+    end
+
+    it "半角のハイフンを取り除いたあとが12桁だと保存できない" do
+      user = build(:user, phone_number: "090-1234-56789")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
+    end
+
+    it "半角のハイフンだけだと、空として扱い保存できない" do
+      user = build(:user, phone_number: "-")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号を入力してください"]
+    end
+
+    it "全角のハイフン入りは保存できない" do
+      user = build(:user, phone_number: "090－1234－5678")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
     end
 
     it "全角の数字は保存できない" do
       user = build(:user, phone_number: "０９０１２３４５６７８")
 
       expect(user).not_to be_valid
-      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
     end
 
     it "数字でない文字が混ざると保存できない" do
       user = build(:user, phone_number: "0901234567a")
 
       expect(user).not_to be_valid
-      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"]
     end
 
     it "数字のあとに改行が続く値は保存できない" do

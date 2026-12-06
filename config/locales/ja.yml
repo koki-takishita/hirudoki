@@ -53,7 +53,7 @@ ja:
               # has_secure_password の上限は72バイト。使える文字が半角だけなので、72文字と同じになる
               password_too_long: は72文字以内で入力してください
             phone_number:
-              invalid: は10桁か11桁の半角数字を、ハイフンなしで入力してください
+              invalid: は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます
         daily_menu:
           attributes:
             bento:

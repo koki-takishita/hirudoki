@@ -61,8 +61,27 @@ RSpec.describe "利用者登録" do
     expect(User.count).to eq 0
   end
 
-  it "登録済みのメールアドレスとハイフン入りの電話番号では登録できず、パスワードのほかは入力した値が残る" do
+  it "登録済みのメールアドレスと9桁の電話番号では登録できず、パスワードのほかは入力した値が残る" do
     create(:user, email: "taro@example.com")
+    visit new_user_path
+    fill_in "氏名", with: "山田 太郎"
+    fill_in "メールアドレス", with: "taro@example.com"
+    fill_in "パスワード", with: "taro-password1"
+    fill_in "電話番号", with: "03-1234-567"
+    click_button "登録する"
+
+    expect(page).to have_text "入力内容を確認してください（2件）"
+    expect(page).to have_text "メールアドレスはすでに登録されています"
+    expect(page).to have_text "電話番号は10桁か11桁の半角数字で入力してください。ハイフンはあってもなくても入力できます"
+    expect(page).to have_field "氏名", with: "山田 太郎"
+    expect(page).to have_field "メールアドレス", with: "taro@example.com"
+    expect(page).to have_field "電話番号", with: "03-1234-567"
+    expect(page).to have_field "パスワード", with: ""
+    # 先に登録してあった1人のまま
+    expect(User.count).to eq 1
+  end
+
+  it "ハイフン入りの電話番号でも登録でき、ハイフンなしで保存される" do
     visit new_user_path
     fill_in "氏名", with: "山田 太郎"
     fill_in "メールアドレス", with: "taro@example.com"
@@ -70,15 +89,9 @@ RSpec.describe "利用者登録" do
     fill_in "電話番号", with: "090-1234-5678"
     click_button "登録する"
 
-    expect(page).to have_text "入力内容を確認してください（2件）"
-    expect(page).to have_text "メールアドレスはすでに登録されています"
-    expect(page).to have_text "電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"
-    expect(page).to have_field "氏名", with: "山田 太郎"
-    expect(page).to have_field "メールアドレス", with: "taro@example.com"
-    expect(page).to have_field "電話番号", with: "090-1234-5678"
-    expect(page).to have_field "パスワード", with: ""
-    # 先に登録してあった1人のまま
-    expect(User.count).to eq 1
+    expect(page).to have_text "利用者登録が完了しました"
+    expect(page).to have_css "h1", text: "献立"
+    expect(User.find_by!(email: "taro@example.com").phone_number).to eq "09012345678"
   end
 
   it "登録すると、ログインした状態で献立の画面に移る" do

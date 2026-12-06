@@ -6,8 +6,9 @@ class User < ApplicationRecord
 
   # 大文字と小文字だけが違うメールアドレスを、同じものとして扱う（一意の判定と、ログインのときの検索）
   normalizes :email, with: ->(email) { email.strip.downcase }
-  # 全角の数字やハイフン入りは直さず、検証で入力エラーにする（取り除くのは、前後の半角の空白・改行・タブだけ）
-  normalizes :phone_number, with: ->(phone_number) { phone_number.strip }
+  # 「090-1234-5678」のような書き方でも登録できるように、半角のハイフンを取り除き、数字だけで保存する
+  # 全角の数字・全角のハイフン・途中の空白は直さず、検証で入力エラーにする
+  normalizes :phone_number, with: ->(phone_number) { phone_number.strip.delete("-") }
 
   validates :name, presence: true, length: { maximum: 50 }
   validates :email, presence: true, uniqueness: true, length: { maximum: 255 }
