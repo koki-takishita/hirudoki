@@ -18,6 +18,7 @@
 /* 文字の大きさを 16px より小さくすると、iOS の Safari が入力のときに画面を拡大する */
 .field input[type="text"],
 .field input[type="password"],
+.field input[type="number"],
 .field select,
 .field textarea {
   display: block;
@@ -93,6 +94,7 @@
 }
 
 .field:has(.field-error) input[type="text"],
+.field:has(.field-error) input[type="number"],
 .field:has(.field-error) select,
 .field:has(.field-error) textarea {
   border-color: var(--color-danger);

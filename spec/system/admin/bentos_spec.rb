@@ -87,6 +87,16 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_checked_field "販売しない", visible: :all
     end
 
+    it "価格と表示順に全角の数字や文字を打っても、半角の数字だけが入る" do
+      log_in_as_admin
+      click_link "＋ 弁当を登録する", exact: true
+      fill_in "価格（税抜・円）", with: "６００円"
+      fill_in "表示順", with: " １０ "
+
+      expect(page).to have_field "価格（税抜・円）", with: "600"
+      expect(page).to have_field "表示順", with: "10"
+    end
+
     it "登録した内容が、編集の画面に入っている" do
       log_in_as_admin
       click_link "＋ 弁当を登録する", exact: true
