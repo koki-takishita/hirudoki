@@ -1,0 +1,50 @@
+<% content_for :title, "マイページ | ひるどき" %>
+
+<h1 class="page-title">マイページ</h1>
+
+<h2 class="mypage-heading">登録情報</h2>
+<dl class="detail-list mypage-account">
+  <div class="detail-list__row">
+    <dt class="detail-list__term">氏名</dt>
+    <dd class="detail-list__value"><%= current_user.name %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">メールアドレス</dt>
+    <dd class="detail-list__value"><%= current_user.email %></dd>
+  </div>
+  <div class="detail-list__row">
+    <dt class="detail-list__term">電話番号</dt>
+    <dd class="detail-list__value"><%= current_user.phone_number %></dd>
+  </div>
+</dl>
+
+<h2 class="mypage-heading">注文履歴</h2>
+<% if @pagy.count.positive? %>
+  <ul class="order-history">
+    <% @orders.each do |order| %>
+      <%= tag.li class: ["order-history__row", { "order-history__row--canceled": order.canceled? }] do %>
+        <%# 「詳細」のリンクは作らず、カードの全体を注文詳細へのリンクにする %>
+        <%= link_to order_path(order), class: "order-history__link" do %>
+          <p class="order-history__date"><%= l(order.daily_menu.served_on, format: :with_weekday) %></p>
+          <p class="order-history__name"><%= order.daily_menu.bento.name %></p>
+          <div class="order-history__foot">
+            <span class="order-history__badges">
+              <%= render "order_status_badge", order: order %>
+              <% if order.subscription_id? %>
+                <span class="subscription-badge">定期</span>
+              <% end %>
+              <%= order.quantity %>個
+            </span>
+            <span class="order-history__price"><%= yen(order.total_price) %></span>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </ul>
+  <%= render "pagination", pagy: @pagy %>
+<% else %>
+  <div class="order-history-empty">
+    <p class="order-history-empty__text">注文はまだありません</p>
+    <%= link_to "献立を見る", root_path, class: "button" %>
+  </div>
+<% end %>

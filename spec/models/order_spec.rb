@@ -772,6 +772,24 @@ RSpec.describe Order do
     end
   end
 
+  describe "注文履歴の順（in_history_order）" do
+    it "提供日の新しい順に並ぶ（注文した順ではない）" do
+      december_third = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      december_seventh = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 7)))
+      december_first = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 1)))
+
+      expect(described_class.in_history_order).to eq [december_seventh, december_third, december_first]
+    end
+
+    it "同じ提供日の注文は、あとから注文したほうが先に並ぶ" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      first = create(:order, daily_menu: daily_menu)
+      second = create(:order, daily_menu: daily_menu)
+
+      expect(described_class.in_history_order).to eq [second, first]
+    end
+  end
+
   describe "請求額（billed_amount）" do
     it "注文済・受取済は合計金額、キャンセル済は 0" do
       expect(build(:order, status: "ordered", total_price: 1296).billed_amount).to eq 1296
