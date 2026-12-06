@@ -83,10 +83,13 @@
 }
 
 .field-error {
-  margin: var(--space-2) 0 0;
   color: var(--color-danger);
   font-size: 13px;
   font-weight: bold;
+}
+
+.field .field-error {
+  margin: var(--space-2) 0 0;
 }
 
 .field:has(.field-error) input[type="text"],
