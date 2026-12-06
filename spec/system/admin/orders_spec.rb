@@ -236,4 +236,86 @@ RSpec.describe "注文の管理" do
       expect(page).to have_css ".detail-list__row", text: "配達エリア\n渋谷区神南一丁目（150-0041）"
     end
   end
+
+  context "ステータスを変えるとき" do
+    # 提供日（12/3）の締切を過ぎた時刻。管理者は、締切のあとでも変えられる
+    before { travel_to Time.zone.local(2026, 12, 3, 13, 0, 0) }
+
+    it "「受取済」を選んで「変更する」を押し、確認ダイアログで OK を押すと、受取済に変わる" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      log_in_as_admin
+      visit admin_order_path(order)
+      expect(page).to have_select "ステータス", selected: "注文済", options: %w[注文済 受取済 キャンセル済]
+      select "受取済", from: "ステータス"
+      accept_confirm("ステータスを変更します。よろしいですか？") { click_button "変更する" }
+
+      expect(page).to have_text "ステータスを変更しました"
+      expect(page).to have_css "h1", exact_text: "注文の詳細"
+      expect(page).to have_css ".detail-list__row", text: "ステータス\n受取済"
+      expect(page).to have_select "ステータス", selected: "受取済"
+      expect(order.reload.status).to eq "received"
+    end
+
+    it "確認ダイアログでキャンセルを押すと、ステータスは変わらない" do
+      order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      log_in_as_admin
+      visit admin_order_path(order)
+      select "キャンセル済", from: "ステータス"
+      dismiss_confirm("ステータスを変更します。よろしいですか？") { click_button "変更する" }
+
+      expect(page).to have_css ".detail-list__row", text: "ステータス\n注文済"
+      expect(page).to have_no_text "ステータスを変更しました"
+      expect(order.reload.status).to eq "ordered"
+    end
+
+    it "締切のあとにキャンセル済へ変えると、その注文は利用者の請求金額から外れる" do
+      user = create(:user, name: "山田 太郎")
+      order = create(:order, user: user, total_price: 1_296,
+                             daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      log_in_as_admin
+      visit admin_user_path(user)
+      expect(page).to have_text "2026年12月の請求金額：¥1,296"
+      visit admin_order_path(order)
+      select "キャンセル済", from: "ステータス"
+      accept_confirm { click_button "変更する" }
+      expect(page).to have_text "ステータスを変更しました"
+      visit admin_user_path(user)
+
+      expect(page).to have_text "2026年12月の請求金額：¥0"
+    end
+
+    it "残数が足りない手動注文は、キャンセル済から戻せず、理由が出て、キャンセル済のまま" do
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 3)
+      create(:order, daily_menu: daily_menu, quantity: 2)
+      order = create(:order, daily_menu: daily_menu, quantity: 2, status: "canceled")
+      log_in_as_admin
+      visit admin_order_path(order)
+      select "注文済", from: "ステータス"
+      accept_confirm { click_button "変更する" }
+
+      expect(page).to have_text "残数が足りないため、キャンセル済から戻せません（残り1個、この注文は2個）。" \
+                                "日別献立の提供数上限を増やしてから、変更してください"
+      expect(page).to have_css ".detail-list__row", text: "ステータス\nキャンセル済"
+      expect(page).to have_select "ステータス", selected: "キャンセル済"
+      expect(order.reload.status).to eq "canceled"
+    end
+
+    it "同じ提供日の合計が3個を超える注文は、キャンセル済から戻せず、理由が出る" do
+      user = create(:user)
+      other_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                       bento: create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western"))
+      create(:order, user: user, daily_menu: other_menu, quantity: 2)
+      order = create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)),
+                             quantity: 2, status: "canceled")
+      log_in_as_admin
+      visit admin_order_path(order)
+      select "受取済", from: "ステータス"
+      accept_confirm { click_button "変更する" }
+
+      expect(page).to have_text "この利用者の同じ提供日の注文が、合計3個を超えるため、キャンセル済から戻せません" \
+                                "（ほかの注文の合計2個、この注文は2個）"
+      expect(page).to have_css ".detail-list__row", text: "ステータス\nキャンセル済"
+      expect(order.reload.status).to eq "canceled"
+    end
+  end
 end

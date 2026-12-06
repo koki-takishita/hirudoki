@@ -20,6 +20,10 @@ module ApplicationHelper
     t("order_statuses.#{status}")
   end
 
+  def order_status_options
+    Order.statuses.keys.map { |status| [order_status_name(status), status] }
+  end
+
   def served_on_options(dates)
     dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
   end

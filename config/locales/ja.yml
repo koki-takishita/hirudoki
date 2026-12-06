@@ -218,6 +218,9 @@ ja:
         success: 「%{name}」を更新しました
       destroy:
         success: 「%{name}」を削除しました
+    orders:
+      update:
+        success: ステータスを変更しました
     sessions:
       login_required: ログインしてください
       create:
