@@ -19,7 +19,7 @@
       </thead>
       <tbody>
         <% @daily_menus.each do |daily_menu| %>
-          <% served_on = l(daily_menu.served_on, format: :month_day) %>
+          <% served_on = l(daily_menu.served_on, format: :with_weekday) %>
           <tr>
             <td><%= served_on %></td>
             <td><%= daily_menu.bento.name %></td>

@@ -58,9 +58,9 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "20"
       click_button "保存する"
 
-      expect(page).to have_text "12月8日（火）の「鮭の塩焼き弁当」を登録しました"
+      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を登録しました"
       within "tr", text: "鮭の塩焼き弁当" do
-        expect(page).to have_css "td", exact_text: "12月8日（火）"
+        expect(page).to have_css "td", exact_text: "2026年12月8日（火）"
         expect(page).to have_css "td", exact_text: "和食"
         expect(page).to have_css "td", exact_text: "20"
       end
@@ -79,7 +79,7 @@ RSpec.describe "日別献立の管理" do
       click_button "保存する"
 
       expect(page).to have_text "入力内容を確認してください（1件）"
-      expect(page).to have_text "弁当と同じ弁当タイプの献立が、この提供日にすでに登録されています"
+      expect(page).to have_css ".field-error", exact_text: "同じ弁当タイプの献立が、この提供日にすでに登録されています"
 
       visit admin_daily_menus_path
 
@@ -99,7 +99,7 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "15"
       click_button "保存する"
 
-      expect(page).to have_text "弁当と同じ弁当タイプの献立が、この提供日にすでに登録されています"
+      expect(page).to have_css ".field-error", exact_text: "同じ弁当タイプの献立が、この提供日にすでに登録されています"
       expect(page).to have_field "提供日", with: "2026-12-08"
       expect(page).to have_select "弁当", selected: "鶏の照り焼き弁当（和食）"
       expect(page).to have_field "提供数上限", with: "15"
@@ -110,14 +110,14 @@ RSpec.describe "日別献立の管理" do
       create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
       log_in_as_admin
       visit admin_daily_menus_path
-      click_link "12月8日（火）の鮭の塩焼き弁当を編集", exact: true
+      click_link "2026年12月8日（火）の鮭の塩焼き弁当を編集", exact: true
 
       expect(page).to have_css "h1", text: "日別献立の編集"
 
       fill_in "提供数上限", with: "30"
       click_button "保存する"
 
-      expect(page).to have_text "12月8日（火）の「鮭の塩焼き弁当」を更新しました"
+      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を更新しました"
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "30"
       end
@@ -131,11 +131,11 @@ RSpec.describe "日別献立の管理" do
 
       expect(page).to have_css "td", exact_text: "鮭の塩焼き弁当"
 
-      accept_confirm "12月8日（火）の「鮭の塩焼き弁当」を削除します。よろしいですか？" do
-        click_button "12月8日（火）の鮭の塩焼き弁当を削除"
+      accept_confirm "2026年12月8日（火）の「鮭の塩焼き弁当」を削除します。よろしいですか？" do
+        click_button "2026年12月8日（火）の鮭の塩焼き弁当を削除"
       end
 
-      expect(page).to have_text "12月8日（火）の「鮭の塩焼き弁当」を削除しました"
+      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を削除しました"
       expect(page).to have_text "日別献立はまだ登録されていません"
     end
 
@@ -148,8 +148,8 @@ RSpec.describe "日別献立の管理" do
 
       expect(page).to have_css "td", exact_text: "鮭の塩焼き弁当"
 
-      accept_confirm "12月8日（火）の「鮭の塩焼き弁当」を削除します。よろしいですか？" do
-        click_button "12月8日（火）の鮭の塩焼き弁当を削除"
+      accept_confirm "2026年12月8日（火）の「鮭の塩焼き弁当」を削除します。よろしいですか？" do
+        click_button "2026年12月8日（火）の鮭の塩焼き弁当を削除"
       end
 
       expect(page).to have_text "注文があるため、削除できません"
@@ -165,8 +165,8 @@ RSpec.describe "日別献立の管理" do
       select "デミグラスハンバーグ弁当（洋食）", from: "弁当"
       fill_in "提供数上限", with: "20"
       click_button "保存する"
-      expect(page).to have_text "12月8日（火）の「デミグラスハンバーグ弁当」を登録しました"
-      click_link "12月8日（火）のデミグラスハンバーグ弁当を編集", exact: true
+      expect(page).to have_text "2026年12月8日（火）の「デミグラスハンバーグ弁当」を登録しました"
+      click_link "2026年12月8日（火）のデミグラスハンバーグ弁当を編集", exact: true
 
       expect(page).to have_css "h1", text: "日別献立の編集"
       expect(page).to have_field "提供日", with: "2026-12-08"
@@ -179,7 +179,7 @@ RSpec.describe "日別献立の管理" do
       create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
       log_in_as_admin
       visit admin_daily_menus_path
-      click_link "12月8日（火）の鮭の塩焼き弁当を編集", exact: true
+      click_link "2026年12月8日（火）の鮭の塩焼き弁当を編集", exact: true
 
       expect(page).to have_css "h1", text: "日別献立の編集"
 
@@ -218,7 +218,9 @@ RSpec.describe "日別献立の管理" do
       log_in_as_admin
       visit admin_daily_menus_path
 
-      expect(page).to have_text(/12月9日（水）\s*鮭弁当.*12月8日（火）\s*鮭弁当.*12月8日（火）\s*ハンバーグ弁当.*12月8日（火）\s*中華弁当/m)
+      expect(page).to have_text(
+        /2026年12月9日（水）\s*鮭弁当.*2026年12月8日（火）\s*鮭弁当.*2026年12月8日（火）\s*ハンバーグ弁当.*2026年12月8日（火）\s*中華弁当/m
+      )
     end
   end
 end

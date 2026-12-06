@@ -52,7 +52,7 @@ class Admin
     end
 
     def notice_values
-      { served_on: l(@daily_menu.served_on, format: :month_day), name: @daily_menu.bento.name }
+      { served_on: l(@daily_menu.served_on, format: :with_weekday), name: @daily_menu.bento.name }
     end
   end
 end

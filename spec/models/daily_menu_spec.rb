@@ -100,7 +100,7 @@ RSpec.describe DailyMenu do
       daily_menu = build(:daily_menu, bento: teriyaki, served_on: Date.new(2026, 12, 8))
 
       expect(daily_menu).not_to be_valid
-      expect(daily_menu.errors.full_messages).to eq ["弁当と同じ弁当タイプの献立が、この提供日にすでに登録されています"]
+      expect(daily_menu.errors.full_messages).to eq ["同じ弁当タイプの献立が、この提供日にすでに登録されています"]
     end
 
     it "同じ提供日に、同じ弁当の献立は保存できない" do
@@ -110,7 +110,7 @@ RSpec.describe DailyMenu do
       daily_menu = build(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8))
 
       expect(daily_menu).not_to be_valid
-      expect(daily_menu.errors.full_messages).to eq ["弁当と同じ弁当タイプの献立が、この提供日にすでに登録されています"]
+      expect(daily_menu.errors.full_messages).to eq ["同じ弁当タイプの献立が、この提供日にすでに登録されています"]
     end
 
     it "同じ提供日に、別の弁当タイプの献立は保存できる" do
@@ -151,7 +151,7 @@ RSpec.describe DailyMenu do
       daily_menu.bento = teriyaki
 
       expect(daily_menu).not_to be_valid
-      expect(daily_menu.errors.full_messages).to eq ["弁当と同じ弁当タイプの献立が、この提供日にすでに登録されています"]
+      expect(daily_menu.errors.full_messages).to eq ["同じ弁当タイプの献立が、この提供日にすでに登録されています"]
     end
   end
 

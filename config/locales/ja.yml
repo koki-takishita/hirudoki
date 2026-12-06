@@ -26,8 +26,10 @@ ja:
         daily_menu:
           attributes:
             bento:
-              required: を選択してください
-              bento_type_taken: と同じ弁当タイプの献立が、この提供日にすでに登録されています
+              # 弁当の欄のエラー文は、項目名（弁当）を頭に付けず、文だけを出す
+              format: "%{message}"
+              required: 弁当を選択してください
+              bento_type_taken: 同じ弁当タイプの献立が、この提供日にすでに登録されています
             base:
               restrict_dependent_destroy:
                 has_many: 注文があるため、削除できません
@@ -48,8 +50,8 @@ ja:
     healthy: ヘルシー
   date:
     formats:
-      # 「12月8日（火）」の形
-      month_day: "%-m月%-d日（%a）"
+      # 「2026年12月8日（火）」の形
+      with_weekday: "%Y年%-m月%-d日（%a）"
   admin:
     daily_menus:
       create:
