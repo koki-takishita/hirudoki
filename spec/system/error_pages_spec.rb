@@ -9,4 +9,20 @@ RSpec.describe "エラー画面" do
     expect(page).to have_css "h1", text: "ページが見つかりません"
     expect(page).to have_link "トップへ戻る", href: "/"
   end
+
+  it "422 の画面に「操作を完了できませんでした」と、トップへ戻るリンクが出る" do
+    visit "/422.html"
+
+    expect(page).to have_title "操作を完了できませんでした | ひるどき"
+    expect(page).to have_css "h1", text: "操作を完了できませんでした"
+    expect(page).to have_link "トップへ戻る", href: "/"
+  end
+
+  it "500 の画面に「エラーが発生しました」と、トップへ戻るリンクが出る" do
+    visit "/500.html"
+
+    expect(page).to have_title "エラーが発生しました | ひるどき"
+    expect(page).to have_css "h1", text: "エラーが発生しました"
+    expect(page).to have_link "トップへ戻る", href: "/"
+  end
 end
