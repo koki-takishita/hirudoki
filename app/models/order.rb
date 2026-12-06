@@ -116,6 +116,12 @@ class Order < ApplicationRecord
     end
   end
 
+  # 評価できるのは、受取済の注文に、1回だけ（課題の 1-4）
+  # 提供日・締切・非販売の弁当は見ない
+  def reviewable?
+    received? && review.nil?
+  end
+
   def subtotal_for(quantity)
     # 割引単価が単価より大きくても、マイナスの金額にしない（課題の 3-4）
     [unit_price - unit_discount, 0].max * quantity

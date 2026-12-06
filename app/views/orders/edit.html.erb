@@ -1,23 +1,9 @@
 <% content_for :title, "個数の変更 | ひるどき" %>
-<% daily_menu = @order.daily_menu %>
-<% bento = daily_menu.bento %>
 
 <%= link_to "‹ 注文詳細へ", order_path(@order), class: "back-link" %>
 <h1 class="page-title">個数の変更</h1>
 
-<div class="order-summary">
-  <div class="order-summary__image">
-    <% if bento.image_attachment %>
-      <%= image_tag bento.image_attachment.variant(:thumb), alt: "#{bento.name}の画像", class: "bento-image" %>
-    <% else %>
-      <span class="bento-image bento-image--empty">画像なし</span>
-    <% end %>
-  </div>
-  <div class="order-summary__body">
-    <p class="order-summary__name"><%= bento.name %></p>
-    <p class="order-summary__served-on"><%= l(daily_menu.served_on, format: :with_weekday) %></p>
-  </div>
-</div>
+<%= render "orders/summary", order: @order %>
 
 <%= form_with model: @order, class: "form-box order-form" do |form| %>
   <% if @order.errors.any? %>
@@ -35,7 +21,7 @@
 
   <ul class="notice-list">
     <li>金額は、注文したときの単価で計算しています。</li>
-    <li><%= l(daily_menu.order_deadline, format: :with_weekday) %> までは、何度でも変更できます。</li>
+    <li><%= l(@order.daily_menu.order_deadline, format: :with_weekday) %> までは、何度でも変更できます。</li>
   </ul>
 
   <%= form.submit "個数を変更する", class: "button button--primary button--block",
