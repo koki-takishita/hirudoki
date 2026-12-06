@@ -39,6 +39,8 @@ module Hirudoki
     config.i18n.default_locale = :ja
     # rails-i18n は、ここに書いた言語の翻訳だけを読み込む（書かないと、100を超える言語をすべて読み込む）
     config.i18n.available_locales = %i[ja en]
+    # 項目ごとに、エラー文の頭に項目名を付けるかどうかを ja.yml の format で決められるようにする
+    config.active_model.i18n_customize_full_message = true
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

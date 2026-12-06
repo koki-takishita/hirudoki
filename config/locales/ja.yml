@@ -3,6 +3,7 @@ ja:
     models:
       admin: 管理者
       bento: 弁当
+      daily_menu: 日別献立
     attributes:
       admin:
         name: 氏名
@@ -16,12 +17,26 @@ ja:
         for_sale: 販売
         position: 表示順
         image: 画像
+      daily_menu:
+        served_on: 提供日
+        bento: 弁当
+        capacity: 提供数上限
       delivery_area:
         name: エリア名
         postal_code: 郵便番号
         active: 状態
     errors:
       models:
+        daily_menu:
+          attributes:
+            bento:
+              # 弁当の欄のエラー文は、項目名（弁当）を頭に付けず、文だけを出す
+              format: "%{message}"
+              required: 弁当を選択してください
+              bento_type_taken: 同じ弁当タイプの献立が、この提供日にすでに登録されています
+            base:
+              restrict_dependent_destroy:
+                has_many: 注文があるため、削除できません
         delivery_area:
           attributes:
             postal_code:
@@ -36,6 +51,7 @@ ja:
           attributes:
             bento_type:
               inclusion: を選択してください
+              taken_in_daily_menus: は、同じ提供日に同じ弁当タイプの献立があるため変更できません
             for_sale:
               inclusion: を選択してください
             image:
@@ -49,7 +65,18 @@ ja:
     western: 洋食
     chinese: 中華
     healthy: ヘルシー
+  date:
+    formats:
+      # 「2026年12月8日（火）」の形
+      with_weekday: "%Y年%-m月%-d日（%a）"
   admin:
+    daily_menus:
+      create:
+        success: "%{served_on}の「%{name}」を登録しました"
+      update:
+        success: "%{served_on}の「%{name}」を更新しました"
+      destroy:
+        success: "%{served_on}の「%{name}」を削除しました"
     bentos:
       create:
         success: 「%{name}」を登録しました
