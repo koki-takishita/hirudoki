@@ -30,7 +30,8 @@ RSpec.describe "定期注文設定" do
       click_link "定期注文", exact: true
 
       expect(page).to have_css "h1", text: "定期注文"
-      expect(page).to have_css "a[aria-current='page']", text: "定期注文", count: 1
+      expect(page).to have_css "a[aria-current='page']", text: "定期注文"
+      expect(page).to have_css "a[aria-current='page']", count: 1
       expect(page).to have_text(/月.*設定なし.*火.*設定なし.*水.*設定なし.*木.*設定なし.*金.*設定なし/m)
       expect(page).to have_link "月曜日の定期注文を設定する"
       expect(page).to have_no_link "土曜日の定期注文を設定する"
