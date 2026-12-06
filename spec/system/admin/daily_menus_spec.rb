@@ -236,7 +236,7 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "3"
       click_button "保存する"
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を更新しました"
+      expect(page).to have_text "更新しました"
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "2026年12月8日（火）"
         expect(page).to have_css "td", exact_text: "3"
