@@ -277,6 +277,15 @@ RSpec.describe DailyMenu do
     end
   end
 
+  describe "締切の日時" do
+    it "提供日 12/8 の献立は、2026/12/08 10:00:00（日本時間）" do
+      daily_menu = build(:daily_menu, served_on: Date.new(2026, 12, 8))
+
+      expect(daily_menu.order_deadline).to eq Time.zone.local(2026, 12, 8, 10, 0, 0)
+      expect(daily_menu.order_deadline.zone).to eq "JST"
+    end
+  end
+
   describe "利用者の画面に出す献立" do
     it "当日（10:00:00 ちょうど）と14日先の献立は入り、昨日と15日先の献立は入らない" do
       create(:daily_menu, served_on: Date.new(2026, 12, 2))

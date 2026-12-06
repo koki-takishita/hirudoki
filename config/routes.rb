@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   root "daily_menus#index"
+  resources :daily_menus, only: :show
   resource :session, only: %i[new create destroy]
   resources :users, only: %i[new create]
   resources :subscriptions, only: %i[index new create edit update]

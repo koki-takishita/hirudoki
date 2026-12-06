@@ -1,0 +1,72 @@
+<% content_for :title, "#{@bento.name} | ひるどき" %>
+
+<%= link_to "‹ #{l(@daily_menu.served_on, format: :with_weekday)}の献立へ",
+            root_path(served_on: @daily_menu.served_on.iso8601), class: "back-link" %>
+
+<article class="menu-detail">
+  <div class="menu-detail__image">
+    <% if @bento.image_attachment %>
+      <%= image_tag @bento.image_attachment.variant(:large), alt: "#{@bento.name}の画像", class: "bento-image" %>
+    <% else %>
+      <span class="bento-image bento-image--empty">画像なし</span>
+    <% end %>
+  </div>
+
+  <div class="menu-detail__body">
+    <span class="bento-type-badge"><%= bento_type_name(@bento.bento_type) %></span>
+    <h1 class="menu-detail__name"><%= @bento.name %></h1>
+    <p class="menu-detail__price"><%= yen(@bento.price) %> <small>税抜</small></p>
+    <p class="rating-summary">
+      <% if @reviews.present? %>
+        <% average_rating = @bento.average_rating %>
+        <span class="rating-stars"><%= rating_stars(average_rating) %></span>
+        <%= number_with_precision(average_rating, precision: 1) %>（<%= @reviews.size %>件）
+      <% else %>
+        評価はまだありません
+      <% end %>
+    </p>
+    <% if @bento.description.present? %>
+      <%# 説明に入っているタグは文字のまま出し（h）、改行だけを改行として出す（simple_format） %>
+      <div class="menu-detail__description"><%= simple_format(h(@bento.description)) %></div>
+    <% end %>
+  </div>
+
+  <div class="order-reception">
+    <dl class="order-reception__list">
+      <div>
+        <dt>提供日</dt>
+        <dd><%= l(@daily_menu.served_on, format: :with_weekday) %></dd>
+      </div>
+      <div>
+        <dt>注文受付</dt>
+        <% if @daily_menu.sold_out? %>
+          <dd class="order-reception__closed">受付終了（売り切れ）</dd>
+        <% else %>
+          <dd>受付中（残り <%= @daily_menu.remaining_quantity %> 個）</dd>
+        <% end %>
+      </div>
+      <div>
+        <dt>受付期限</dt>
+        <dd class="order-reception__deadline"><%= l(@daily_menu.order_deadline.to_date, format: :with_weekday) %><%= DailyMenu::ORDER_DEADLINE_HOUR %>:00 まで</dd>
+      </div>
+    </dl>
+  </div>
+
+  <section class="review-list">
+    <h2 class="review-list__title">みんなの評価（<%= @reviews.size %>件）</h2>
+    <% if @reviews.present? %>
+      <ul class="review-list__items">
+        <% @reviews.each do |review| %>
+          <li class="review-list__item">
+            <span class="rating-stars"><%= rating_stars(review.rating) %></span>
+            <% if review.comment.present? %>
+              <p class="review-list__comment"><%= review.comment %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="empty-note">評価はまだありません</p>
+    <% end %>
+  </section>
+</article>

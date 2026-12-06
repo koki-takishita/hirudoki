@@ -23,27 +23,30 @@
     <% @daily_menus.each do |daily_menu| %>
       <% bento = daily_menu.bento %>
       <%= tag.li class: ["menu-row", { "menu-row--sold-out": daily_menu.sold_out? }] do %>
-        <div class="menu-row__image">
-          <% if bento.image_attachment %>
-            <%= image_tag bento.image_attachment.variant(:large), alt: "#{bento.name}の画像", class: "bento-image" %>
-          <% else %>
-            <span class="bento-image bento-image--empty">画像なし</span>
-          <% end %>
-        </div>
-        <div class="menu-row__body">
-          <span class="bento-type-badge"><%= bento_type_name(bento.bento_type) %></span>
-          <h2 class="menu-row__name"><%= bento.name %></h2>
-          <div class="menu-row__foot">
-            <p class="menu-row__price"><%= yen(bento.price) %> <small>税抜</small></p>
-            <p class="menu-row__stock">
-              <% if daily_menu.sold_out? %>
-                売り切れ（残り 0 個）
-              <% else %>
-                残り <%= daily_menu.remaining_quantity %> 個
-              <% end %>
-            </p>
+        <%# 「詳細」のリンクは作らず、行の全体を献立の詳細へのリンクにする %>
+        <%= link_to daily_menu_path(daily_menu), class: "menu-row__link" do %>
+          <div class="menu-row__image">
+            <% if bento.image_attachment %>
+              <%= image_tag bento.image_attachment.variant(:large), alt: "#{bento.name}の画像", class: "bento-image" %>
+            <% else %>
+              <span class="bento-image bento-image--empty">画像なし</span>
+            <% end %>
           </div>
-        </div>
+          <div class="menu-row__body">
+            <span class="bento-type-badge"><%= bento_type_name(bento.bento_type) %></span>
+            <h2 class="menu-row__name"><%= bento.name %></h2>
+            <div class="menu-row__foot">
+              <p class="menu-row__price"><%= yen(bento.price) %> <small>税抜</small></p>
+              <p class="menu-row__stock">
+                <% if daily_menu.sold_out? %>
+                  売り切れ（残り 0 個）
+                <% else %>
+                  残り <%= daily_menu.remaining_quantity %> 個
+                <% end %>
+              </p>
+            </div>
+          </div>
+        <% end %>
       <% end %>
     <% end %>
   </ul>
