@@ -28,8 +28,7 @@ class Order < ApplicationRecord
     validate :served_on_must_be_orderable
     validate :bento_must_be_for_sale
     validate :delivery_area_must_be_active
-    validate :quantity_must_be_within_remaining
-    validate :quantity_must_be_within_daily_limit
+    validate :quantity_must_be_within_limits
   end
 
   # 入力を渡さないとき（入力の画面を初めて開いたとき）は、1個を選んだ状態にする
@@ -86,7 +85,7 @@ class Order < ApplicationRecord
 
   private
 
-  # 個数が 1〜3 でないとき（空・0・4 など）は、個数の検証が理由を出す。金額の計算と、個数を使う判定はしない
+  # 個数が 1〜3 でないとき（空・0・4 など）は、個数の検証が理由を出す。金額は計算しない
   def quantity_selectable?
     QUANTITIES.cover?(quantity)
   end
@@ -113,10 +112,18 @@ class Order < ApplicationRecord
     errors.add(:delivery_area, :inactive)
   end
 
+  def quantity_must_be_within_limits
+    # 個数の検証（1〜3 の整数）が理由を出していたら、残数と合計3個までは判定しない
+    # 「2.5」は quantity を読むと 2 になるので、値の範囲では見分けられない。上の validates :quantity が
+    # 先に走ることに頼って、errors を見る（検証は、書いた順に走る）
+    return if errors.include?(:quantity)
+
+    quantity_must_be_within_remaining
+    quantity_must_be_within_daily_limit
+  end
+
   # 残数ちょうどの個数までは注文できる（課題の 3-2）
   def quantity_must_be_within_remaining
-    return unless quantity_selectable?
-
     remaining = daily_menu.remaining_quantity
     return if quantity <= remaining
 
@@ -129,8 +136,6 @@ class Order < ApplicationRecord
 
   # 定期注文由来の注文も、別の弁当の注文も数える。キャンセル済みは数えない（課題の 3-5）
   def quantity_must_be_within_daily_limit
-    return unless quantity_selectable?
-
     ordered = user.ordered_quantity_on(daily_menu.served_on)
     orderable = DAILY_QUANTITY_LIMIT - ordered
     return if quantity <= orderable

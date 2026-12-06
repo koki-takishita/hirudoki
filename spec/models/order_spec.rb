@@ -481,6 +481,15 @@ RSpec.describe Order do
         expect(described_class.count).to eq 0
       end
 
+      # 2.5 は、数値に直すと 2 になる。2 として残数を判定すると、理由が2つ出てしまう
+      it "小数（2.5）は、残数 1 の献立でも、「個数を選択してください」とだけ出る（残りが足りないとは出ない）" do
+        daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 1)
+        order = manual_order(daily_menu: daily_menu, quantity: "2.5")
+
+        expect(order.place(at: Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
+        expect(order.errors.full_messages).to eq ["個数を選択してください"]
+      end
+
       it "個数が空でも、エラーにならずに「個数を選択してください」と出る" do
         order = manual_order(daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)), quantity: nil)
 
