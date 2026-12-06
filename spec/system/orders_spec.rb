@@ -27,10 +27,10 @@ RSpec.describe "注文詳細" do
       expect(page).to have_text "配達先住所\n渋谷区神南1-2-3 ○○ビル 5F"
     end
 
-    it "タブバーは、「献立」も「定期注文」も現在地にならない" do
+    it "タブバーは「マイページ」だけが現在地になる" do
       expect(page).to have_css "h1", text: "注文詳細"
-      expect(page).to have_link "献立"
-      expect(page).to have_no_css "a[aria-current='page']"
+      expect(page).to have_css "a[aria-current='page']", text: "マイページ"
+      expect(page).to have_css "a[aria-current='page']", count: 1
     end
 
     it "金額の内訳（単価・割引額・小計・消費税・合計）が出る" do

@@ -1,0 +1,16 @@
+/* マイページの「登録情報」「注文履歴」の見出し */
+.mypage-heading {
+  margin: var(--space-4) var(--space-4) var(--space-2);
+  font-size: 15px;
+}
+
+/* 登録情報の表（detail-list）の、マイページでの置き場所 */
+.mypage-account {
+  margin: 0 var(--space-4) var(--space-2);
+}
+
+@media (width >= 768px) {
+  .mypage-heading {
+    font-size: 18px;
+  }
+}
