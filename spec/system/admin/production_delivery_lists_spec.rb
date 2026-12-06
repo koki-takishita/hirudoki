@@ -56,8 +56,7 @@ RSpec.describe "製造・配達リスト" do
       log_in_as_admin
       visit admin_production_delivery_list_path
       expect(page).to have_css "tbody tr", text: "鮭の塩焼き弁当 和食 2"
-      # 日付の入力欄は、キーで打つとブラウザの言語で打つ順が変わるので、値を直接入れる
-      page.execute_script(%(document.querySelector("input[name='date']").value = "2026-12-04"))
+      fill_in "日付", with: Date.new(2026, 12, 4)
       click_button "表示する"
 
       expect(page).to have_text "2026年12月4日（金）"
@@ -104,6 +103,16 @@ RSpec.describe "製造・配達リスト" do
       visit admin_production_delivery_list_path
 
       expect(page).to have_text(/渋谷区神南1-2-3.*渋谷区神南1-4-8.*渋谷区宇田川町2-1/m)
+    end
+
+    it "注文のあとに無効になった配達エリアの注文も、配達の表に出る" do
+      closed_area = create(:delivery_area, name: "渋谷区宇田川町", active: false)
+      create(:order, delivery_area: closed_area, delivery_address: "渋谷区宇田川町2-1",
+                     daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
+      log_in_as_admin
+      visit admin_production_delivery_list_path
+
+      expect(page).to have_css "tbody tr", text: "渋谷区宇田川町 渋谷区宇田川町2-1"
     end
 
     it "献立が無い日は「この日の献立はありません」「この日の配達はありません」と出る" do
@@ -195,6 +204,21 @@ RSpec.describe "製造・配達リスト" do
 
       expect(page).to have_text "渋谷区神南1-20"
       expect(page).to have_no_text "ページ"
+    end
+
+    it "最後のページより大きいページを開くと、配達の行は出ず、「前へ」で最後のページに戻れる" do
+      salmon_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      (1..21).each do |number|
+        create(:order, daily_menu: salmon_menu, delivery_address: format("渋谷区神南1-%02d", number))
+      end
+      log_in_as_admin
+      visit admin_production_delivery_list_path(page: 3)
+      expect(page).to have_text "3 / 2 ページ"
+      expect(page).to have_no_text "渋谷区神南1-"
+      click_link "‹ 前へ", exact: true
+
+      expect(page).to have_text "2 / 2 ページ"
+      expect(page).to have_text "渋谷区神南1-21"
     end
 
     it "ページが数字でないときは、1ページ目が出る" do

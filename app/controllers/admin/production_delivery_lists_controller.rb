@@ -13,12 +13,11 @@ class Admin
 
     # 日付は「2026-12-03」の形で受け取る。ほかの値・存在しない日付（2026-02-30）が送られたら、エラーにせず今日にする
     def selected_date
-      date = params[:date].to_s
-      return Date.current unless date.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+      match = params[:date].to_s.match(/\A(\d{4})-(\d{2})-(\d{2})\z/)
+      return Date.current if match.nil?
 
-      Date.iso8601(date)
-    rescue Date::Error
-      Date.current
+      year, month, day = match.captures.map(&:to_i)
+      Date.valid_date?(year, month, day) ? Date.new(year, month, day) : Date.current
     end
   end
 end
