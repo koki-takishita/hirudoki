@@ -16,8 +16,19 @@ ja:
         for_sale: 販売
         position: 表示順
         image: 画像
+      user:
+        name: 氏名
+        email: メールアドレス
+        password: パスワード
+        phone_number: 電話番号
     errors:
       models:
+        user:
+          attributes:
+            email:
+              taken: はすでに登録されています
+            phone_number:
+              invalid: は10桁か11桁の半角数字を、ハイフンなしで入力してください
         bento:
           attributes:
             bento_type:

@@ -6,4 +6,15 @@ class User < ApplicationRecord
 
   # 大文字と小文字だけが違うメールアドレスを、同じものとして扱う（一意の判定と、ログインのときの検索）
   normalizes :email, with: ->(email) { email.strip.downcase }
+  # 全角の数字やハイフン入りは直さず、検証で入力エラーにする（取り除くのは、前後の半角の空白だけ）
+  normalizes :phone_number, with: ->(phone_number) { phone_number.strip }
+
+  validates :name, presence: true, length: { maximum: 50 }
+  validates :email, presence: true, uniqueness: true, length: { maximum: 255 }
+  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  # allow_blank にすると、空白だけのパスワードが長さの検証を通ってしまう
+  validates :password, length: { minimum: 8 }, allow_nil: true
+  validates :phone_number, presence: true
+  # 10桁は固定電話、11桁は携帯電話
+  validates :phone_number, format: { with: /\A\d{10,11}\z/ }, allow_blank: true
 end
