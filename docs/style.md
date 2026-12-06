@@ -165,6 +165,7 @@ ERB ＋ Hotwire。
   - トークン → `app/assets/stylesheets/tokens.css` の `:root`
   - 部品 → 部品ごとに1ファイル（例：`components/menu_card.css`）。クラス名は意味で付け、接頭辞は付けない（例：`.menu-card`）
 - 判断基準：色・余白・角丸・影はトークン（CSS 変数）だけを使い、数値を直接書かない
+- 例外：`public/` のエラー画面（`404.html` など。静的な HTML）は、色・余白の数値を各ファイルの `<style>` に直接書く。静的なファイルからは、ファイル名にダイジェストが付くアプリの CSS を指せないため。値は `tokens.css` と同じにし、`tokens.css` の値を変えたら、エラー画面も直す
 - 機械での確認：stylelint を CI と手元の確認でだけ `npx` で動かす。アプリと Docker イメージには Node を入れない
 - 理由：色・余白の値を1か所で管理し、画面ごとのぶれをなくす
 - 代わりにどうするか：Tailwind・Bootstrap は使わない。`style="…"` を書かない。クラス名を組み立てない（`"badge-#{status}"` は不可。フルで書いて検索できるようにする。手元の検査で止める）
