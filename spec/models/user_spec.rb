@@ -22,7 +22,88 @@ RSpec.describe User do
     end
   end
 
+  describe "必須の項目" do
+    it "氏名・メールアドレス・パスワード・電話番号があれば保存できる" do
+      user = build(:user, name: "山田 太郎", email: "taro@example.com", password: "taro-password1",
+                          phone_number: "09012345678")
+
+      expect(user).to be_valid
+    end
+
+    it "氏名が空だと保存できない" do
+      user = build(:user, name: "")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["氏名を入力してください"]
+    end
+
+    it "メールアドレスが空だと保存できない" do
+      user = build(:user, email: "")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["メールアドレスを入力してください"]
+    end
+
+    it "パスワードが空だと保存できない" do
+      user = build(:user, password: "")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードを入力してください"]
+    end
+
+    it "電話番号が空だと保存できない" do
+      user = build(:user, phone_number: "")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号を入力してください"]
+    end
+  end
+
+  describe "氏名" do
+    it "50文字は保存でき、51文字は保存できない" do
+      longest = build(:user, name: "あ" * 50)
+      too_long = build(:user, name: "あ" * 51)
+
+      expect(longest).to be_valid
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.full_messages).to eq ["氏名は50文字以内で入力してください"]
+    end
+  end
+
   describe "メールアドレス" do
+    it "@ のない文字は保存できない" do
+      user = build(:user, email: "taro.example.com")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["メールアドレスは不正な値です"]
+    end
+
+    it "登録済みのメールアドレスは保存できない" do
+      create(:user, email: "taro@example.com")
+      user = build(:user, email: "taro@example.com")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["メールアドレスはすでに登録されています"]
+    end
+
+    it "大文字と小文字だけが違うメールアドレスは、登録済みとして保存できない" do
+      create(:user, email: "taro@example.com")
+      user = build(:user, email: "Taro@Example.com")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["メールアドレスはすでに登録されています"]
+    end
+
+    it "255文字は保存でき、256文字は保存できない" do
+      # 「@example.com」が12文字なので、@ の前を243文字にすると255文字になる
+      longest = build(:user, email: "#{"a" * 243}@example.com")
+      too_long = build(:user, email: "#{"a" * 244}@example.com")
+
+      expect(longest).to be_valid
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.full_messages).to eq ["メールアドレスは255文字以内で入力してください"]
+    end
+
     it "前後の空白を取り、小文字にそろえて保存する" do
       user = create(:user, email: " Taro@Example.com ")
 
@@ -30,11 +111,139 @@ RSpec.describe User do
     end
   end
 
+  describe "パスワード" do
+    it "7文字は保存できず、8文字は保存できる" do
+      too_short = build(:user, password: "abc1234")
+      shortest = build(:user, password: "abcd1234")
+
+      expect(too_short).not_to be_valid
+      expect(too_short.errors.full_messages).to eq ["パスワードは8文字以上で入力してください"]
+      expect(shortest).to be_valid
+    end
+
+    it "半角の英字・数字・記号を混ぜた8文字以上は保存できる" do
+      user = build(:user, password: "aQkj-8!~")
+
+      expect(user).to be_valid
+    end
+
+    it "半角スペースだけの8文字は保存できない" do
+      user = build(:user, password: " " * 8)
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
+    end
+
+    it "途中に半角スペースがあると保存できない" do
+      user = build(:user, password: "taro password")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
+    end
+
+    it "全角の文字があると保存できない" do
+      user = build(:user, password: "ぱすわーどぱすわーど")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
+    end
+
+    it "英字だけ（数字なし）は保存できない" do
+      user = build(:user, password: "only-letters")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは英字と数字を両方含めてください"]
+    end
+
+    it "数字だけ（英字なし）は保存できない" do
+      user = build(:user, password: "12345678")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは英字と数字を両方含めてください"]
+    end
+
+    it "英字と数字だけ（記号なし）は保存できる" do
+      user = build(:user, password: "aQkjBkjpXKn8")
+
+      expect(user).to be_valid
+    end
+
+    it "72文字は保存でき、73文字は保存できない" do
+      longest = build(:user, password: "1#{"a" * 71}")
+      too_long = build(:user, password: "1#{"a" * 72}")
+
+      expect(longest).to be_valid
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.full_messages).to eq ["パスワードは72文字以内で入力してください"]
+    end
+
+    it "入力した文字のままでは保存せず、ハッシュ化した値を保存する" do
+      user = create(:user, password: "taro-password1")
+
+      expect(user.password_digest).not_to include "taro-password1"
+      expect(user.authenticate("taro-password1")).to eq user
+    end
+  end
+
+  describe "電話番号" do
+    it "半角の数字10桁（固定電話）と11桁（携帯電話）は保存できる" do
+      expect(build(:user, phone_number: "0312345678")).to be_valid
+      expect(build(:user, phone_number: "09012345678")).to be_valid
+    end
+
+    it "9桁は保存できない" do
+      user = build(:user, phone_number: "031234567")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
+    it "12桁は保存できない" do
+      user = build(:user, phone_number: "090123456789")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
+    it "ハイフン入りは保存できない" do
+      user = build(:user, phone_number: "090-1234-5678")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
+    it "全角の数字は保存できない" do
+      user = build(:user, phone_number: "０９０１２３４５６７８")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
+    it "数字でない文字が混ざると保存できない" do
+      user = build(:user, phone_number: "0901234567a")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["電話番号は10桁か11桁の半角数字を、ハイフンなしで入力してください"]
+    end
+
+    it "数字のあとに改行が続く値は保存できない" do
+      user = build(:user, phone_number: "09012345678\n0")
+
+      expect(user).not_to be_valid
+    end
+
+    it "前後の半角の空白を取り除いて保存する" do
+      user = create(:user, phone_number: " 09012345678 ")
+
+      expect(user.phone_number).to eq "09012345678"
+    end
+  end
+
   describe ".authenticate_by" do
     it "メールアドレスの大文字と小文字が違っても、その利用者を返す" do
-      user = create(:user, email: "taro@example.com", password: "user-password")
+      user = create(:user, email: "taro@example.com", password: "user-password1")
 
-      expect(described_class.authenticate_by(email: "Taro@Example.com", password: "user-password")).to eq user
+      expect(described_class.authenticate_by(email: "Taro@Example.com", password: "user-password1")).to eq user
     end
   end
 end

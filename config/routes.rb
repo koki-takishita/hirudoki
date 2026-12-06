@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   # root "posts#index"
   root "daily_menus#index"
   resource :session, only: %i[new create destroy]
+  resources :users, only: %i[new create]
 
   namespace :admin do
     root "bentos#index"

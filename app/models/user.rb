@@ -6,4 +6,29 @@ class User < ApplicationRecord
 
   # 大文字と小文字だけが違うメールアドレスを、同じものとして扱う（一意の判定と、ログインのときの検索）
   normalizes :email, with: ->(email) { email.strip.downcase }
+  # 全角の数字やハイフン入りは直さず、検証で入力エラーにする（取り除くのは、前後の半角の空白・改行・タブだけ）
+  normalizes :phone_number, with: ->(phone_number) { phone_number.strip }
+
+  validates :name, presence: true, length: { maximum: 50 }
+  validates :email, presence: true, uniqueness: true, length: { maximum: 255 }
+  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  # allow_blank にすると、空白だけのパスワードが長さの検証を通ってしまう
+  validates :password, length: { minimum: 8 }, allow_nil: true
+  # 使えるのは、半角の英数字と記号（! から ~ まで）。空白と全角の文字は使えない
+  validates :password, format: { with: /\A[!-~]+\z/ }, allow_nil: true
+  validate :password_must_include_letter_and_digit
+  validates :phone_number, presence: true
+  # 10桁は固定電話、11桁は携帯電話
+  validates :phone_number, format: { with: /\A\d{10,11}\z/ }, allow_blank: true
+
+  private
+
+  # 英字と数字を、どちらも1文字以上含める（記号は任意）。推測されやすい「英字だけ」「数字だけ」を止める
+  # 使えない文字が入っているときは、そちらのエラーだけを出す
+  def password_must_include_letter_and_digit
+    return if password.nil? || errors.added?(:password, :invalid, value: password)
+    return if password.match?(/[A-Za-z]/) && password.match?(/\d/)
+
+    errors.add(:password, :letter_and_digit_required)
+  end
 end
