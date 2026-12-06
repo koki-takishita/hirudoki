@@ -56,6 +56,15 @@ RSpec.describe "注文の入力" do
       expect(find("dt", text: "合計（税込）").sibling("dd")).to have_text "¥1,944", exact: true
     end
 
+    it "タブバーは「献立」だけが現在地になる" do
+      log_in_as_user
+      visit new_daily_menu_order_path(salmon_menu)
+
+      expect(page).to have_css "h1", text: "注文の入力"
+      expect(page).to have_css "a[aria-current='page']", text: "献立"
+      expect(page).to have_css "a[aria-current='page']", count: 1
+    end
+
     it "「‹ 献立の詳細へ」を押すと、献立の詳細に戻る" do
       log_in_as_user
       visit new_daily_menu_order_path(salmon_menu)
