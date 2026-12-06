@@ -745,7 +745,7 @@ RSpec.describe Order do
     end
 
     # 注文を受け付ける提供日（当日〜14日先）は、新しい注文だけの条件（課題の 1-4 は、条件を 3-2 と 3-5 の個数に限っている）
-    it "提供日が15日より先の注文（定期注文の生成より前に作られたものなど）でも、できる" do
+    it "提供日が14日より先の注文でも、できる（11/1 に、12/3 の注文）" do
       order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
 
       expect(order.changeable_by_user?(Time.zone.local(2026, 11, 1, 9, 0, 0))).to be true

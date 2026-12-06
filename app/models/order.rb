@@ -224,7 +224,9 @@ class Order < ApplicationRecord
   end
 
   def changed_quantity_must_be_within_daily_limit
-    # 同じ提供日の合計には、この注文の変更前の個数（DB にある個数）が入っているので、引いてから比べる（課題の 1-4・3-5）
+    # 同じ提供日の合計から、この注文の変更前の個数を引いてから比べる（課題の 1-4・3-5）
+    # この注文は注文済（changeable_by_user? を先に確かめている）なので、合計に必ず入っている。DB にある個数を引けばよい
+    # 残数のほう（remaining_quantity_without）は、渡された注文がキャンセル済みでも正しく数えるように、この注文を除いて足している
     others = user.ordered_quantity_on(daily_menu.served_on) - quantity_in_database
     selectable = DAILY_QUANTITY_LIMIT - others
     return if quantity <= selectable
