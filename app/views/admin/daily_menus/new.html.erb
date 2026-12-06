@@ -1,0 +1,8 @@
+<% content_for :title, "日別献立の登録 | ひるどき" %>
+
+<%= link_to "‹ 日別献立の一覧へ", admin_daily_menus_path, class: "admin-back" %>
+<div class="admin-head">
+  <h1 class="admin-title">日別献立の登録</h1>
+</div>
+
+<%= render "form", daily_menu: @daily_menu %>

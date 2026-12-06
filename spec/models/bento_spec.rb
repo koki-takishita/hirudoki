@@ -72,6 +72,44 @@ RSpec.describe Bento do
       expect(bento).not_to be_valid
       expect(bento.errors.full_messages).to eq ["弁当タイプを選択してください"]
     end
+
+    it "献立のある弁当のタイプを変えて、同じ提供日に同じ弁当タイプの献立が2件になる変更は保存できない" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      hamburg = create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western")
+      create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8))
+      create(:daily_menu, bento: hamburg, served_on: Date.new(2026, 12, 8))
+
+      hamburg.bento_type = "japanese"
+
+      expect(hamburg).not_to be_valid
+      expect(hamburg.errors.full_messages).to eq ["弁当タイプは、同じ提供日に同じ弁当タイプの献立があるため変更できません"]
+    end
+
+    it "献立のある弁当のタイプを、同じ提供日に献立が無い弁当タイプに変える変更は保存できる" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      hamburg = create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western")
+      create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8))
+      create(:daily_menu, bento: hamburg, served_on: Date.new(2026, 12, 8))
+      # 別の提供日（12/9）の中華の献立は、12/8 の重なりに数えない
+      create(:daily_menu, bento: create(:bento, name: "油淋鶏弁当", bento_type: "chinese"), served_on: Date.new(2026, 12, 9))
+
+      hamburg.bento_type = "chinese"
+
+      expect(hamburg).to be_valid
+    end
+
+    it "同じ提供日に同じ弁当タイプの献立が2件あっても、弁当タイプを変えない編集（弁当名・価格）は保存できる" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      teriyaki = create(:bento, name: "鶏の照り焼き弁当", bento_type: "japanese")
+      create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8))
+      # 検証が入る前に作られた重なりを、検証を通さずに作る
+      build(:daily_menu, bento: teriyaki, served_on: Date.new(2026, 12, 8)).save!(validate: false)
+
+      teriyaki.name = "鶏の照り焼き弁当（大盛り）"
+      teriyaki.price = 650
+
+      expect(teriyaki).to be_valid
+    end
   end
 
   describe "価格" do
