@@ -85,9 +85,11 @@
   margin-bottom: var(--space-4);
 }
 
+/* 空白のない長い文字（利用者の氏名など）でも、ページが横に伸びないように折り返す */
 .admin-title {
   margin: 0;
   font-size: 20px;
+  overflow-wrap: anywhere;
 }
 
 .admin-back {
@@ -96,6 +98,11 @@
   min-height: 44px;
   color: var(--color-muted);
   font-size: 13px;
+}
+
+/* 詳細の画面の項目の一覧は、PC の幅で横に広がりすぎないようにする */
+.admin-detail {
+  max-width: 640px;
 }
 
 .admin-empty {
