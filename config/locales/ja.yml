@@ -37,6 +37,10 @@ ja:
         delivery_area: 配達エリア
         delivery_address: 配達先住所
         active: 定期注文の利用
+      order:
+        quantity: 個数
+        delivery_area: 配達エリア
+        delivery_address: 配達先住所
     errors:
       models:
         user:
@@ -99,6 +103,14 @@ ja:
               inactive: は、現在配達できるエリアから選んでください
             active:
               inclusion: を選択してください
+        order:
+          attributes:
+            quantity:
+              # 個数の欄のエラー文は、項目名（個数）を頭に付けず、文だけを出す（残数・合計3個までの理由は、文の頭が「個数」にならない）
+              format: "%{message}"
+              inclusion: 個数を選択してください
+            delivery_area:
+              required: を選択してください
   bento_types:
     japanese: 和食
     western: 洋食
