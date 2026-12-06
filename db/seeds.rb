@@ -6,6 +6,13 @@ Admin.find_or_create_by!(email: "admin@example.com") do |admin|
   admin.password = "meV>4Eg~v490pddb=CQZ"
 end
 
+# 利用者のテストアカウント。メールアドレスとパスワードは README の「テストアカウント」と同じ
+User.find_or_create_by!(email: "user@example.com") do |user|
+  user.name = "山田 太郎"
+  user.password = "aQkjBkjpXKn8"
+  user.phone_number = "09012345678"
+end
+
 # 弁当。非販売の1件は、利用者の画面に出ないことを確かめるために入れる。同じ弁当名があれば作らない
 bentos = [
   { name: "鮭の塩焼き弁当", bento_type: "japanese", price: 600, position: 10, for_sale: true,

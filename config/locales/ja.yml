@@ -69,6 +69,13 @@ ja:
     formats:
       # 「2026年12月8日（火）」の形
       with_weekday: "%Y年%-m月%-d日（%a）"
+  sessions:
+    login_required: ログインしてください
+    create:
+      success: ログインしました
+      failure: メールアドレスかパスワードが違います
+    destroy:
+      success: ログアウトしました
   admin:
     daily_menus:
       create:
