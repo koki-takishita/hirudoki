@@ -33,6 +33,11 @@
   white-space: nowrap;
 }
 
+/* 短い名前（配達エリア・利用者の氏名）は、スマホの幅でも途中で折り返さない */
+.admin-table .admin-table__nowrap {
+  white-space: nowrap;
+}
+
 /* 「編集」「削除」は押せる高さ（44px）を取るので、セルの上下の余白を消して、行が高くなりすぎないようにする */
 .admin-table .admin-table__actions {
   padding-top: 0;

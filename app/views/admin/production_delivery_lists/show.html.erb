@@ -1,0 +1,72 @@
+<% content_for :title, "製造・配達リスト | ひるどき" %>
+
+<div class="admin-head">
+  <h1 class="admin-title">製造・配達リスト</h1>
+</div>
+
+<%= form_with url: admin_production_delivery_list_path, method: :get, class: "admin-filter" do |form| %>
+  <div class="field">
+    <%= form.label :date, "日付" %>
+    <%= form.date_field :date, value: @date.iso8601 %>
+  </div>
+  <%= form.submit "表示する", name: nil, class: "admin-button" %>
+<% end %>
+
+<h2 class="admin-subtitle"><%= l(@date, format: :with_weekday) %>の製造（弁当ごとの合計個数）</h2>
+<% if @daily_menus.present? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">弁当</th>
+          <th scope="col">弁当タイプ</th>
+          <th scope="col" class="admin-table__number">合計個数</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @daily_menus.each do |daily_menu| %>
+          <tr>
+            <td><%= daily_menu.bento.name %></td>
+            <td><%= bento_type_name(daily_menu.bento.bento_type) %></td>
+            <td class="admin-table__number"><%= daily_menu.ordered_quantity %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="admin-empty">この日の献立はありません</p>
+<% end %>
+
+<h2 class="admin-subtitle"><%= l(@date, format: :with_weekday) %>の配達（注文ごと）</h2>
+<% if @pagy.count.positive? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">配達エリア</th>
+          <th scope="col">配達先住所</th>
+          <th scope="col">利用者</th>
+          <th scope="col">電話番号</th>
+          <th scope="col">弁当</th>
+          <th scope="col" class="admin-table__number">個数</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @orders.each do |order| %>
+          <tr>
+            <td class="admin-table__nowrap"><%= order.delivery_area.name %></td>
+            <td><%= order.delivery_address %></td>
+            <td class="admin-table__nowrap"><%= order.user.name %></td>
+            <td><%= order.user.phone_number %></td>
+            <td><%= order.daily_menu.bento.name %></td>
+            <td class="admin-table__number"><%= order.quantity %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= render "pagination", pagy: @pagy %>
+<% else %>
+  <p class="admin-empty">この日の配達はありません</p>
+<% end %>

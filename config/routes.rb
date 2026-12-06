@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   namespace :admin do
     root "bentos#index"
     resource :session, only: %i[new create destroy]
+    resource :production_delivery_list, only: :show
     resources :bentos, except: :show
     resources :daily_menus, except: :show
     resources :delivery_areas, except: :show
