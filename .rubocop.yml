@@ -31,7 +31,7 @@ Style/StringLiterals:
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
 
-# クラスの説明コメントは必須にしない。コメントには「なぜそうしたか」だけを書く（docs/style.md 8-3、参考書5.16）
+# クラスの説明コメントは必須にしない。コメントには「なぜそうしたか」だけを書く
 Style/Documentation:
   Enabled: false
 
@@ -44,7 +44,7 @@ Rails:
   Exclude:
     - ".claude/hooks/**/*.rb"
 
-# Controller の I18n のキーは省略せずに書く（docs/style.md 3-4）。キーで全文検索して、使っている場所を探せるようにするため
+# Controller の I18n のキーは省略せずに書く。キーで全文検索して、使っている場所を探せるようにするため
 Rails/I18nLazyLookup:
   EnforcedStyle: explicit
 
@@ -68,13 +68,13 @@ Metrics/AbcSize:
 Metrics/ClassLength:
   Max: 200
 
-# 入力値・期待値をベタ書きにし、準備・実行・検証を1つの例に書くため（docs/style.md 4-2）、例の長さは少し緩める
+# 入力値・期待値をベタ書きにし、準備・実行・検証を1つの例に書くため、例の長さは少し緩める
 RSpec/ExampleLength:
   Max: 15
   CountAsOne: ["array", "hash", "heredoc", "method_call"]
 
-# system spec は操作のあとの結果をまとめて確かめる（docs/style.md 4-1）
-# model spec も「されないこと」と「されること」を1つの例で確かめるため、3まで認める（docs/style.md 4）
+# system spec は操作のあとの結果をまとめて確かめる
+# model spec も「されないこと」と「されること」を1つの例で確かめるため、3まで認める
 RSpec/MultipleExpectations:
   Max: 3
   Exclude:
