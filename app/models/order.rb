@@ -34,7 +34,7 @@ class Order < ApplicationRecord
   end
 
   # 利用者が個数を変えるとき（change_quantity）だけ確かめる条件。残数と、同じ提供日の合計3個まで（課題の 1-4）
-  # 締切とステータスは、判定に時刻が要るので、検証にせず change_quantity の中で確かめる
+  # 締切は、判定に時刻が要り、検証は引数を取れないので、ステータスと一緒に change_quantity の中で確かめる（changeable_by_user?）
   validate :changed_quantity_must_be_within_limits, on: :quantity_change
 
   # 入力を渡さないときは、1個を選んだ状態にする
@@ -95,7 +95,7 @@ class Order < ApplicationRecord
     transaction do
       # lock! は、保存していない変更があると例外になるので、個数はロックのあとに代入する
       lock_for_quantity_change
-      # 断るときも、選んだ個数を持ったまま返す（フォームに出し直すため）
+      # 締切やステータスで断るときも、残数で断るときと同じく、選んだ個数を持ったまま返す
       self.quantity = new_quantity
 
       if changeable_by_user?(at)
