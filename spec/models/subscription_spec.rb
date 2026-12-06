@@ -14,7 +14,7 @@ RSpec.describe Subscription do
     end
   end
 
-  # あとでモデルに検証を足しても DB の制約を確かめられるように、検証を通さずに保存する（save!(validate: false)）
+  # モデルの検証を通さずに保存して、DB の制約だけを確かめる（save!(validate: false)）
   describe "DB の制約" do
     it "有効フラグは、指定しなければ true になる" do
       subscription = create(:subscription)
@@ -204,6 +204,12 @@ RSpec.describe Subscription do
       subscription = create(:subscription, delivery_address: " 渋谷区神南1-2-3 ○○ビル 5F\n")
 
       expect(subscription.reload.delivery_address).to eq "渋谷区神南1-2-3 ○○ビル 5F"
+    end
+
+    it "前後の全角の空白も取り除き、途中の空白はそのまま残す" do
+      subscription = create(:subscription, delivery_address: "　渋谷区神南1-2-3　○○ビル　5F　")
+
+      expect(subscription.reload.delivery_address).to eq "渋谷区神南1-2-3　○○ビル　5F"
     end
   end
 

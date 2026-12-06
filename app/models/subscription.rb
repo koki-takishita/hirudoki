@@ -1,7 +1,7 @@
 class Subscription < ApplicationRecord
   # 設定できる曜日。数字は Date#wday と同じ（月=1〜金=5）。土曜・日曜は設定できない
   DAYS_OF_WEEK = (1..5)
-  # 設定できる個数。登録の画面の選択肢と、個数の検証に使う
+  # 設定できる個数
   QUANTITIES = (1..3)
 
   belongs_to :user
@@ -12,10 +12,12 @@ class Subscription < ApplicationRecord
   # 弁当と同じ4つ。validate: true が無いと、4つ以外の値を代入した時点で例外（ArgumentError）になり、入力エラーとして返せない
   enum :bento_type, Bento.bento_types, validate: true
 
-  normalizes :delivery_address, with: ->(delivery_address) { delivery_address.strip }
+  # 前後の空白を取り除く。strip は全角の空白を取り除かないので、[[:space:]] で探す。住所の途中の空白は変えない
+  normalizes :delivery_address, with: lambda { |delivery_address|
+    delivery_address.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "")
+  }
 
   validates :day_of_week, inclusion: { in: DAYS_OF_WEEK }
-  # 1人につき、1つの曜日に1件まで
   validates :day_of_week, uniqueness: { scope: :user_id }
   validates :quantity, numericality: { only_integer: true, in: QUANTITIES, message: :inclusion }
   validates :delivery_address, presence: true, length: { maximum: 255 }
