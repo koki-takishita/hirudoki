@@ -109,6 +109,37 @@ RSpec.describe "献立一覧" do
       expect(find("dt", text: "受付期限").sibling("dd")).to have_text "2026年12月3日（木）10:00 まで", exact: true
     end
 
+    it "献立の詳細に、税込の価格と「この弁当を注文する」が出る。ログインしていない人には、ログインの画面に移ることも出る" do
+      visit root_path
+      click_on "鮭の塩焼き弁当"
+
+      expect(page).to have_css "h1", text: "鮭の塩焼き弁当"
+      # 600円 ＋ 消費税 48円
+      expect(page).to have_text "¥600 税抜（税込 ¥648）"
+      expect(page).to have_link "この弁当を注文する"
+      expect(page).to have_text "ログインしていない場合は、ログイン画面に移ります"
+    end
+
+    it "ログインしている人の献立の詳細には、「ログイン画面に移ります」は出ない" do
+      log_in_as_user
+      click_on "鮭の塩焼き弁当"
+
+      expect(page).to have_link "この弁当を注文する"
+      expect(page).to have_no_text "ログインしていない場合は、ログイン画面に移ります"
+    end
+
+    it "売り切れの献立の詳細には、「この弁当を注文する」の代わりに、押せない「売り切れのため注文できません」が出る" do
+      visit root_path
+      click_on "デミグラスハンバーグ弁当"
+
+      expect(page).to have_css "h1", text: "デミグラスハンバーグ弁当"
+      # 680円 ＋ 消費税 54円（54.4円を切り捨て）
+      expect(page).to have_text "¥680 税抜（税込 ¥734）"
+      expect(page).to have_button "売り切れのため注文できません", disabled: true
+      expect(page).to have_no_link "この弁当を注文する"
+      expect(page).to have_no_text "ログインしていない場合は、ログイン画面に移ります"
+    end
+
     it "献立の詳細に、評価の一覧が新しい順に出る。コメントの無い評価は星だけ出る" do
       visit root_path
       click_on "鮭の塩焼き弁当"

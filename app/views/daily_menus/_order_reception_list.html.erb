@@ -1,0 +1,22 @@
+<%# orderable：提供日が、注文を受け付ける範囲（締切の前で、14日先まで）にあるかどうか。売り切れは含めず、sold_out? で別に見る %>
+<%# locals: (daily_menu:, orderable: true) %>
+<dl class="order-reception__list">
+  <div>
+    <dt>提供日</dt>
+    <dd><%= l(daily_menu.served_on, format: :with_weekday) %></dd>
+  </div>
+  <div>
+    <dt>注文受付</dt>
+    <% if !orderable %>
+      <dd class="order-reception__closed">受付終了</dd>
+    <% elsif daily_menu.sold_out? %>
+      <dd class="order-reception__closed">受付終了（売り切れ）</dd>
+    <% else %>
+      <dd>受付中（残り <%= daily_menu.remaining_quantity %> 個）</dd>
+    <% end %>
+  </div>
+  <div>
+    <dt>受付期限</dt>
+    <dd class="order-reception__deadline"><%= l(daily_menu.order_deadline, format: :with_weekday) %> まで</dd>
+  </div>
+</dl>

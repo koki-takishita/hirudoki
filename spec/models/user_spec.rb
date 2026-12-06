@@ -239,6 +239,36 @@ RSpec.describe User do
     end
   end
 
+  describe "ある提供日の注文の個数の合計（ordered_quantity_on）" do
+    it "注文済 2個・受取済 1個を足して 3個。キャンセル済み・別の提供日・ほかの利用者の注文は数えない" do
+      user = create(:user)
+      japanese_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3),
+                                          bento: create(:bento, bento_type: "japanese"))
+      western_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), bento: create(:bento, bento_type: "western"))
+      next_day_menu = create(:daily_menu, served_on: Date.new(2026, 12, 4))
+      create(:order, user: user, daily_menu: japanese_menu, quantity: 2, status: "ordered")
+      # 別の弁当の献立でも、同じ提供日なら数える
+      create(:order, user: user, daily_menu: western_menu, quantity: 1, status: "received")
+      create(:order, user: user, daily_menu: japanese_menu, quantity: 3, status: "canceled")
+      create(:order, user: user, daily_menu: next_day_menu, quantity: 3)
+      create(:order, user: create(:user), daily_menu: japanese_menu, quantity: 3)
+
+      expect(user.ordered_quantity_on(Date.new(2026, 12, 3))).to eq 3
+    end
+
+    it "定期注文由来の注文（2個）も数える" do
+      user = create(:user)
+      daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3))
+      create(:order, user: user, daily_menu: daily_menu, quantity: 2, subscription: create(:subscription, user: user))
+
+      expect(user.ordered_quantity_on(Date.new(2026, 12, 3))).to eq 2
+    end
+
+    it "その提供日に注文が無ければ 0" do
+      expect(create(:user).ordered_quantity_on(Date.new(2026, 12, 3))).to eq 0
+    end
+  end
+
   describe ".authenticate_by" do
     it "メールアドレスの大文字と小文字が違っても、その利用者を返す" do
       user = create(:user, email: "taro@example.com", password: "user-password1")
