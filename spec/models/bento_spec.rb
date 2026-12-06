@@ -284,10 +284,15 @@ RSpec.describe Bento do
       bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
       create(:daily_menu, bento: bento)
 
-      bento.destroy
-
+      expect { bento.destroy }.not_to have_enqueued_job(ActiveStorage::PurgeJob)
       expect(bento.reload.image).to be_attached
-      expect(bento.image.download.bytesize).to eq file_fixture("bento.jpg").size
+    end
+
+    it "削除できた弁当の画像は、消す Job が積まれる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+
+      expect { bento.destroy }.to have_enqueued_job(ActiveStorage::PurgeJob)
     end
 
     it "日別献立が無い弁当は削除できる" do
