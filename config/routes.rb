@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   resource :mypage, only: :show
   resources :orders, only: %i[show edit update] do
     resource :cancellation, only: :create, module: :orders
+    resource :review, only: %i[new create], module: :orders
   end
   resources :subscriptions, only: %i[index new create edit update]
 

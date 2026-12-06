@@ -61,10 +61,10 @@ class SubscriptionsController < ApplicationController
   # redirect_to に渡す、保存したあとの案内
   def saved_flash
     if @subscription.active?
-      { notice: t("subscriptions.saved.active", day_of_week_name: helpers.day_of_week_name(@subscription.day_of_week)) }
+      { notice: t("subscriptions.saved.active") }
     else
-      # 停止の案内には、マイページへのリンクが入る。flash に HTML を入れないよう、曜日だけを渡し、文は一覧の画面で組み立てる
-      { flash: { stopped_day_of_week: @subscription.day_of_week } }
+      # 停止の案内には、マイページへのリンクが入る。flash に HTML を入れないよう、停止したことだけを渡し、文は一覧の画面で組み立てる
+      { flash: { subscription_stopped: true } }
     end
   end
 end

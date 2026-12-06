@@ -3,16 +3,30 @@
     <p class="error-summary" role="alert">入力内容を確認してください（<%= daily_menu.errors.count %>件）</p>
   <% end %>
 
+  <%# 注文がある献立は、提供日と弁当を変えられない。欄を隠さずに、変えられない形で出して理由を添える %>
+  <%# 変えられない欄には、送られてきた値ではなく、保存されている値を出す（画面を開いたあとに注文が入ると、変えた値が送られてくる） %>
+  <% orders_exist = daily_menu.orders_exist? %>
+
   <div class="field">
     <%= form.label :served_on, "提供日" %>
-    <%= form.date_field :served_on %>
+    <% if orders_exist %>
+      <%= form.date_field :served_on, value: daily_menu.served_on_in_database, disabled: true %>
+      <p class="field-help">注文があるため、変更できません</p>
+    <% else %>
+      <%= form.date_field :served_on %>
+    <% end %>
     <%= render "field_errors", record: daily_menu, attribute: :served_on %>
   </div>
 
   <div class="field">
     <%= form.label :bento_id, "弁当" %>
-    <%= form.select :bento_id, bento_options, prompt: "選択してください" %>
-    <p class="field-help">同じ提供日に、同じ弁当タイプの献立は1件まで登録できます</p>
+    <% if orders_exist %>
+      <%= form.select :bento_id, bento_options, { selected: daily_menu.bento_id_in_database }, disabled: true %>
+      <p class="field-help">注文があるため、変更できません</p>
+    <% else %>
+      <%= form.select :bento_id, bento_options, prompt: "選択してください" %>
+      <p class="field-help">同じ提供日に、同じ弁当タイプの献立は1件まで登録できます</p>
+    <% end %>
     <%= render "field_errors", record: daily_menu, attribute: :bento %>
   </div>
 

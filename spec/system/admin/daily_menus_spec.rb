@@ -58,7 +58,7 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "20"
       click_button "保存する"
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を登録しました"
+      expect(page).to have_text "日別献立を登録しました"
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "2026年12月8日（火）"
         expect(page).to have_css "td", exact_text: "和食"
@@ -117,7 +117,7 @@ RSpec.describe "日別献立の管理" do
       fill_in "提供数上限", with: "30"
       click_button "保存する"
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を更新しました"
+      expect(page).to have_text "日別献立を更新しました"
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "30"
       end
@@ -135,7 +135,7 @@ RSpec.describe "日別献立の管理" do
         click_button "2026年12月8日（火）の鮭の塩焼き弁当を削除"
       end
 
-      expect(page).to have_text "2026年12月8日（火）の「鮭の塩焼き弁当」を削除しました"
+      expect(page).to have_text "日別献立を削除しました"
       expect(page).to have_text "日別献立はまだ登録されていません"
     end
 
@@ -165,7 +165,7 @@ RSpec.describe "日別献立の管理" do
       select "デミグラスハンバーグ弁当（洋食）", from: "弁当"
       fill_in "提供数上限", with: "20"
       click_button "保存する"
-      expect(page).to have_text "2026年12月8日（火）の「デミグラスハンバーグ弁当」を登録しました"
+      expect(page).to have_text "日別献立を登録しました"
       click_link "2026年12月8日（火）のデミグラスハンバーグ弁当を編集", exact: true
 
       expect(page).to have_css "h1", text: "日別献立の編集"
@@ -193,6 +193,93 @@ RSpec.describe "日別献立の管理" do
       within "tr", text: "鮭の塩焼き弁当" do
         expect(page).to have_css "td", exact_text: "20"
       end
+    end
+
+    it "注文がある献立の編集では、提供日と弁当の欄を変えられず、理由が出る（キャンセル済みの注文でも）" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      daily_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
+      create(:order, daily_menu: daily_menu, status: "canceled")
+      log_in_as_admin
+      visit admin_daily_menus_path
+      click_link "2026年12月8日（火）の鮭の塩焼き弁当を編集", exact: true
+
+      expect(page).to have_css "h1", text: "日別献立の編集"
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: true
+      expect(page).to have_select "弁当", selected: "鮭の塩焼き弁当（和食）", disabled: true
+      expect(page).to have_text "注文があるため、変更できません", count: 2
+      expect(page).to have_field "提供数上限", with: "20", disabled: false
+    end
+
+    it "注文が無い献立の編集では、提供日と弁当の欄を変えられる" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
+      log_in_as_admin
+      visit admin_daily_menus_path
+      click_link "2026年12月8日（火）の鮭の塩焼き弁当を編集", exact: true
+
+      expect(page).to have_css "h1", text: "日別献立の編集"
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: false
+      expect(page).to have_select "弁当", selected: "鮭の塩焼き弁当（和食）", disabled: false
+      expect(page).to have_no_text "注文があるため、変更できません"
+    end
+
+    it "注文がある献立でも、提供数上限は変えられる（手動注文の合計 3個とちょうど同じ 3 にできる）" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      daily_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+      log_in_as_admin
+      visit admin_daily_menus_path
+      click_link "2026年12月8日（火）の鮭の塩焼き弁当を編集", exact: true
+
+      expect(page).to have_css "h1", text: "日別献立の編集"
+
+      fill_in "提供数上限", with: "3"
+      click_button "保存する"
+
+      expect(page).to have_text "更新しました"
+      within "tr", text: "鮭の塩焼き弁当" do
+        expect(page).to have_css "td", exact_text: "2026年12月8日（火）"
+        expect(page).to have_css "td", exact_text: "3"
+      end
+    end
+
+    it "提供数上限を、手動注文の合計（3個）より小さい 2 にすると、理由が出て、献立は元のまま" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      daily_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
+      create(:order, daily_menu: daily_menu, quantity: 3)
+      log_in_as_admin
+      visit edit_admin_daily_menu_path(daily_menu)
+
+      fill_in "提供数上限", with: "2"
+      click_button "保存する"
+
+      expect(page).to have_text "入力内容を確認してください（1件）"
+      expect(page).to have_text "提供数上限は、受け付けた手動注文の合計（3個）以上にしてください"
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: true
+      expect(page).to have_field "提供数上限", with: "2"
+
+      visit admin_daily_menus_path
+
+      within "tr", text: "鮭の塩焼き弁当" do
+        expect(page).to have_css "td", exact_text: "20"
+      end
+    end
+
+    it "編集の画面を開いたあとに注文が入ると、提供日を変えて保存しても、理由が出て、提供日の欄は元の日付のまま変えられなくなる" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      daily_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
+      log_in_as_admin
+      visit edit_admin_daily_menu_path(daily_menu)
+
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: false
+
+      create(:order, daily_menu: daily_menu)
+      fill_in "提供日", with: Date.new(2026, 12, 9)
+      click_button "保存する"
+
+      expect(page).to have_text "注文があるため、提供日は変更できません"
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: true
+      expect(daily_menu.reload.served_on).to eq Date.new(2026, 12, 8)
     end
 
     it "弁当の選択肢は表示順に並び、非販売の弁当には「非販売」と付く" do

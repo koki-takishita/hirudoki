@@ -1,0 +1,21 @@
+/* 注文詳細の下に置く、その注文に投稿した評価（星とコメント） */
+.order-review {
+  margin: 0 var(--space-4) var(--space-6);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font-size: 14px;
+}
+
+.order-review__title {
+  margin: 0 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* コメントの改行を、改行として出す（pre-line）。続く空白はまとめ、枠の幅では折り返す */
+.order-review__comment {
+  margin: var(--space-1) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

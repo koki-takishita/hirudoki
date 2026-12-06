@@ -42,6 +42,9 @@ ja:
         delivery_area: 配達エリア
         delivery_address: 配達先住所
         status: ステータス
+      review:
+        rating: 評価
+        comment: コメント
     errors:
       models:
         user:
@@ -57,11 +60,19 @@ ja:
               invalid: は10桁か11桁の半角数字を、ハイフンなしで入力してください
         daily_menu:
           attributes:
+            served_on:
+              # 提供日の欄のエラー文は、項目名（提供日）を頭に付けず、文だけを出す（「注文があるため、…」は、文の頭が「提供日」にならない）
+              format: "%{message}"
+              blank: 提供日を入力してください
+              fixed_by_orders: 注文があるため、提供日は変更できません
             bento:
               # 弁当の欄のエラー文は、項目名（弁当）を頭に付けず、文だけを出す
               format: "%{message}"
               required: 弁当を選択してください
               bento_type_taken: 同じ弁当タイプの献立が、この提供日にすでに登録されています
+              fixed_by_orders: 注文があるため、弁当は変更できません
+            capacity:
+              below_manual_orders: は、受け付けた手動注文の合計（%{quantity}個）以上にしてください
             base:
               restrict_dependent_destroy:
                 has_many: 注文があるため、削除できません
@@ -129,6 +140,15 @@ ja:
               # restore_ で始まる2つは、管理者がキャンセル済から注文済・受取済に戻すときの文
               restore_exceeds_remaining: 残数が足りないため、キャンセル済から戻せません（残り%{remaining}個、この注文は%{quantity}個）。日別献立の提供数上限を増やしてから、変更してください
               restore_exceeds_daily_limit: この利用者の同じ提供日の注文が、合計%{limit}個を超えるため、キャンセル済から戻せません（ほかの注文の合計%{others}個、この注文は%{quantity}個）
+        review:
+          attributes:
+            rating:
+              inclusion: を選択してください
+            order:
+              # 注文はフォームに欄が無いので、項目名を頭に付けず、文だけを出す
+              format: "%{message}"
+              taken: この注文は、すでに評価済みです
+              not_received: 受取済の注文だけ、評価できます
   bento_types:
     japanese: 和食
     western: 洋食
@@ -162,6 +182,11 @@ ja:
     cancellations:
       create:
         success: 注文をキャンセルしました
+    # 受取済でない注文・評価済みの注文に、評価を投稿しようとしたとき
+    unreviewable: この注文は、評価できません
+    reviews:
+      create:
+        success: 評価を投稿しました
   sessions:
     login_required: ログインしてください
     create:
@@ -174,8 +199,8 @@ ja:
       success: 利用者登録が完了しました
   subscriptions:
     saved:
-      active: "%{day_of_week_name}の定期注文を保存しました"
-      stopped_html: "%{day_of_week_name}の定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までに%{mypage_link}からキャンセルしてください"
+      active: 定期注文を保存しました
+      stopped_html: "定期注文を停止しました。すでに入った注文は、そのまま届きます。不要な場合は、提供日当日の 10:00 までに%{mypage_link}からキャンセルしてください"
   activemodel:
     attributes:
       subscription_order_generation:
@@ -199,25 +224,25 @@ ja:
   admin:
     daily_menus:
       create:
-        success: "%{served_on}の「%{name}」を登録しました"
+        success: 日別献立を登録しました
       update:
-        success: "%{served_on}の「%{name}」を更新しました"
+        success: 日別献立を更新しました
       destroy:
-        success: "%{served_on}の「%{name}」を削除しました"
+        success: 日別献立を削除しました
     bentos:
       create:
-        success: 「%{name}」を登録しました
+        success: 弁当を登録しました
       update:
-        success: 「%{name}」を更新しました
+        success: 弁当を更新しました
       destroy:
-        success: 「%{name}」を削除しました
+        success: 弁当を削除しました
     delivery_areas:
       create:
-        success: 「%{name}」を登録しました
+        success: 配達エリアを登録しました
       update:
-        success: 「%{name}」を更新しました
+        success: 配達エリアを更新しました
       destroy:
-        success: 「%{name}」を削除しました
+        success: 配達エリアを削除しました
     orders:
       update:
         success: ステータスを変更しました

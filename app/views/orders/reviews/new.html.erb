@@ -1,0 +1,35 @@
+<% content_for :title, "評価の投稿 | ひるどき" %>
+
+<%= link_to "‹ 注文詳細へ", order_path(@order), class: "back-link" %>
+<h1 class="page-title">評価の投稿</h1>
+
+<%= render "orders/summary", order: @order %>
+
+<%= form_with model: @review, url: order_review_path(@order), class: "form-box" do |form| %>
+  <% if @review.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= @review.errors.count %>件）</p>
+  <% end %>
+
+  <fieldset class="field">
+    <legend>評価</legend>
+    <div class="choice choice--stacked">
+      <% Review::RATINGS.reverse_each do |rating| %>
+        <label><%= form.radio_button :rating, rating %><span><%= rating_stars(rating) %> <%= rating %></span></label>
+      <% end %>
+    </div>
+    <%= render "field_errors", record: @review, attribute: :rating %>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :comment, "コメント（任意）" %>
+    <%= form.text_area :comment, rows: 4 %>
+    <%= render "field_errors", record: @review, attribute: :comment %>
+    <p class="field-help"><%= number_with_delimiter(Review::COMMENT_MAX_LENGTH) %>文字まで入力できます</p>
+  </div>
+
+  <ul class="notice-list">
+    <li>評価は1回だけ投稿できます。投稿したあとは、変更・削除できません</li>
+  </ul>
+
+  <%= form.submit "評価を投稿する", class: "button button--primary button--block" %>
+<% end %>

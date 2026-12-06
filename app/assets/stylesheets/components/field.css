@@ -155,6 +155,11 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* 選択肢を縦に並べるとき（評価の ★★★★★ 5 〜 ★☆☆☆☆ 1） */
+.choice--stacked {
+  grid-template-columns: 1fr;
+}
+
 .choice small {
   color: var(--color-muted);
   font-size: 12px;
@@ -169,4 +174,12 @@
 .choice input:focus-visible + span {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* 入力欄の背景を白にしているので、変えられない欄（disabled）は、背景と文字の色で見分けられるようにする */
+.field input:disabled,
+.field select:disabled {
+  background-color: var(--color-bg-sub);
+  color: var(--color-muted);
+  cursor: not-allowed;
 }
