@@ -41,6 +41,9 @@ ja:
             image:
               content_type: は JPEG・PNG・WebP のファイルを選んでください
               too_large: は 15MB 以下のファイルを選んでください
+            base:
+              restrict_dependent_destroy:
+                has_many: この弁当の日別献立があるため、削除できません。販売をやめる場合は、「販売しない」に切り替えてください
   bento_types:
     japanese: 和食
     western: 洋食

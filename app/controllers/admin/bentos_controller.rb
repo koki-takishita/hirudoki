@@ -31,9 +31,13 @@ class Admin
       end
     end
 
+    # 削除できない弁当は destroy が false を返すので、結果で出し分ける（destroy! だと例外になり、エラーの画面になる）
     def destroy
-      @bento.destroy!
-      redirect_to admin_bentos_path, notice: t("admin.bentos.destroy.success", name: @bento.name), status: :see_other
+      if @bento.destroy
+        redirect_to admin_bentos_path, notice: t("admin.bentos.destroy.success", name: @bento.name), status: :see_other
+      else
+        redirect_to admin_bentos_path, alert: @bento.errors.full_messages.to_sentence, status: :see_other
+      end
     end
 
     private

@@ -260,5 +260,47 @@ RSpec.describe Bento do
       expect(bento.destroy).to be false
       expect(described_class.exists?(bento.id)).to be true
     end
+
+    it "削除できないときは、理由と代わりの手段が入る" do
+      bento = create(:bento)
+      create(:daily_menu, bento: bento)
+
+      bento.destroy
+
+      expect(bento.errors.full_messages).to eq ["この弁当の日別献立があるため、削除できません。販売をやめる場合は、「販売しない」に切り替えてください"]
+    end
+
+    it "注文がある弁当は削除できない（キャンセル済みの注文も数える）" do
+      bento = create(:bento)
+      daily_menu = create(:daily_menu, bento: bento)
+      create(:order, daily_menu: daily_menu, status: "canceled")
+
+      expect(bento.destroy).to be false
+      expect(described_class.exists?(bento.id)).to be true
+    end
+
+    it "削除できなかった弁当の画像は残る" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+      create(:daily_menu, bento: bento)
+
+      expect { bento.destroy }.not_to have_enqueued_job(ActiveStorage::PurgeJob)
+      expect(bento.reload.image).to be_attached
+    end
+
+    it "削除できた弁当の画像は、消す Job が積まれる" do
+      bento = create(:bento)
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+
+      expect { bento.destroy }.to have_enqueued_job(ActiveStorage::PurgeJob)
+    end
+
+    it "日別献立が無い弁当は削除できる" do
+      bento = create(:bento)
+
+      bento.destroy
+
+      expect(described_class.exists?(bento.id)).to be false
+    end
   end
 end
