@@ -24,7 +24,10 @@
           </nav>
           <%= button_to "ログアウト", session_path, method: :delete, class: "site-header-link" %>
         <% else %>
-          <%= link_to "ログイン", new_session_path, class: "site-header-link" %>
+          <nav class="site-header-links" aria-label="ログインと新規登録">
+            <%= link_to "ログイン", new_session_path, class: "site-header-link" %>
+            <%= link_to "新規登録", new_user_path, class: "site-header-link" %>
+          </nav>
         <% end %>
       </div>
     </header>

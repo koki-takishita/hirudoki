@@ -5,3 +5,19 @@
   border-radius: var(--radius);
   background: var(--color-bg-sub);
 }
+
+/* フォームの枠の下の案内（「はじめての方は 新規登録」など） */
+.form-footer {
+  margin: 0 var(--space-4) var(--space-6);
+  color: var(--color-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 文の中のリンクは文字の高さしかないので、上下に余白を足して、指で押せる高さにする */
+.form-footer a {
+  display: inline-block;
+  padding: var(--space-3) var(--space-1);
+  color: var(--color-accent);
+  font-weight: bold;
+}
