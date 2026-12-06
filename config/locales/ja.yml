@@ -38,6 +38,7 @@ ja:
               taken: はすでに登録されています
             password:
               invalid: は半角の英数字と記号で入力してください
+              letter_and_digit_required: は英字と数字を両方含めてください
               # has_secure_password の上限は72バイト。使える文字が半角だけなので、72文字と同じになる
               password_too_long: は72文字以内で入力してください
             phone_number:

@@ -24,7 +24,7 @@ RSpec.describe User do
 
   describe "必須の項目" do
     it "氏名・メールアドレス・パスワード・電話番号があれば保存できる" do
-      user = build(:user, name: "山田 太郎", email: "taro@example.com", password: "taro-password",
+      user = build(:user, name: "山田 太郎", email: "taro@example.com", password: "taro-password1",
                           phone_number: "09012345678")
 
       expect(user).to be_valid
@@ -113,8 +113,8 @@ RSpec.describe User do
 
   describe "パスワード" do
     it "7文字は保存できず、8文字は保存できる" do
-      too_short = build(:user, password: "a" * 7)
-      shortest = build(:user, password: "a" * 8)
+      too_short = build(:user, password: "abc1234")
+      shortest = build(:user, password: "abcd1234")
 
       expect(too_short).not_to be_valid
       expect(too_short.errors.full_messages).to eq ["パスワードは8文字以上で入力してください"]
@@ -148,9 +148,29 @@ RSpec.describe User do
       expect(user.errors.full_messages).to eq ["パスワードは半角の英数字と記号で入力してください"]
     end
 
+    it "英字だけ（数字なし）は保存できない" do
+      user = build(:user, password: "only-letters")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは英字と数字を両方含めてください"]
+    end
+
+    it "数字だけ（英字なし）は保存できない" do
+      user = build(:user, password: "12345678")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages).to eq ["パスワードは英字と数字を両方含めてください"]
+    end
+
+    it "英字と数字だけ（記号なし）は保存できる" do
+      user = build(:user, password: "aQkjBkjpXKn8")
+
+      expect(user).to be_valid
+    end
+
     it "72文字は保存でき、73文字は保存できない" do
-      longest = build(:user, password: "a" * 72)
-      too_long = build(:user, password: "a" * 73)
+      longest = build(:user, password: "1#{"a" * 71}")
+      too_long = build(:user, password: "1#{"a" * 72}")
 
       expect(longest).to be_valid
       expect(too_long).not_to be_valid
@@ -158,10 +178,10 @@ RSpec.describe User do
     end
 
     it "入力した文字のままでは保存せず、ハッシュ化した値を保存する" do
-      user = create(:user, password: "taro-password")
+      user = create(:user, password: "taro-password1")
 
-      expect(user.password_digest).not_to include "taro-password"
-      expect(user.authenticate("taro-password")).to eq user
+      expect(user.password_digest).not_to include "taro-password1"
+      expect(user.authenticate("taro-password1")).to eq user
     end
   end
 
@@ -221,9 +241,9 @@ RSpec.describe User do
 
   describe ".authenticate_by" do
     it "メールアドレスの大文字と小文字が違っても、その利用者を返す" do
-      user = create(:user, email: "taro@example.com", password: "user-password")
+      user = create(:user, email: "taro@example.com", password: "user-password1")
 
-      expect(described_class.authenticate_by(email: "Taro@Example.com", password: "user-password")).to eq user
+      expect(described_class.authenticate_by(email: "Taro@Example.com", password: "user-password1")).to eq user
     end
   end
 end

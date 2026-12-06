@@ -16,7 +16,19 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 8 }, allow_nil: true
   # 使えるのは、半角の英数字と記号（! から ~ まで）。空白と全角の文字は使えない
   validates :password, format: { with: /\A[!-~]+\z/ }, allow_nil: true
+  validate :password_must_include_letter_and_digit
   validates :phone_number, presence: true
   # 10桁は固定電話、11桁は携帯電話
   validates :phone_number, format: { with: /\A\d{10,11}\z/ }, allow_blank: true
+
+  private
+
+  # 英字と数字を、どちらも1文字以上含める（記号は任意）。推測されやすい「英字だけ」「数字だけ」を止める
+  # 使えない文字が入っているときは、そちらのエラーだけを出す
+  def password_must_include_letter_and_digit
+    return if password.nil? || errors.added?(:password, :invalid, value: password)
+    return if password.match?(/[A-Za-z]/) && password.match?(/\d/)
+
+    errors.add(:password, :letter_and_digit_required)
+  end
 end

@@ -37,6 +37,18 @@ RSpec.describe "利用者登録" do
     expect(User.count).to eq 0
   end
 
+  it "英字だけのパスワードでは登録できず、数字も要ると出る" do
+    visit new_user_path
+    fill_in "氏名", with: "山田 太郎"
+    fill_in "メールアドレス", with: "taro@example.com"
+    fill_in "パスワード", with: "only-letters"
+    fill_in "電話番号", with: "09012345678"
+    click_button "登録する"
+
+    expect(page).to have_text "パスワードは英字と数字を両方含めてください"
+    expect(User.count).to eq 0
+  end
+
   it "空白だけのパスワードでは登録できず、使える文字が出る" do
     visit new_user_path
     fill_in "氏名", with: "山田 太郎"
@@ -54,7 +66,7 @@ RSpec.describe "利用者登録" do
     visit new_user_path
     fill_in "氏名", with: "山田 太郎"
     fill_in "メールアドレス", with: "taro@example.com"
-    fill_in "パスワード", with: "taro-password"
+    fill_in "パスワード", with: "taro-password1"
     fill_in "電話番号", with: "090-1234-5678"
     click_button "登録する"
 
@@ -73,7 +85,7 @@ RSpec.describe "利用者登録" do
     visit new_user_path
     fill_in "氏名", with: "山田 太郎"
     fill_in "メールアドレス", with: "taro@example.com"
-    fill_in "パスワード", with: "taro-password"
+    fill_in "パスワード", with: "taro-password1"
     fill_in "電話番号", with: "09012345678"
     click_button "登録する"
 
@@ -87,7 +99,7 @@ RSpec.describe "利用者登録" do
     visit new_user_path
     fill_in "氏名", with: "山田 太郎"
     fill_in "メールアドレス", with: "taro@example.com"
-    fill_in "パスワード", with: "taro-password"
+    fill_in "パスワード", with: "taro-password1"
     fill_in "電話番号", with: "09012345678"
     click_button "登録する"
 
@@ -99,7 +111,7 @@ RSpec.describe "利用者登録" do
     expect(page).to have_current_path new_session_path
 
     fill_in "メールアドレス", with: "taro@example.com"
-    fill_in "パスワード", with: "taro-password"
+    fill_in "パスワード", with: "taro-password1"
     click_button "ログインする"
 
     expect(page).to have_text "ログインしました"
@@ -108,14 +120,14 @@ RSpec.describe "利用者登録" do
 
   it "目のボタンを押すと入力したパスワードが見え、もう一度押すと隠れる" do
     visit new_user_path
-    fill_in "パスワード", with: "taro-password"
+    fill_in "パスワード", with: "taro-password1"
     click_button "パスワードを表示する"
 
-    expect(page).to have_field "パスワード", type: "text", with: "taro-password"
+    expect(page).to have_field "パスワード", type: "text", with: "taro-password1"
 
     click_button "パスワードを表示する"
 
-    expect(page).to have_field "パスワード", type: "password", with: "taro-password"
+    expect(page).to have_field "パスワード", type: "password", with: "taro-password1"
   end
 
   it "ログインの画面と利用者登録の画面を、フォームの下のリンクで行き来できる" do

@@ -13,7 +13,7 @@ RSpec.describe "利用者のログイン" do
   end
 
   it "パスワードが違うとログインできず、どちらが違うかは出さない" do
-    create(:user, email: "taro@example.com", password: "user-password")
+    create(:user, email: "taro@example.com", password: "user-password1")
     visit new_session_path
     fill_in "メールアドレス", with: "taro@example.com"
     fill_in "パスワード", with: "wrong-password"
@@ -25,17 +25,17 @@ RSpec.describe "利用者のログイン" do
   end
 
   it "登録のないメールアドレスでも、パスワードが違うときと同じメッセージを出す" do
-    create(:user, email: "taro@example.com", password: "user-password")
+    create(:user, email: "taro@example.com", password: "user-password1")
     visit new_session_path
     fill_in "メールアドレス", with: "nobody@example.com"
-    fill_in "パスワード", with: "user-password"
+    fill_in "パスワード", with: "user-password1"
     click_button "ログインする"
 
     expect(page).to have_text "メールアドレスかパスワードが違います"
   end
 
   it "パスワードを送らないリクエストでも、エラーの画面にせず、ログインの失敗として扱う" do
-    create(:user, email: "taro@example.com", password: "user-password")
+    create(:user, email: "taro@example.com", password: "user-password1")
     visit new_session_path
     fill_in "メールアドレス", with: "taro@example.com"
     # 無効（disabled）にした欄の値は、フォームを送るときに送られない
@@ -46,10 +46,10 @@ RSpec.describe "利用者のログイン" do
   end
 
   it "ログインすると献立の画面に移り、ログアウトするとログインの画面に戻る" do
-    create(:user, email: "taro@example.com", password: "user-password")
+    create(:user, email: "taro@example.com", password: "user-password1")
     visit new_session_path
     fill_in "メールアドレス", with: "taro@example.com"
-    fill_in "パスワード", with: "user-password"
+    fill_in "パスワード", with: "user-password1"
     click_button "ログインする"
 
     expect(page).to have_text "ログインしました"
