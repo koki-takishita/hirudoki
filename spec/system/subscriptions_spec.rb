@@ -16,6 +16,14 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_text "ログインしてください"
     end
 
+    it "定期注文設定の編集の画面を開けず、ログインの画面に移る" do
+      subscription = create(:subscription)
+      visit edit_subscription_path(subscription)
+
+      expect(page).to have_current_path new_session_path
+      expect(page).to have_text "ログインしてください"
+    end
+
     it "タブバーは出ない" do
       visit root_path
 
@@ -206,6 +214,152 @@ RSpec.describe "定期注文設定" do
       expect(page).to have_text "中華 1個"
       expect(page).to have_no_text "ヘルシー 2個"
       expect(page).to have_link "月曜日の定期注文を設定する"
+    end
+  end
+
+  context "設定を編集するとき" do
+    it "設定がある曜日の行を押すと、編集の画面に保存した内容が入っている" do
+      delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
+      log_in_as_user
+      create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1, bento_type: "healthy",
+                            quantity: 2, delivery_area: delivery_area, delivery_address: "渋谷区神南1-2-3 ○○ビル 5F")
+      visit subscriptions_path
+      click_link "月曜日の定期注文を編集する", exact: true
+
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      expect(page).to have_checked_field "利用する", visible: :all
+      expect(page).to have_checked_field "ヘルシー", visible: :all
+      expect(page).to have_checked_field "2個", visible: :all
+      expect(page).to have_select "配達エリア", selected: "渋谷区神南一丁目（150-0041）"
+      expect(page).to have_field "配達先住所", with: "渋谷区神南1-2-3 ○○ビル 5F"
+    end
+
+    it "「停止する」にして保存すると、一覧の行が「停止中」になり、入った注文が残る案内が出る" do
+      log_in_as_user
+      create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1, bento_type: "healthy",
+                            quantity: 2)
+      visit subscriptions_path
+      click_link "月曜日の定期注文を編集する", exact: true
+      choose "停止する"
+      expect(page).to have_text "「停止する」で保存すると"
+      accept_confirm("この内容で保存します。よろしいですか？") { click_button "この内容で保存する" }
+
+      expect(page).to have_text "月曜日の定期注文を停止しました。すでに入った注文は、そのまま届きます。"
+      within("li", text: "月") { expect(page).to have_text "ヘルシー 2個 停止中" }
+    end
+
+    it "停止中の設定を「利用する」にし、内容を変えて保存すると、一覧の行に変えた内容と「利用中」が出る" do
+      delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 3,
+                                           bento_type: "japanese", quantity: 1, active: false,
+                                           delivery_area: delivery_area)
+      visit edit_subscription_path(subscription)
+      expect(page).to have_css "h1", text: "水曜日の定期注文"
+      choose "利用する"
+      choose "中華"
+      choose "3個"
+      fill_in "配達先住所", with: "渋谷区神南4-5-6"
+      accept_confirm { click_button "この内容で保存する" }
+
+      expect(page).to have_text "水曜日の定期注文を保存しました"
+      within("li", text: "水") { expect(page).to have_text(/中華 3個 利用中\s+渋谷区神南一丁目・渋谷区神南4-5-6/) }
+    end
+
+    it "配達先住所を空にして保存すると、理由が出て、設定は元のまま" do
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1,
+                                           bento_type: "healthy", delivery_address: "渋谷区神南1-2-3")
+      visit edit_subscription_path(subscription)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      choose "和食"
+      fill_in "配達先住所", with: ""
+      accept_confirm { click_button "この内容で保存する" }
+
+      expect(page).to have_text "入力内容を確認してください（1件）"
+      expect(page).to have_text "配達先住所を入力してください"
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      expect(page).to have_checked_field "和食", visible: :all
+      expect(subscription.reload).to have_attributes(bento_type: "healthy", delivery_address: "渋谷区神南1-2-3")
+    end
+
+    it "配達エリアが無効になった設定は、配達エリアを選び直すまで保存できない" do
+      delivery_area = create(:delivery_area, name: "渋谷区宇田川町", postal_code: "1500042")
+      create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1,
+                                           delivery_area: delivery_area)
+      delivery_area.update!(active: false)
+      visit edit_subscription_path(subscription)
+      expect(page).to have_select "配達エリア", selected: "選択してください"
+      choose "停止する"
+      accept_confirm { click_button "この内容で保存する" }
+      expect(page).to have_text "配達エリアを選択してください"
+      expect(subscription.reload).to be_active
+
+      select "渋谷区神南一丁目（150-0041）", from: "配達エリア"
+      accept_confirm { click_button "この内容で保存する" }
+      expect(page).to have_text "月曜日の定期注文を停止しました"
+    end
+
+    it "フォームに曜日の項目を足して送っても、曜日は変わらない" do
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1)
+      visit edit_subscription_path(subscription)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      page.execute_script(<<~JS)
+        document.querySelector("form.subscription-form").insertAdjacentHTML(
+          "beforeend", '<input type="hidden" name="subscription[day_of_week]" value="2">'
+        )
+      JS
+      accept_confirm { click_button "この内容で保存する" }
+
+      expect(page).to have_text "月曜日の定期注文を保存しました"
+      expect(subscription.reload.day_of_week).to eq 1
+    end
+
+    # テストの環境では、404 のときに Rails の例外の画面が出る（本番では public/404.html が出る）
+    it "ほかの利用者の設定の編集の画面は開けない（404）" do
+      subscription = create(:subscription, user: create(:user, email: "hanako@example.com"), day_of_week: 1)
+      log_in_as_user
+      visit edit_subscription_path(subscription)
+
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(page).to have_no_field "配達先住所"
+    end
+
+    it "自分の設定のフォームの送り先を、ほかの利用者の設定に書き換えて送っても、更新されない（404）" do
+      others = create(:subscription, user: create(:user, email: "hanako@example.com"), day_of_week: 1,
+                                     bento_type: "japanese")
+      log_in_as_user
+      mine = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1)
+      visit edit_subscription_path(mine)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      # Turbo を切って送る（テストの環境の例外の画面は、Turbo の送信では出ないので、送り終わったことを画面で待てない）
+      page.execute_script(<<~JS)
+        const form = document.querySelector("form.subscription-form")
+        form.action = "/subscriptions/#{others.id}"
+        form.dataset.turbo = "false"
+      JS
+      choose "中華"
+      click_button "この内容で保存する"
+
+      expect(page).to have_text "ActiveRecord::RecordNotFound"
+      expect(others.reload.bento_type).to eq "japanese"
+    end
+
+    it "一覧にも編集の画面にも、削除のボタンが無い" do
+      log_in_as_user
+      subscription = create(:subscription, user: User.find_by!(email: "taro@example.com"), day_of_week: 1)
+      visit subscriptions_path
+      expect(page).to have_link "月曜日の定期注文を編集する"
+      expect(page).to have_no_button "削除"
+      expect(page).to have_no_link "削除"
+
+      visit edit_subscription_path(subscription)
+      expect(page).to have_css "h1", text: "月曜日の定期注文"
+      expect(page).to have_no_button "削除"
+      expect(page).to have_no_link "削除"
     end
   end
 end

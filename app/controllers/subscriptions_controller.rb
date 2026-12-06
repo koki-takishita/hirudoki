@@ -8,8 +8,12 @@ class SubscriptionsController < ApplicationController
     reject_day_of_week unless day_of_week_selectable?
   end
 
+  def edit
+    @subscription = current_user.subscriptions.find(params.expect(:id))
+  end
+
   def create
-    @subscription = current_user.subscriptions.new(subscription_params)
+    @subscription = current_user.subscriptions.new(create_params)
     return reject_day_of_week unless day_of_week_selectable?
 
     if @subscription.save
@@ -19,10 +23,25 @@ class SubscriptionsController < ApplicationController
     end
   end
 
+  def update
+    @subscription = current_user.subscriptions.find(params.expect(:id))
+
+    if @subscription.update(update_params)
+      redirect_to subscriptions_path, notice: saved_notice
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   private
 
-  def subscription_params
+  def create_params
     params.expect(subscription: %i[day_of_week active bento_type quantity delivery_area_id delivery_address])
+  end
+
+  # 編集では曜日を変えられないので、曜日は受け取らない
+  def update_params
+    params.expect(subscription: %i[active bento_type quantity delivery_area_id delivery_address])
   end
 
   def day_of_week_selectable?
