@@ -5,7 +5,7 @@
   <%= link_to "＋ 弁当を登録する", new_admin_bento_path, class: "admin-button admin-button--primary" %>
 </div>
 
-<% if @bentos.present? %>
+<% if @pagy.count.positive? %>
   <div class="table-scroll">
     <table class="admin-table">
       <thead>
@@ -45,6 +45,7 @@
       </tbody>
     </table>
   </div>
+  <%= render "pagination", pagy: @pagy %>
 <% else %>
   <p class="admin-empty">弁当はまだ登録されていません</p>
 <% end %>

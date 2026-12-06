@@ -4,7 +4,7 @@ class Admin
 
     def index
       # with_attached_image は、縮小した画像の記録（variant_records）まで読み込む。一覧は画像の URL を作るだけで、それを使わない
-      @bentos = Bento.includes(image_attachment: :blob).order(:position, :id)
+      @pagy, @bentos = pagy(:offset, Bento.includes(image_attachment: :blob).order(:position, :id))
     end
 
     def new

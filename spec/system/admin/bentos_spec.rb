@@ -213,6 +213,32 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_text(/鮭弁当.*唐揚げ弁当/m)
     end
 
+    it "21件あると、1ページ目に20件が出て、「次へ」で残りの1件が出る" do
+      # 表示順の小さい順に並ぶので、01 番が先頭、21 番が最後
+      (1..21).each do |number|
+        create(:bento, name: format("日替わり弁当%02d", number), position: number)
+      end
+      log_in_as_admin_and_open_bentos
+      expect(page).to have_text "1 / 2 ページ"
+      expect(page).to have_text "日替わり弁当20"
+      expect(page).to have_no_text "日替わり弁当21"
+      click_link "次へ ›", exact: true
+
+      expect(page).to have_text "2 / 2 ページ"
+      expect(page).to have_text "日替わり弁当21"
+      expect(page).to have_no_text "日替わり弁当20"
+    end
+
+    it "20件ちょうどのときは、ページ送りが出ない" do
+      (1..20).each do |number|
+        create(:bento, name: format("日替わり弁当%02d", number), position: number)
+      end
+      log_in_as_admin_and_open_bentos
+
+      expect(page).to have_text "日替わり弁当20"
+      expect(page).to have_no_text "ページ"
+    end
+
     it "画像を選んで登録すると、一覧と編集の画面にその画像が出る" do
       log_in_as_admin_and_open_bentos
       click_link "＋ 弁当を登録する", exact: true
