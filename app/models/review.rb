@@ -22,7 +22,6 @@ class Review < ApplicationRecord
 
   private
 
-  # 注文の無い評価は、belongs_to の必須の検証が理由を出す
   def order_must_be_received
     return if order.nil? || order.received?
 

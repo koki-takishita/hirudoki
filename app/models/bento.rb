@@ -41,7 +41,6 @@ class Bento < ApplicationRecord
   private
 
   # 弁当タイプを変えると、日別献立の検証を通らずに、同じ提供日に同じ弁当タイプの献立が重なる
-  # DB のこの弁当は、まだ変える前のタイプなので、新しいタイプで探しても自分の献立は当たらない
   def bento_type_must_stay_unique_in_daily_menus
     served_dates = daily_menus.select(:served_on)
     same_type_menus = DailyMenu.joins(:bento).where(served_on: served_dates, bentos: { bento_type: bento_type })

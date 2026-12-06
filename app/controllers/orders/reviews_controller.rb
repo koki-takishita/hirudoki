@@ -9,7 +9,6 @@ module Orders
 
     def create
       @order = current_user.orders.find(params.expect(:order_id))
-      # 画面を開いたあとに、評価済みになったか、受取済でなくなった。入れ直しても投稿できないので、new を開いたときと同じにする
       return redirect_as_unreviewable unless @order.reviewable?
 
       @review = Review.new(review_params.merge(order: @order))

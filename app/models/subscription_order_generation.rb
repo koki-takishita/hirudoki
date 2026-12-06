@@ -5,7 +5,7 @@ class SubscriptionOrderGeneration
 
   Skip = Data.define(:user_name, :reason)
 
-  # 日付として読めない値（空・「2026-02-30」など）は nil になり、必須の検証が理由を出す
+  # 日付として読めない値（空・「2026-02-30」など）は nil になり、必須の検証で入力エラーになる
   attribute :target_date, :date
 
   attr_reader :generated_count, :skips

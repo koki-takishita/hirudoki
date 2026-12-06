@@ -10,7 +10,6 @@ class OrdersController < ApplicationController
   end
 
   def update
-    # 保存と、断ったあとの画面の出し分けを、同じ時刻で判定する
     now = Time.current
     @order = current_user.orders.find(params.expect(:id))
 
@@ -19,7 +18,6 @@ class OrdersController < ApplicationController
     elsif @order.changeable_by_user?(now)
       render :edit, status: :unprocessable_content
     else
-      # 画面を開いたあとに、締切を過ぎたか、注文済でなくなった。選び直しても変えられないので、edit を開いたときと同じにする
       redirect_as_unchangeable
     end
   end

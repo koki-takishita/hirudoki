@@ -20,7 +20,6 @@ class Admin
       redirect_to new_admin_session_path, alert: t("admin.sessions.login_required")
     end
 
-    # 読めない日付は nil を返す。そのときにどうするか（今日にする・絞り込まない）は、画面ごとに決める
     def date_from_param(value)
       match = value.to_s.match(/\A(\d{4})-(\d{2})-(\d{2})\z/)
       return if match.nil?

@@ -2,7 +2,6 @@ module DailyMenus
   class OrdersController < ApplicationController
     def new
       @daily_menu = DailyMenu.listed(Time.current).find(params.expect(:daily_menu_id))
-      # listed の献立は、どれも注文を受け付ける提供日
       @orderable = true
       @order = Order.build_manual(user: current_user, daily_menu: @daily_menu)
       @order.use_latest_delivery

@@ -140,7 +140,7 @@ class Order < ApplicationRecord
 
   private
 
-  # 個数が 1〜3 でないときは、個数の検証が理由を出すので、金額は計算しない
+  # 個数が 1〜3 でないときは入力エラーになるので、金額は計算しない
   def quantity_selectable?
     QUANTITIES.cover?(quantity)
   end
@@ -162,7 +162,7 @@ class Order < ApplicationRecord
     errors.add(:base, :bento_not_for_sale) unless daily_menu.bento.for_sale?
   end
 
-  # 配達エリアが空のときは、必須の検証が理由を出す
+  # 配達エリアが空のときは、必須の検証で入力エラーになる
   def delivery_area_must_be_active
     return if delivery_area.nil? || delivery_area.active?
 
@@ -170,7 +170,7 @@ class Order < ApplicationRecord
   end
 
   def quantity_must_be_within_limits
-    # 個数の検証（1〜3 の整数）が理由を出していたら、残数と合計3個までは判定しない
+    # 個数（1〜3 の整数）が入力エラーなら、残数と合計3個までは判定しない
     # 「2.5」は quantity を読むと 2 になるので、値の範囲では見分けられない。DeliveryDetails の個数の検証が
     # 先に走ることに頼って、errors を見る（検証は登録した順に走る。include をクラスの先頭に置いているので、個数の検証が先）
     return if errors.include?(:quantity)
@@ -219,7 +219,7 @@ class Order < ApplicationRecord
   end
 
   def changed_quantity_must_be_within_limits
-    # quantity_must_be_within_limits と同じ理由で、個数の検証が理由を出していたら判定しない
+    # quantity_must_be_within_limits と同じ理由で、個数が入力エラーなら判定しない
     return if errors.include?(:quantity)
 
     changed_quantity_must_be_within_remaining
@@ -238,7 +238,6 @@ class Order < ApplicationRecord
   end
 
   def changed_quantity_must_be_within_daily_limit
-    # この注文は注文済（changeable_by_user? を先に確かめている）なので、合計に必ず入っている。DB にある個数を引けばよい
     others = user.ordered_quantity_on(daily_menu.served_on) - quantity_in_database
     selectable = DAILY_QUANTITY_LIMIT - others
     return if quantity <= selectable
@@ -252,7 +251,6 @@ class Order < ApplicationRecord
   end
 
   def restored_quantity_must_be_within_limits
-    # 3つ以外の値を渡されたときは、注文済にも受取済にも当たらない（enum の検証が理由を出す）
     restored = status_in_database == "canceled" && (ordered? || received?)
     return unless restored
 
