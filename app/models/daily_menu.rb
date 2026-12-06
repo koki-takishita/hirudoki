@@ -55,7 +55,8 @@ class DailyMenu < ApplicationRecord
 
   # 提供数上限は手動注文の受付枠なので、上限と比べるのは手動注文だけ。定期注文由来の注文（subscription_id がある）は足さない
   def manual_ordered_quantity
-    not_canceled_orders.reject(&:subscription_id).sum(&:quantity)
+    # 提供数上限を変えるときの検証だけが使い、注文を先読みする場面が無いので、DB で足す
+    not_canceled_orders.where(subscription_id: nil).sum(:quantity)
   end
 
   def remaining_quantity
