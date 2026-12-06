@@ -1,0 +1,19 @@
+/* 定期注文設定の登録・編集のフォーム */
+.subscription-form__divider {
+  margin: var(--space-1) 0 var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* 注意書きは、選んだほう（利用する／停止する）の分だけを出す。切り替えは :has で行い、JS は使わない */
+.subscription-form__stopped-notice {
+  display: none;
+}
+
+.subscription-form:has(.subscription-form__stop:checked) .subscription-form__stopped-notice {
+  display: block;
+}
+
+.subscription-form:has(.subscription-form__stop:checked) .subscription-form__active-notice {
+  display: none;
+}

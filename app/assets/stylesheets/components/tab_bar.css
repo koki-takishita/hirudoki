@@ -1,0 +1,60 @@
+/* 利用者の画面のタブバー（ログインしているときだけ出る）
+   HTML ではヘッダーの中に置き、スマホの幅では画面の下に固定する。広い画面ではヘッダーの中（ロゴの右）に並べる */
+.tab-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.tab-bar__link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tab-bar-height);
+  color: var(--color-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.tab-bar__link[aria-current="page"] {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+/* 画面の下に固定したタブバーに本文の最後が隠れないよう、タブバーの高さの分を空ける */
+body:has(.tab-bar) .site-main {
+  padding-bottom: var(--tab-bar-height);
+}
+
+@media (width >= 768px) {
+  .tab-bar {
+    position: static;
+    flex: 1;
+    gap: var(--space-1);
+    border-top: 0;
+    background: none;
+  }
+
+  /* いまいる画面のタブには、下に線を引く。線の太さの分だけ、ほかのタブと文字の位置がずれないよう、どのタブにも透明の線を持たせる */
+  .tab-bar__link {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-bottom: 3px solid transparent;
+    font-size: 15px;
+  }
+
+  .tab-bar__link[aria-current="page"] {
+    border-bottom-color: var(--color-accent);
+  }
+
+  body:has(.tab-bar) .site-main {
+    padding-bottom: 0;
+  }
+}
