@@ -265,6 +265,23 @@ RSpec.describe "日別献立の管理" do
       end
     end
 
+    it "編集の画面を開いたあとに注文が入ると、提供日を変えて保存しても、理由が出て、提供日の欄は元の日付のまま変えられなくなる" do
+      salmon = create(:bento, name: "鮭の塩焼き弁当", bento_type: "japanese")
+      daily_menu = create(:daily_menu, bento: salmon, served_on: Date.new(2026, 12, 8), capacity: 20)
+      log_in_as_admin
+      visit edit_admin_daily_menu_path(daily_menu)
+
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: false
+
+      create(:order, daily_menu: daily_menu)
+      fill_in "提供日", with: Date.new(2026, 12, 9)
+      click_button "保存する"
+
+      expect(page).to have_text "注文があるため、提供日は変更できません"
+      expect(page).to have_field "提供日", with: "2026-12-08", disabled: true
+      expect(daily_menu.reload.served_on).to eq Date.new(2026, 12, 8)
+    end
+
     it "弁当の選択肢は表示順に並び、非販売の弁当には「非販売」と付く" do
       create(:bento, name: "ナポリタン弁当", bento_type: "western", position: 50, for_sale: false)
       create(:bento, name: "デミグラスハンバーグ弁当", bento_type: "western", position: 20)
