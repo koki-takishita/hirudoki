@@ -223,6 +223,20 @@ RSpec.describe "弁当の管理" do
       expect(page).to have_no_css "img[src$='bento.jpg']"
     end
 
+    it "画像のある弁当を、画像を選ばずに編集して保存すると、画像は元のまま" do
+      bento = create(:bento, name: "鮭の塩焼き弁当")
+      bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
+      log_in_as_admin
+      click_link "鮭の塩焼き弁当を編集", exact: true
+      expect(page).to have_css "h1", text: "弁当の編集"
+      choose "販売しない"
+      click_button "保存する"
+
+      expect(page).to have_text "「鮭の塩焼き弁当」を更新しました"
+      expect(page).to have_css "td", exact_text: "非販売"
+      expect(page).to have_css "img[src$='bento.jpg']"
+    end
+
     it "編集で画像でないファイルを選んで保存すると、理由が出て、画像は元のまま" do
       bento = create(:bento, name: "鮭の塩焼き弁当")
       bento.image.attach(io: file_fixture("bento.jpg").open, filename: "bento.jpg")
