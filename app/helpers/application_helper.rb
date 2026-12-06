@@ -20,6 +20,12 @@ module ApplicationHelper
     dates.map { |date| [l(date, format: :with_weekday), date.iso8601] }
   end
 
+  # 5つのうち、点数の分を「★」、残りを「☆」にする。平均（4.5 など）は、四捨五入した数にする
+  def rating_stars(rating)
+    filled = rating.round
+    ("★" * filled) + ("☆" * (5 - filled))
+  end
+
   # 非販売の弁当も日別献立に登録できるので、選択肢に入れて「非販売」と付ける
   def bento_options
     Bento.order(:position, :id).map do |bento|
