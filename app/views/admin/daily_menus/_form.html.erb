@@ -1,0 +1,26 @@
+<%= form_with model: [:admin, daily_menu], class: "admin-form" do |form| %>
+  <% if daily_menu.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= daily_menu.errors.count %>件）</p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :served_on, "提供日" %>
+    <%= form.date_field :served_on %>
+    <%= render "field_errors", record: daily_menu, attribute: :served_on %>
+  </div>
+
+  <div class="field">
+    <%= form.label :bento_id, "弁当" %>
+    <%= form.select :bento_id, bento_options, prompt: "選択してください" %>
+    <p class="field-help">同じ提供日に、同じ弁当タイプの献立は1件まで登録できます</p>
+    <%= render "field_errors", record: daily_menu, attribute: :bento %>
+  </div>
+
+  <div class="field">
+    <%= form.label :capacity, "提供数上限" %>
+    <%= form.number_field :capacity, inputmode: "numeric" %>
+    <%= render "field_errors", record: daily_menu, attribute: :capacity %>
+  </div>
+
+  <%= form.submit "保存する", class: "admin-button admin-button--primary admin-form__submit" %>
+<% end %>

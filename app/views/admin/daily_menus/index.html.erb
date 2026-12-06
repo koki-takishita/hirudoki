@@ -1,0 +1,42 @@
+<% content_for :title, "日別献立 | ひるどき" %>
+
+<div class="admin-head">
+  <h1 class="admin-title">日別献立</h1>
+  <%= link_to "＋ 献立を登録する", new_admin_daily_menu_path, class: "admin-button admin-button--primary" %>
+</div>
+
+<% if @daily_menus.present? %>
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">提供日</th>
+          <th scope="col">弁当</th>
+          <th scope="col">弁当タイプ</th>
+          <th scope="col" class="admin-table__number">提供数上限</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @daily_menus.each do |daily_menu| %>
+          <% served_on = l(daily_menu.served_on, format: :month_day) %>
+          <tr>
+            <td><%= served_on %></td>
+            <td><%= daily_menu.bento.name %></td>
+            <td><%= bento_type_name(daily_menu.bento.bento_type) %></td>
+            <td class="admin-table__number"><%= daily_menu.capacity %></td>
+            <td class="admin-table__actions">
+              <%= link_to "編集", edit_admin_daily_menu_path(daily_menu), class: "admin-table__edit",
+                          aria: { label: "#{served_on}の#{daily_menu.bento.name}を編集" } %>
+              <%= button_to "削除", admin_daily_menu_path(daily_menu), method: :delete, class: "admin-table__delete", form_class: "admin-table__delete-form",
+                            aria: { label: "#{served_on}の#{daily_menu.bento.name}を削除" },
+                            form: { data: { turbo_confirm: "#{served_on}の「#{daily_menu.bento.name}」を削除します。よろしいですか？" } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="admin-empty">日別献立はまだ登録されていません</p>
+<% end %>

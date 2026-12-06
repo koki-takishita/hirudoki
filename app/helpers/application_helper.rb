@@ -10,4 +10,12 @@ module ApplicationHelper
   def bento_type_options
     Bento.bento_types.keys.map { |bento_type| [bento_type_name(bento_type), bento_type] }
   end
+
+  # 非販売の弁当も日別献立に登録できるので、選択肢に入れて「非販売」と付ける
+  def bento_options
+    Bento.order(:position, :id).map do |bento|
+      type_and_sale = bento.for_sale? ? bento_type_name(bento.bento_type) : "#{bento_type_name(bento.bento_type)}・非販売"
+      ["#{bento.name}（#{type_and_sale}）", bento.id]
+    end
+  end
 end
