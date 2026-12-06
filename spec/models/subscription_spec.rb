@@ -14,6 +14,7 @@ RSpec.describe Subscription do
     end
   end
 
+  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "有効フラグは、指定しなければ true になる" do
       subscription = create(:subscription)
@@ -24,28 +25,39 @@ RSpec.describe Subscription do
     it "同じ利用者・同じ曜日の定期注文設定は保存できない" do
       user = create(:user)
       create(:subscription, user: user, day_of_week: 1)
+      duplicate = build(:subscription, user: user, day_of_week: 1)
 
-      expect { create(:subscription, user: user, day_of_week: 1) }.to raise_error(ActiveRecord::RecordNotUnique)
+      expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
 
     it "曜日が日曜（0）だと保存できない" do
-      expect { create(:subscription, day_of_week: 0) }.to raise_error(ActiveRecord::StatementInvalid)
+      subscription = build(:subscription, day_of_week: 0)
+
+      expect { subscription.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
 
     it "曜日が土曜（6）だと保存できない" do
-      expect { create(:subscription, day_of_week: 6) }.to raise_error(ActiveRecord::StatementInvalid)
+      subscription = build(:subscription, day_of_week: 6)
+
+      expect { subscription.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
 
     it "弁当タイプが4つ以外だと保存できない" do
-      expect { create(:subscription, bento_type: "italian") }.to raise_error(ActiveRecord::StatementInvalid)
+      subscription = build(:subscription, bento_type: "italian")
+
+      expect { subscription.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
 
     it "個数が 0 だと保存できない" do
-      expect { create(:subscription, quantity: 0) }.to raise_error(ActiveRecord::StatementInvalid)
+      subscription = build(:subscription, quantity: 0)
+
+      expect { subscription.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
 
     it "個数が 4 だと保存できない" do
-      expect { create(:subscription, quantity: 4) }.to raise_error(ActiveRecord::StatementInvalid)
+      subscription = build(:subscription, quantity: 4)
+
+      expect { subscription.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
   end
 end

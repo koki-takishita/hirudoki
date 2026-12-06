@@ -20,13 +20,14 @@ RSpec.describe Order do
     end
 
     it "評価を1件持つ" do
-      order = create(:order)
+      order = create(:order, status: "received")
       review = create(:review, order: order)
 
       expect(order.review).to eq review
     end
   end
 
+  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "ステータスは、指定しなければ注文済（ordered）になる" do
       order = create(:order)
@@ -35,15 +36,21 @@ RSpec.describe Order do
     end
 
     it "ステータスが3つ以外だと保存できない" do
-      expect { create(:order, status: "shipped") }.to raise_error(ActiveRecord::StatementInvalid)
+      order = build(:order, status: "shipped")
+
+      expect { order.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
 
     it "個数が 0 だと保存できない" do
-      expect { create(:order, quantity: 0) }.to raise_error(ActiveRecord::StatementInvalid)
+      order = build(:order, quantity: 0)
+
+      expect { order.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
 
     it "個数が 4 だと保存できない" do
-      expect { create(:order, quantity: 4) }.to raise_error(ActiveRecord::StatementInvalid)
+      order = build(:order, quantity: 4)
+
+      expect { order.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
   end
 end

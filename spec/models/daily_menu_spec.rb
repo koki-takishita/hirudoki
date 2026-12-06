@@ -13,13 +13,15 @@ RSpec.describe DailyMenu do
     end
   end
 
+  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "同じ提供日・同じ弁当の日別献立は保存できない" do
       bento = create(:bento)
       create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 7))
 
-      expect { create(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 7)) }
-        .to raise_error(ActiveRecord::RecordNotUnique)
+      duplicate = build(:daily_menu, bento: bento, served_on: Date.new(2026, 12, 7))
+
+      expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
 
     it "提供数上限が 0 なら保存できる" do
@@ -29,7 +31,9 @@ RSpec.describe DailyMenu do
     end
 
     it "提供数上限が 0 未満だと保存できない" do
-      expect { create(:daily_menu, capacity: -1) }.to raise_error(ActiveRecord::StatementInvalid)
+      daily_menu = build(:daily_menu, capacity: -1)
+
+      expect { daily_menu.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid)
     end
   end
 end

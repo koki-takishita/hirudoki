@@ -12,11 +12,13 @@ RSpec.describe User do
     end
   end
 
+  # モデルの検証より先に DB が止めることを確かめるので、検証を通さずに保存する（save!(validate: false)）
   describe "DB の制約" do
     it "同じメールアドレスの利用者は保存できない" do
       create(:user, email: "taro@example.com")
+      duplicate = build(:user, email: "taro@example.com")
 
-      expect { create(:user, email: "taro@example.com") }.to raise_error(ActiveRecord::RecordNotUnique)
+      expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
 end
