@@ -29,6 +29,7 @@ RSpec.describe "配達エリアの管理" do
     it "配達エリアを登録すると、一覧にその配達エリアが有効として出る" do
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "＋ 配達エリアを登録する", exact: true
       expect(page).to have_css "h1", text: "配達エリアの登録"
       fill_in "エリア名", with: "渋谷区神南一丁目"
@@ -44,6 +45,7 @@ RSpec.describe "配達エリアの管理" do
     it "何も入れずに保存すると、項目ごとに理由が出て、登録されない" do
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "＋ 配達エリアを登録する", exact: true
       expect(page).to have_css "h1", text: "配達エリアの登録"
       click_button "保存する"
@@ -58,6 +60,7 @@ RSpec.describe "配達エリアの管理" do
       create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "＋ 配達エリアを登録する", exact: true
       expect(page).to have_css "h1", text: "配達エリアの登録"
       fill_in "エリア名", with: "渋谷区神南二丁目"
@@ -74,6 +77,7 @@ RSpec.describe "配達エリアの管理" do
     it "ハイフン入りの郵便番号は、理由が出て登録されない" do
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "＋ 配達エリアを登録する", exact: true
       expect(page).to have_css "h1", text: "配達エリアの登録"
       fill_in "エリア名", with: "渋谷区神南一丁目"
@@ -87,6 +91,7 @@ RSpec.describe "配達エリアの管理" do
     it "全角で打った郵便番号が、半角の数字として登録される" do
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "＋ 配達エリアを登録する", exact: true
       expect(page).to have_css "h1", text: "配達エリアの登録"
       fill_in "エリア名", with: "渋谷区神南一丁目"
@@ -101,6 +106,7 @@ RSpec.describe "配達エリアの管理" do
       create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041", active: false)
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "渋谷区神南一丁目を編集", exact: true
 
       expect(page).to have_css "h1", text: "配達エリアの編集"
@@ -113,6 +119,7 @@ RSpec.describe "配達エリアの管理" do
       create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "渋谷区神南一丁目を編集", exact: true
       expect(page).to have_css "h1", text: "配達エリアの編集"
       choose "無効"
@@ -126,6 +133,7 @@ RSpec.describe "配達エリアの管理" do
       delivery_area = create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       click_link "渋谷区神南一丁目を編集", exact: true
       expect(page).to have_css "h1", text: "配達エリアの編集"
       fill_in "郵便番号", with: "150004"
@@ -139,6 +147,7 @@ RSpec.describe "配達エリアの管理" do
       create(:delivery_area, name: "渋谷区神南一丁目", postal_code: "1500041")
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       accept_confirm "「渋谷区神南一丁目」を削除します。よろしいですか？" do
         click_button "渋谷区神南一丁目を削除"
       end
@@ -152,6 +161,7 @@ RSpec.describe "配達エリアの管理" do
       create(:order, delivery_area: delivery_area)
       log_in_as_admin
       click_link "配達エリア", exact: true
+      expect(page).to have_css "h1", text: "配達エリア"
       accept_confirm "「渋谷区神南一丁目」を削除します。よろしいですか？" do
         click_button "渋谷区神南一丁目を削除"
       end
