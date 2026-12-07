@@ -31,7 +31,7 @@ Style/StringLiterals:
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
 
-# クラスの説明コメントは必須にしない。コメントには「なぜそうしたか」だけを書く（docs/style.md 8-3、参考書5.16）
+# クラスの説明コメントは必須にしない。コメントには「なぜそうしたか」だけを書く（docs/style.md 8-3）
 Style/Documentation:
   Enabled: false
 
