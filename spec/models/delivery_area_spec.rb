@@ -180,7 +180,7 @@ RSpec.describe DeliveryArea do
     end
   end
 
-  describe "削除（課題の 3-7）" do
+  describe "削除" do
     it "注文から参照されていると削除できず、理由が入る" do
       delivery_area = create(:delivery_area)
       create(:order, delivery_area: delivery_area)

@@ -1,13 +1,11 @@
-# 定期注文の生成の1回分（課題の 2-4・3-3）。管理者が指定した対象日について、定期注文設定から注文を作る
-# 結果（生成した件数とスキップした設定）は保存しない。テーブルは無い
+# 定期注文の生成の1回分。結果（生成した件数とスキップした設定）は保存しない
 class SubscriptionOrderGeneration
   include ActiveModel::Model
   include ActiveModel::Attributes
 
-  # スキップした設定1件。reason は Subscription#skip_reason_on が返す理由
   Skip = Data.define(:user_name, :reason)
 
-  # 日付として読めない値（空・「2026-02-30」など）は nil になり、必須の検証が理由を出す
+  # 日付として読めない値（空・「2026-02-30」など）は nil になり、必須の検証で入力エラーになる
   attribute :target_date, :date
 
   attr_reader :generated_count, :skips
@@ -21,11 +19,10 @@ class SubscriptionOrderGeneration
     @skips = []
   end
 
-  # 対象日を指定できないときは、何も生成せずに false を返す（理由は errors に入る）
   def generate(at:)
     @generated_at = at
     target_date_accepted = valid?
-    # 土曜・日曜も指定できるが、何も生成されない（課題の 3-3）。土曜・日曜の設定は、検証と DB の制約で保存できないため
+    # 土曜・日曜も指定できるが、何も生成されない。土曜・日曜の設定は、検証と DB の制約で保存できないため
     generate_orders if target_date_accepted
     target_date_accepted
   end
@@ -36,7 +33,7 @@ class SubscriptionOrderGeneration
 
   private
 
-  # 当日〜14日先。当日は 10:00 を過ぎたら指定できない。境目は、利用者の注文と同じ DailyMenu.orderable_dates で決める
+  # 指定できる範囲は、利用者の注文と同じ DailyMenu.orderable_dates で決める
   def target_date_must_be_orderable
     return if target_date.nil?
 
@@ -67,7 +64,6 @@ class SubscriptionOrderGeneration
 
   # 設定1件ごとにトランザクションを分ける。1件が例外になっても、それまでに生成した注文は残る
   # （もう一度実行すれば、生成済みはスキップされ、残りが生成される）
-  # 生成したら nil、スキップしたら理由を返す
   def generate_from(subscription)
     Subscription.transaction do
       # 判定の前に、利用者の行をロックする。取らないと、判定してから保存するまでの間に、同じ利用者の手動注文や

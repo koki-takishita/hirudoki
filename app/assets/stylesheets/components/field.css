@@ -1,4 +1,4 @@
-/* フォームの1項目（ラベルと入力欄）。選択ボタンの項目は fieldset で書くので、fieldset の標準の枠と余白を消す */
+/* 選択ボタンの項目は fieldset で書くので、fieldset の標準の枠と余白を消す */
 .field {
   min-width: 0;
   margin: 0 0 var(--space-4);
@@ -50,7 +50,6 @@
   resize: vertical;
 }
 
-/* パスワードの入力欄。右端に、表示を切り替える目のボタンを重ねる */
 .password-field {
   position: relative;
 }
@@ -106,7 +105,7 @@
   background-color: var(--color-danger-bg);
 }
 
-/* 2つから1つを選ぶボタン。ラジオボタンは見えなくして、ラベルをボタンの形にする */
+/* ラジオボタンは見えなくして、ラベルをボタンの形にする */
 .choice {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -136,7 +135,6 @@
   background: var(--color-bg);
 }
 
-/* 選択肢の名前の下に、短い説明（small）を添えるとき */
 .choice--large span {
   flex-direction: column;
   padding: var(--space-2) 0;
@@ -150,12 +148,10 @@
   font-weight: bold;
 }
 
-/* 3つから1つを選ぶとき（個数の 1個・2個・3個） */
 .choice--three {
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* 選択肢を縦に並べるとき（評価の ★★★★★ 5 〜 ★☆☆☆☆ 1） */
 .choice--stacked {
   grid-template-columns: 1fr;
 }

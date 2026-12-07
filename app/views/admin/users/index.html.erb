@@ -4,7 +4,7 @@
   <h1 class="admin-title">利用者</h1>
 </div>
 
-<% if @users.present? %>
+<% if @pagy.count.positive? %>
   <div class="table-scroll">
     <table class="admin-table">
       <thead>
@@ -27,6 +27,7 @@
       </tbody>
     </table>
   </div>
+  <%= render "pagination", pagy: @pagy %>
 <% else %>
   <p class="admin-empty">利用者はまだ登録されていません</p>
 <% end %>

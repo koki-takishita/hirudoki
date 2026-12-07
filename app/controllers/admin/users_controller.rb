@@ -1,7 +1,7 @@
 class Admin
   class UsersController < Admin::ApplicationController
     def index
-      @users = User.order(created_at: :desc, id: :desc)
+      @pagy, @users = pagy(:offset, User.order(created_at: :desc, id: :desc))
     end
 
     def show
@@ -14,7 +14,6 @@ class Admin
 
     private
 
-    # 対象月は「2026-12」の形（年4桁と、01〜12 の月）で受け取る。ほかの値が送られたら、エラーにせず今月にする
     # 形を先に確かめるのは、Date.strptime が「2026-11abc」「99999-01」も日付として読むため
     def selected_month
       month = params[:month].to_s

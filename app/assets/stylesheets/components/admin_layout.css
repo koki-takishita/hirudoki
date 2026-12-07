@@ -1,4 +1,3 @@
-/* 管理画面の枠。PC では左にサイドバー、スマホ幅では上に置く */
 .admin-frame {
   display: flex;
   min-height: 100dvh;
@@ -92,7 +91,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 1つの画面の中の、まとまりごとの見出し（請求金額、製造・配達、定期注文の生成結果） */
 .admin-subtitle {
   margin: var(--space-6) 0 var(--space-2);
   font-size: 16px;
@@ -139,7 +137,7 @@
     font-size: 16px;
   }
 
-  /* ロゴとログアウトを1行目に、ナビを2行目に置く。ナビが増えたら、ナビの中だけ横にスクロールする */
+  /* ナビが増えたら、ナビの中だけ横にスクロールする */
   .admin-nav {
     flex: 0 0 100%;
     flex-direction: row;

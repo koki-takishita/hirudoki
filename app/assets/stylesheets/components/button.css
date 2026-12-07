@@ -1,4 +1,4 @@
-/* 利用者の画面のボタン。指で押すので、管理画面のボタン（admin-button）より大きくする */
+/* 指で押すので、管理画面のボタン（admin-button）より大きくする */
 .button {
   display: inline-block;
   min-height: 48px;

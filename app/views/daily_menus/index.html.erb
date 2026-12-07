@@ -23,7 +23,6 @@
     <% @daily_menus.each do |daily_menu| %>
       <% bento = daily_menu.bento %>
       <%= tag.li class: ["menu-row", { "menu-row--sold-out": daily_menu.sold_out? }] do %>
-        <%# 「詳細」のリンクは作らず、行の全体を献立の詳細へのリンクにする %>
         <%= link_to daily_menu_path(daily_menu), class: "menu-row__link" do %>
           <div class="menu-row__image">
             <% if bento.image_attachment %>

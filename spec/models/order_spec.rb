@@ -785,7 +785,7 @@ RSpec.describe Order do
       expect(canceled_order.changeable_by_user?(Time.zone.local(2026, 12, 3, 9, 0, 0))).to be false
     end
 
-    # 注文を受け付ける提供日（当日〜14日先）は、新しい注文だけの条件（課題の 1-4 は、条件を 3-2 と 3-5 の個数に限っている）
+    # 注文を受け付ける提供日（当日〜14日先）は、新しい注文だけの条件
     it "提供日が14日より先の注文でも、できる（11/1 に、12/3 の注文）" do
       order = create(:order, daily_menu: create(:daily_menu, served_on: Date.new(2026, 12, 3)))
 
@@ -973,7 +973,7 @@ RSpec.describe Order do
       end
     end
 
-    # 残数は、変更前のこの注文の個数を戻した上で判定する（課題の 1-4）
+    # 残数は、変更前のこの注文の個数を戻した上で判定する
     describe "残数" do
       it "上限 5・この注文 2個・ほかの注文 3個（残数 0）の献立で、1個にも、2個のままにも変えられる（戻すと残数 2）" do
         daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 3), capacity: 5)
@@ -1025,7 +1025,7 @@ RSpec.describe Order do
       end
     end
 
-    # この注文の変更前の個数は、合計から引いて数える（課題の 1-4・3-5）
+    # この注文の変更前の個数は、合計から引いて数える
     describe "同じ提供日の注文は、1人あたり合計3個まで" do
       # 同じ提供日に、同じ弁当タイプの献立は1件までなので、別の注文は、洋食の弁当の献立に入れる
       def western_menu

@@ -125,7 +125,6 @@ ja:
               exceeds_remaining: 残りが足りないため、%{quantity}個は注文できません。あと%{remaining}個まで注文できます
               exceeds_daily_limit: 同じ提供日の注文は、合わせて%{limit}個までです。この日はすでに%{ordered}個注文しているため、あと%{orderable}個まで注文できます
               daily_limit_reached: 同じ提供日の注文は、合わせて%{limit}個までです。この日はすでに%{ordered}個注文しているため、これ以上注文できません
-              # change_ で始まる4つは、個数の変更のときの文。残り・ほかの注文の個数は、この注文の変更前の個数を除いて数えている
               change_no_remaining: 残りが無いため、個数を変更できません
               change_exceeds_remaining: 残りが足りないため、%{quantity}個には変更できません。%{remaining}個までにしてください
               change_exceeds_daily_limit: 同じ提供日の注文は、合わせて%{limit}個までです。ほかの注文が%{others}個あるため、%{selectable}個までにしてください
@@ -137,7 +136,6 @@ ja:
               deadline_passed: 受付期限を過ぎたため、注文できません
               served_on_too_far: この提供日の注文は、まだ受け付けていません。注文できるのは%{days}日先までです
               bento_not_for_sale: この弁当は現在販売していないため、注文できません
-              # restore_ で始まる2つは、管理者がキャンセル済から注文済・受取済に戻すときの文
               restore_exceeds_remaining: 残数が足りないため、キャンセル済から戻せません（残り%{remaining}個、この注文は%{quantity}個）。日別献立の提供数上限を増やしてから、変更してください
               restore_exceeds_daily_limit: この利用者の同じ提供日の注文が、合計%{limit}個を超えるため、キャンセル済から戻せません（ほかの注文の合計%{others}個、この注文は%{quantity}個）
         review:
@@ -175,14 +173,12 @@ ja:
       create:
         success: 注文を受け付けました
   orders:
-    # 締切を過ぎた・受取済かキャンセル済になった注文に、個数の変更・キャンセルをしようとしたとき
     unchangeable: この注文は、個数の変更・キャンセルができません
     update:
       success: 個数を変更しました
     cancellations:
       create:
         success: 注文をキャンセルしました
-    # 受取済でない注文・評価済みの注文に、評価を投稿しようとしたとき
     unreviewable: この注文は、評価できません
     reviews:
       create:

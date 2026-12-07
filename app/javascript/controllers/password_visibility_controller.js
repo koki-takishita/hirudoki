@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// パスワードの入力欄を、目のボタンで「見える・隠す」に切り替える
 export default class extends Controller {
   static targets = ["input", "button"]
 

@@ -1,4 +1,3 @@
-/* マイページの注文履歴。注文1件ごとのカードを縦に並べる */
 .order-history {
   display: grid;
   gap: var(--space-2);
@@ -12,7 +11,7 @@
   border-radius: var(--radius);
 }
 
-/* カードの全体が、注文詳細へのリンク。押せる範囲をカードいっぱいにするので、余白はリンクの内側に取る */
+/* 押せる範囲をカードいっぱいにするので、余白はリンクの内側に取る */
 .order-history__link {
   display: block;
   padding: var(--space-3);
@@ -61,7 +60,6 @@
   margin: 0 var(--space-4) var(--space-6);
 }
 
-/* 注文が1件も無いとき */
 .order-history-empty {
   margin: var(--space-6) var(--space-4);
   text-align: center;

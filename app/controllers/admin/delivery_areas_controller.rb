@@ -3,7 +3,8 @@ class Admin
     before_action :set_delivery_area, only: %i[edit update destroy]
 
     def index
-      @delivery_areas = DeliveryArea.order(:postal_code)
+      # 郵便番号は重ならない（一意の制約がある）ので、ページをまたいでも順番は揺れない
+      @pagy, @delivery_areas = pagy(:offset, DeliveryArea.order(:postal_code))
     end
 
     def new
@@ -30,7 +31,6 @@ class Admin
       end
     end
 
-    # 注文か定期注文設定から参照されている配達エリアは、モデルが削除を止めて理由を返す（課題の 3-7）
     def destroy
       if @delivery_area.destroy
         redirect_to admin_delivery_areas_path, notice: t("admin.delivery_areas.destroy.success"), status: :see_other

@@ -1,4 +1,3 @@
-/* 注文詳細の下に置く、個数の変更・キャンセルのボタンと、受付期限の案内 */
 .order-actions {
   display: grid;
   gap: var(--space-2);

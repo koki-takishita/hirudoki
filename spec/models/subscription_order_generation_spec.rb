@@ -6,7 +6,7 @@ RSpec.describe SubscriptionOrderGeneration do
     Time.zone.local(2026, 12, 7, 9, 0, 0)
   end
 
-  describe "対象日（課題の 3-3）" do
+  describe "対象日" do
     it "当日は、10:00:00 ちょうどまでは指定できる" do
       generation = described_class.new(target_date: "2026-12-07")
 
@@ -68,7 +68,7 @@ RSpec.describe SubscriptionOrderGeneration do
     end
   end
 
-  describe "生成（課題の 3-3）" do
+  describe "生成" do
     it "対象日と同じ曜日の、有効な設定から、注文を1件作る" do
       daily_menu = create(:daily_menu, served_on: Date.new(2026, 12, 7))
       subscription = create(:subscription, day_of_week: 1)
@@ -128,7 +128,7 @@ RSpec.describe SubscriptionOrderGeneration do
     end
   end
 
-  describe "二重生成（課題の 3-3）" do
+  describe "二重生成" do
     it "同じ対象日で2回実行しても、注文は1件のまま。2回目は「生成済み」でスキップする" do
       create(:daily_menu, served_on: Date.new(2026, 12, 7))
       create(:subscription, day_of_week: 1)
@@ -166,7 +166,7 @@ RSpec.describe SubscriptionOrderGeneration do
     end
   end
 
-  describe "生成のあと（課題の 3-3）" do
+  describe "生成のあと" do
     it "設定を変更・停止しても、生成済みの注文は変わらない" do
       create(:daily_menu, served_on: Date.new(2026, 12, 7))
       subscription = create(:subscription, day_of_week: 1, quantity: 1, delivery_address: "渋谷区神南1-2-3")

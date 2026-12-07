@@ -1,4 +1,4 @@
-/* 利用者の画面に出す弁当の画像（4:3）。幅は、置く側が決める */
+/* 幅は、置く側が決める */
 .bento-image {
   display: block;
   width: 100%;
@@ -8,7 +8,6 @@
   object-fit: cover;
 }
 
-/* 画像がまだ無いときの「画像なし」。画像と同じ大きさの枠にする */
 .bento-image--empty {
   display: flex;
   align-items: center;

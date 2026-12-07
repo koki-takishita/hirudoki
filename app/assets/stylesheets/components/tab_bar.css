@@ -1,5 +1,4 @@
-/* 利用者の画面のタブバー（ログインしているときだけ出る）
-   HTML ではヘッダーの中に置き、スマホの幅では画面の下に固定する。広い画面ではヘッダーの中（ロゴの右）に並べる */
+/* HTML ではヘッダーの中に置き、スマホの幅では画面の下に固定する。広い画面ではヘッダーの中（ロゴの右）に並べる */
 .tab-bar {
   position: fixed;
   right: 0;
@@ -11,7 +10,6 @@
   background: var(--color-bg);
 }
 
-/* スマホの幅では、アイコンの下に名前を置く */
 .tab-bar__link {
   display: flex;
   flex: 1;
@@ -57,7 +55,6 @@ body:has(.tab-bar) .site-main {
     border-bottom-color: var(--color-accent);
   }
 
-  /* 広い画面では名前だけを出す */
   .tab-bar__icon {
     display: none;
   }

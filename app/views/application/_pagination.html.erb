@@ -1,15 +1,16 @@
-<%# locals: (pagy:) %>
-<%# 全部で1ページのときは出さない。前・次のページの URL は、いまの URL のクエリ（日付など）を残したまま pagy が作る %>
+<%# locals: (pagy:, fragment: nil) %>
+<%# 前・次のページの URL は、いまの URL のクエリ（日付など）を残したまま pagy が作る %>
+<%# fragment は、ページを移ったあとに見せたい場所の id %>
 <% if pagy.last > 1 %>
   <nav class="pagination" aria-label="ページ">
     <% if pagy.previous %>
-      <%= link_to "‹ 前へ", pagy.page_url(:previous), class: "pagination__link" %>
+      <%= link_to "‹ 前へ", pagy.page_url(:previous, fragment: fragment), class: "pagination__link" %>
     <% else %>
       <span class="pagination__link pagination__link--disabled" aria-disabled="true">‹ 前へ</span>
     <% end %>
     <span class="pagination__current"><%= pagy.page %> / <%= pagy.last %> ページ</span>
     <% if pagy.next %>
-      <%= link_to "次へ ›", pagy.page_url(:next), class: "pagination__link" %>
+      <%= link_to "次へ ›", pagy.page_url(:next, fragment: fragment), class: "pagination__link" %>
     <% else %>
       <span class="pagination__link pagination__link--disabled" aria-disabled="true">次へ ›</span>
     <% end %>
