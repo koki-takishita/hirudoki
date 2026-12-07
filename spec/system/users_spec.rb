@@ -96,7 +96,8 @@ RSpec.describe "利用者登録" do
   end
 
   it "注文の入力を開こうとしてログインの画面に移り、そこから登録すると、献立の画面ではなく注文の入力に戻る" do
-    daily_menu = create(:daily_menu, bento: create(:bento, name: "鮭の塩焼き弁当"))
+    travel_to Time.zone.local(2026, 12, 3, 9, 0, 0)
+    daily_menu = create(:daily_menu, bento: create(:bento, name: "鮭の塩焼き弁当"), served_on: Date.new(2026, 12, 3))
     visit new_daily_menu_order_path(daily_menu)
 
     expect(page).to have_css "h1", text: "ログイン"
