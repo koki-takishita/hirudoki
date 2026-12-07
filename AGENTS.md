@@ -45,7 +45,7 @@ Rails 8.1（ERB＋Hotwire）、PostgreSQL。本番は Render。弁当の画像�
 - model spec と system spec の2種類で書く（課題の指定）。業務ルールは model spec、画面は system spec で主な操作だけ（操作後の結果まで確かめる）
 - 新しい機能・バグ修正は、テストを先に書いて失敗を確かめてから実装する
 - 入力値・期待値はベタ書き。`let` に頼らない。`sleep` を使わない
-- 理由：参考書の第4章をそのままルールにするため
+- 理由：1つの example を読むだけで「何を入れると何が起きるか」が分かるようにするため。先に書いて失敗を確かめるのは、そのテストがルールを本当に確かめていることを確認するため
 
 ### 権限は Controller の構造で守る
 - 全画面ログイン必須にし、見るだけの画面を `allow_unauthenticated_access only: %i[index show]` で開ける。ログインはメールアドレスとパスワード。仕組みは自分で書く（`has_secure_password` でパスワードをハッシュ化し、Cookie のセッションに ID だけを入れる。`sessions` テーブルは作らない）
