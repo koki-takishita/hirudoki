@@ -3,6 +3,18 @@
   font-size: 15px;
 }
 
+.mypage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.mypage-head .mypage-heading {
+  margin: 0;
+}
+
 .mypage-account {
   margin: 0 var(--space-4) var(--space-2);
 }

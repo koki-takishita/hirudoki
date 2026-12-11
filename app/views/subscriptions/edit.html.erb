@@ -1,4 +1,5 @@
 <% content_for :title, "#{day_of_week_name(@subscription.day_of_week)}の定期注文 | ひるどき" %>
+<% content_for :tab, "subscription" %>
 
 <%= link_to "‹ 定期注文へ", subscriptions_path, class: "back-link" %>
 <h1 class="page-title"><%= day_of_week_name(@subscription.day_of_week) %>の定期注文</h1>
