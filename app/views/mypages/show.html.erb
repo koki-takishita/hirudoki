@@ -1,8 +1,12 @@
 <% content_for :title, "マイページ | ひるどき" %>
+<% content_for :tab, "mypage" %>
 
 <h1 class="page-title">マイページ</h1>
 
-<h2 class="mypage-heading">登録情報</h2>
+<div class="mypage-head">
+  <h2 class="mypage-heading">ユーザー情報</h2>
+  <%= link_to "編集する", edit_user_path, class: "button" %>
+</div>
 <dl class="detail-list mypage-account">
   <div class="detail-list__row">
     <dt class="detail-list__term">氏名</dt>

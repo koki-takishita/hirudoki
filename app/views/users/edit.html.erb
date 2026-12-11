@@ -1,0 +1,26 @@
+<% content_for :title, "ユーザー情報の編集 | ひるどき" %>
+<% content_for :tab, "mypage" %>
+
+<%= link_to "‹ マイページへ", mypage_path, class: "back-link" %>
+<h1 class="page-title">ユーザー情報の編集</h1>
+
+<%= form_with model: @user, class: "form-box" do |form| %>
+  <% if @user.errors.any? %>
+    <p class="error-summary" role="alert">入力内容を確認してください（<%= @user.errors.count %>件）</p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name, "氏名" %>
+    <%= form.text_field :name, placeholder: "山田 太郎", autocomplete: "name" %>
+    <%= render "field_errors", record: @user, attribute: :name %>
+  </div>
+
+  <div class="field">
+    <%= form.label :phone_number, "電話番号" %>
+    <%= form.text_field :phone_number, placeholder: "09012345678", inputmode: "tel", autocomplete: "tel" %>
+    <p class="field-help">10桁か11桁の半角数字を、ハイフンなしで入力してください</p>
+    <%= render "field_errors", record: @user, attribute: :phone_number %>
+  </div>
+
+  <%= form.submit "更新する", class: "button button--primary button--block" %>
+<% end %>

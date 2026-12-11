@@ -1,4 +1,5 @@
 <% content_for :title, "#{@bento.name} | ひるどき" %>
+<% content_for :tab, "menu" %>
 
 <%= link_to "‹ #{l(@daily_menu.served_on, format: :with_weekday)}の献立へ",
             root_path(served_on: @daily_menu.served_on.iso8601), class: "back-link" %>

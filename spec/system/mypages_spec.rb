@@ -42,12 +42,12 @@ RSpec.describe "マイページ" do
     expect(page).to have_css "a[aria-current='page']", count: 1
   end
 
-  it "登録情報に、自分の氏名・メールアドレス・電話番号が出る" do
+  it "ユーザー情報に、自分の氏名・メールアドレス・電話番号が出る" do
     create(:user, name: "佐藤 花子", email: "hanako@example.com", phone_number: "08011112222")
     log_in_as_user
     visit mypage_path
 
-    expect(page).to have_css "h2", text: "登録情報"
+    expect(page).to have_css "h2", text: "ユーザー情報"
     expect(find("dt", text: "氏名").sibling("dd")).to have_text "山田 太郎", exact: true
     expect(find("dt", text: "メールアドレス").sibling("dd")).to have_text "taro@example.com", exact: true
     expect(find("dt", text: "電話番号").sibling("dd")).to have_text "09012345678", exact: true

@@ -16,7 +16,8 @@ Rails.application.routes.draw do
     resources :orders, only: %i[new create], module: :daily_menus
   end
   resource :session, only: %i[new create destroy]
-  resources :users, only: %i[new create]
+  resource :user, only: %i[new create edit update]
+  resolve("User") { [:user] }
   resource :mypage, only: :show
   resources :orders, only: %i[show edit update] do
     resource :cancellation, only: :create, module: :orders

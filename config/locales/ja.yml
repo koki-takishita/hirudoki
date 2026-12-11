@@ -193,6 +193,8 @@ ja:
   users:
     create:
       success: 利用者登録が完了しました
+    update:
+      success: ユーザー情報の更新に成功しました
   subscriptions:
     saved:
       active: 定期注文を保存しました
