@@ -190,10 +190,10 @@ RSpec.describe Order do
       expect(order.errors.full_messages).to eq ["配達先住所は255文字以内で入力してください"]
     end
 
-    it "前後の空白（全角も）を取り除いて保存する。途中の空白は残す" do
-      order = create(:order, delivery_address: "　 渋谷区神南1-2-3 ○○ビル 5F 　")
+    it "前後の全角の空白を取り除き、途中の全角の空白は続いていても1つでも半角の空白1つにして保存する" do
+      order = create(:order, delivery_address: "　　渋谷区神南1-2-3　　○○ビル　5F　　")
 
-      expect(order.delivery_address).to eq "渋谷区神南1-2-3 ○○ビル 5F"
+      expect(order.reload.delivery_address).to eq "渋谷区神南1-2-3 ○○ビル 5F"
     end
   end
 
