@@ -189,6 +189,12 @@ RSpec.describe Subscription do
       expect(subscription.errors.full_messages).to eq ["配達先住所を入力してください"]
     end
 
+    it "空白だけ（全角の空白を含む）だと保存できない" do
+      subscription = build(:subscription, delivery_address: " 　 ")
+
+      expect(subscription).not_to be_valid
+    end
+
     it "255文字は保存できる" do
       expect(build(:subscription, delivery_address: "あ" * 255)).to be_valid
     end
@@ -200,16 +206,10 @@ RSpec.describe Subscription do
       expect(subscription.errors.full_messages).to eq ["配達先住所は255文字以内で入力してください"]
     end
 
-    it "前後の空白は、取り除いて保存される" do
-      subscription = create(:subscription, delivery_address: " 渋谷区神南1-2-3 ○○ビル 5F\n")
+    it "前後の全角の空白を取り除き、途中の全角の空白は続いていても1つでも半角の空白1つにして保存する" do
+      subscription = create(:subscription, delivery_address: "　　渋谷区神南1-2-3　　○○ビル　5F　　")
 
       expect(subscription.reload.delivery_address).to eq "渋谷区神南1-2-3 ○○ビル 5F"
-    end
-
-    it "前後の全角の空白も取り除き、途中の空白はそのまま残す" do
-      subscription = create(:subscription, delivery_address: "　渋谷区神南1-2-3　○○ビル　5F　")
-
-      expect(subscription.reload.delivery_address).to eq "渋谷区神南1-2-3　○○ビル　5F"
     end
   end
 

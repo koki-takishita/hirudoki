@@ -6,10 +6,7 @@ module DeliveryDetails
   QUANTITIES = (1..3)
 
   included do
-    # strip は全角の空白を取り除かないので、[[:space:]] で探す
-    normalizes :delivery_address, with: lambda { |delivery_address|
-      delivery_address.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "")
-    }
+    normalizes :delivery_address, with: ->(delivery_address) { delivery_address.squish }
 
     validates :quantity, numericality: { only_integer: true, in: QUANTITIES, message: :inclusion }
     validates :delivery_address, presence: true, length: { maximum: 255 }
